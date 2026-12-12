@@ -27,6 +27,9 @@ button,input,select,textarea{font-family:inherit}
 @keyframes smokeUp{0%{opacity:0.8;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(1.8)}}
 @keyframes cupAppear{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
 @keyframes fadeInstruction{0%{opacity:0}100%{opacity:1}}
+@keyframes breathe{0%,100%{transform:scale(0.72);opacity:0.35}50%{transform:scale(1);opacity:0.75}}
+@keyframes ritoFade{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.breath{animation:none!important}.ritoFade{animation:none!important}}
 @keyframes venturaAppear{0%{opacity:0;transform:scale(0.95)}50%{opacity:0}100%{opacity:1;transform:scale(1)}}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("cafausica-theme")||"light")}catch(e){}</script>
@@ -514,6 +517,98 @@ const doseLo=(m)=>(DOSE_LIMITS[m]||{min:3}).min;
 const doseHi=(m)=>(DOSE_LIMITS[m]||{max:999}).max;
 
 
+// RITUALI — testi narrativi per la modalità rito (vista minimale, senza timer)
+const RITI={
+"balcone-eduardo":{
+dur:{it:"il tempo di una chiacchiera",en:"the length of a chat"},
+it:{soglia:"Il pomeriggio, dopo il riposo. Apri il balcone. Non c'è fretta: il caffè arriva quando arriva.",
+fasi:[["Il filtro","Metti il caffè nel filtro della napoletana. Livellalo con un dito, senza pressare. Avvita."],
+["L'acqua","Riempi la caldaia, quella senza beccuccio, fino al forellino. Chiudi e metti sul fuoco."],
+["Lo sbuffo","Aspetta. Quando dal forellino esce un filo di vapore, l'acqua è pronta."],
+["Il gesto","Togli dal fuoco e capovolgi. Un gesto solo, deciso e tranquillo."],
+["Il cuppetiello","Infila un cono di carta sul beccuccio. Trattiene il primo vapore, quello che profuma di più."],
+["La discesa","Ora il caffè scende da solo, goccia dopo goccia. Tu intanto parla: al vicino, a chi c'è, a te stesso."],
+["La tazzina","Togli il cono. Versa nelle tazzine calde e bevilo lì, fuori, con calma."]],
+congedo:"Il caffè è finito. La conversazione, forse, no."},
+en:{soglia:"Afternoon, after the rest. Open the balcony. No hurry: the coffee arrives when it arrives.",
+fasi:[["The filter","Put the coffee in the napoletana's filter. Level it with a finger, don't tamp. Screw it on."],
+["The water","Fill the boiler, the half without the spout, up to the little hole. Close it and put it on the heat."],
+["The puff","Wait. When a thread of steam comes out of the little hole, the water is ready."],
+["The gesture","Take it off the heat and flip it. One gesture, firm and calm."],
+["The cuppetiello","Slip a paper cone over the spout. It holds the first steam, the most fragrant."],
+["The descent","Now the coffee comes down by itself, drop by drop. Meanwhile talk: to the neighbour, to whoever is there, to yourself."],
+["The cup","Remove the cone. Pour into warm cups and drink it right there, outside, slowly."]],
+congedo:"The coffee is finished. The conversation, perhaps, is not."}},
+"ibrik-sabbia":{
+dur:{it:"un quarto d'ora",en:"a quarter of an hour"},
+it:{soglia:"Il metodo più antico. Il calore della sabbia è lento e uniforme: chiede di stare vicino, e di guardare.",
+fasi:[["La sabbia","Sabbia fine in una padella larga e profonda. Scaldala a lungo, una decina di minuti."],
+["L'ibrik","Nell'ibrik: caffè finissimo, zucchero, se vuoi un seme di cardamomo."],
+["L'acqua fredda","Aggiungi l'acqua fredda. Mescola una volta sola, poi non più."],
+["I cerchi","Affonda l'ibrik nella sabbia e muovilo in cerchi lenti. Segui il movimento con il respiro."],
+["La prima schiuma","Quando la schiuma sale, sollevalo dalla sabbia. Con un cucchiaino, un po' di schiuma in ogni tazzina."],
+["Seconda e terza","Torna nella sabbia. Lascia salire ancora, solleva. Una seconda volta, poi una terza."],
+["Il versare","Versa piano, perché la schiuma resti in cima. Accanto, un bicchiere d'acqua e un lokum."]],
+congedo:"Aspetta che i fondi si posino. Il primo sorso è lento."},
+en:{soglia:"The oldest method. The heat of sand is slow and even: it asks you to stay close, and to watch.",
+fasi:[["The sand","Fine sand in a wide, deep pan. Heat it for a long time, about ten minutes."],
+["The ibrik","In the ibrik: very fine coffee, sugar, a cardamom seed if you like."],
+["Cold water","Add the cold water. Stir once only, then never again."],
+["The circles","Sink the ibrik into the sand and move it in slow circles. Follow the movement with your breath."],
+["The first foam","When the foam rises, lift it from the sand. With a teaspoon, a little foam in each cup."],
+["Second and third","Back into the sand. Let it rise again, lift. A second time, then a third."],
+["The pour","Pour slowly, so the foam stays on top. Beside it, a glass of water and a lokum."]],
+congedo:"Wait for the grounds to settle. The first sip is slow."}},
+"jebena-trad":{
+dur:{it:"da una a tre ore",en:"one to three hours"},
+it:{soglia:"La buna non è una ricetta: è un tempo condiviso. Si tosta, si macina, si beve, davanti a chi è venuto. Tre tazze, e la terza non si rifiuta.",
+fasi:[["Lo spazio","Erba fresca e fiori a terra. Incenso acceso. Le piccole tazze senza manico sul vassoio basso. Qualcosa da sgranocchiare: popcorn, orzo tostato, pane."],
+["I chicchi verdi","Lava i chicchi crudi. Togli le bucce. Lasciali asciugare."],
+["La tostatura","Nella padella dal manico lungo, a fuoco basso. Muovi senza fermarti. Verde, dorato, bruno, nero lucido. Ascolta lo scoppiettio."],
+["L'aroma","Porta la padella fumante sotto il naso di ogni ospite. Ognuno respira a fondo. È il primo dono."],
+["Il mortaio","Pesta i chicchi nel mortaio di legno, con ritmo, fino a farina. Il suono chiama i vicini."],
+["La jebena","Acqua nella jebena sulle braci. Quando bolle, tutto il caffè. Una spezia, se la casa la vuole."],
+["Tre bolliture","Bolle, si versa per farlo calmare, si rimette. Tre volte. Un filtro nel beccuccio."],
+["Abol","La prima tazza, la più forte. Versa dall'alto, in un filo continuo, tazza dopo tazza. La porta il più piccolo al più anziano."],
+["Tona","Acqua nuova sugli stessi fondi. Più morbida. È il momento in cui si parla davvero."],
+["Baraka","L'ultima, la più leggera. Il nome vuol dire benedizione: chi la beve la riceve."]],
+congedo:"Tre tazze, un pomeriggio. La casa è stata aperta."},
+en:{soglia:"Buna is not a recipe: it is shared time. Roasted, ground, drunk in front of those who came. Three cups, and the third is never refused.",
+fasi:[["The space","Fresh grass and flowers on the floor. Incense lit. Small handleless cups on the low tray. Something to nibble: popcorn, roasted barley, bread."],
+["Green beans","Wash the raw beans. Remove the husks. Let them dry."],
+["The roast","In the long-handled pan, over low heat. Keep moving. Green, golden, brown, shiny black. Listen to the crackle."],
+["The aroma","Carry the smoking pan under each guest's nose. Everyone breathes deeply. It is the first gift."],
+["The mortar","Pound the beans in the wooden mortar, rhythmically, to flour. The sound calls the neighbours."],
+["The jebena","Water in the jebena on the coals. When it boils, all the coffee. A spice, if the house wants one."],
+["Three boils","It boils, is poured out to calm, poured back. Three times. A filter in the spout."],
+["Abol","The first cup, the strongest. Pour from high, in one unbroken thread, cup after cup. The youngest carries it to the eldest."],
+["Tona","Fresh water on the same grounds. Softer. This is when people really talk."],
+["Baraka","The last, the lightest. The name means blessing: whoever drinks it receives it."]],
+congedo:"Three cups, one afternoon. The house has been opened."}},
+"jebena-spec":{
+dur:{it:"mezz'ora",en:"half an hour"},
+it:{soglia:"La cerimonia in forma breve. Il caffè è già tostato, ma l'essenza resta: preparare per qualcuno, e versare tre volte.",
+fasi:[["L'atmosfera","Un incenso, se c'è. Qualche fiore. Siediti con chi berrà con te."],
+["La macinatura","Macina fine, come sabbia sottile."],
+["L'acqua","Acqua calda nella jebena, poi il caffè."],
+["Il fuoco lento","Fuoco basso. Lascia che arrivi al bollore da sé, senza spingerlo."],
+["La pausa","Quando la schiuma sale al collo, togli dal fuoco. Lascia posare i fondi."],
+["Abol","La prima tazza. Versa dall'alto. Fiori, agrumi."],
+["Tona","Acqua fresca sugli stessi fondi. Scalda di nuovo. Più rotonda."],
+["Baraka","Un'ultima volta. La più leggera. La benedizione."]],
+congedo:"Anche in poco tempo, il gesto è stato fatto per intero."},
+en:{soglia:"The ceremony in a short form. The coffee is already roasted, but the essence remains: preparing for someone, and pouring three times.",
+fasi:[["The atmosphere","Some incense, if you have it. A few flowers. Sit with whoever will drink with you."],
+["The grind","Grind fine, like soft sand."],
+["The water","Hot water in the jebena, then the coffee."],
+["Slow fire","Low heat. Let it reach the boil on its own, without pushing."],
+["The pause","When the foam rises to the neck, take it off the heat. Let the grounds settle."],
+["Abol","The first cup. Pour from high. Flowers, citrus."],
+["Tona","Fresh water on the same grounds. Heat again. Rounder."],
+["Baraka","One last time. The lightest. The blessing."]],
+congedo:"Even in little time, the gesture was made in full."}}
+};
+
 const fmt=s=>{if(s>=3600)return Math.floor(s/3600)+"h "+String(Math.floor((s%3600)/60)).padStart(2,"0")+"m";return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 // Wake Lock: keep screen on during brew (iOS-compatible)
 let _wakeLock=null;let _wakeInterval=null;let _noSleepVideo=null;
@@ -990,6 +1085,7 @@ var VEN=lang==="en"?VENTURA_EN:VENTURA;
 const[view,setView]=useState("home");
 const[selM,setSelM]=useState(null);
 const[selR,setSelR]=useState(null);
+const[ritoI,setRitoI]=useState(-1);
 const[cc,setCc]=useState(null);
 const[cs,setCs]=useState(0);
 const[se,setSe]=useState(0);
@@ -1185,6 +1281,10 @@ e("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140p
 METHODS.map(m=>{const cnt=ALL_R.filter(r=>r.method===m.id).length;return e("div",{key:m.id,onClick:()=>{setSelM(m.id);setView("method");},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,padding:14,display:"flex",flexDirection:"column",alignItems:"center",gap:6,textAlign:"center",marginBottom:0}},Ic(m.icon,56),e("div",{style:{fontWeight:700,fontSize:TF.bMd(),lineHeight:1.3}},m.name),e("div",{style:{fontSize:16,color:T.textSec}},cnt+" "+(cnt===1?(lang==="en"?"recipe":"ricetta"):(lang==="en"?"recipes":"ricette"))));})
 ),
 ),
+e("div",{style:{padding:"12px 16px 4px"}},e("button",{onClick:()=>{setView("rituali");window.scrollTo(0,0);},style:{width:"100%",display:"flex",alignItems:"center",gap:14,padding:"18px 20px",borderRadius:12,border:"1px solid "+T.border,background:"transparent",color:T.text,cursor:"pointer",textAlign:"left"}},
+e("div",{style:{width:28,height:28,borderRadius:"50%",border:"1.5px solid "+T.accent,flexShrink:0,opacity:0.8}}),
+e("div",null,e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:TF.md(),fontWeight:500,letterSpacing:"0.02em"}},lang==="en"?"Rituals":"Rituali"),e("div",{style:{fontSize:16,color:T.textSec,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif"}},lang==="en"?"No timer, no numbers. One gesture at a time.":"Senza timer, senza numeri. Un gesto alla volta.")),
+e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
 e("div",{style:{padding:"8px 16px 4px"}},e("div",{onClick:()=>{setAdvRoast(null);setAdvProc(null);setAdvGoal(null);setView("advisor");},style:{...S.cd,background:T.surface,border:"1px dashed "+T.accent,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
 e("div",{style:{fontSize:24,width:28,textAlign:"center"}},"☕"),
 e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},(lang==="en"?"Your coffee":"Il tuo caffè")),e("div",{style:{fontSize:16,color:T.textSec}},(lang==="en"?"Type or paste the label, get the right recipe":"Scrivi o incolla l'etichetta, ti propongo la ricetta"))),
@@ -1233,6 +1333,50 @@ e("a",{href:"https://lacolemon.org/",target:"_blank",rel:"noopener",style:{fontS
 e("a",{href:"https://lucafausu.wordpress.com/",target:"_blank",rel:"noopener",style:{fontSize:16,color:T.textDim,textDecoration:"none",borderBottom:"1px solid "+T.textDim+"44"}},"Lu Cafausu"),
 )),
 );
+
+// RITUALI — elenco
+const serif="'Literata',Georgia,serif";
+if(view==="rituali"){const en=lang==="en";const riti=RECIPES.filter(r=>r.rito&&RITI[r.id]);
+return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
+e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack},ICO.back(22,T.accent),e("span",{style:{fontSize:16,fontWeight:700}},(en?"Back":"Indietro")))),
+e("div",{style:{padding:"24px 28px 8px",textAlign:"center"}},
+e("div",{className:"breath",style:{width:72,height:72,borderRadius:"50%",border:"1.5px solid "+T.accent,margin:"0 auto 24px",animation:"breathe 8s ease-in-out infinite"}}),
+e("div",{style:{fontFamily:serif,fontSize:TF.xl(),fontWeight:400,marginBottom:12}},en?"Rituals":"Rituali"),
+e("div",{style:{fontFamily:serif,fontStyle:"italic",fontSize:TF.sm(),color:T.textSec,lineHeight:1.6,maxWidth:420,margin:"0 auto"}},en?"Here time is not measured. Choose a rite, settle in. You move on when it feels right.":"Qui il tempo non si misura. Scegli un rito, mettiti comodo. Si va avanti quando è il momento.")),
+e("div",{style:{padding:"28px 20px 40px",display:"flex",flexDirection:"column",gap:14}},
+riti.map(r=>{const R=RITI[r.id];const t=R[en?"en":"it"];return e("button",{key:r.id,onClick:()=>{setSelR(r);setCc(r.baseCoffee);setRitoI(-1);setView("rito");wakeLockOn();window.scrollTo(0,0);},style:{textAlign:"left",padding:"22px 22px",borderRadius:16,border:"1px solid "+T.border,background:T.surface,color:T.text,cursor:"pointer",display:"block",width:"100%"}},
+e("div",{style:{fontFamily:serif,fontSize:TF.md(),fontWeight:500,marginBottom:4}},r.name),
+e("div",{style:{fontSize:15,color:T.textDim,letterSpacing:"0.06em",marginBottom:10}},(mObj(r.method)?.name||"")+" · "+R.dur[en?"en":"it"]),
+e("div",{style:{fontFamily:serif,fontStyle:"italic",fontSize:16,color:T.textSec,lineHeight:1.55}},t.soglia));})));}
+
+// RITO — una fase alla volta
+if(view==="rito"&&selR&&RITI[selR.id]){const en=lang==="en";const R=RITI[selR.id];const t=R[en?"en":"it"];const n=t.fasi.length;const i=ritoI;
+const esci=()=>{wakeLockOff();setView("rituali");};
+const avanti=()=>{setRitoI(i+1);};const indietro=()=>{setRitoI(Math.max(-1,i-1));};
+const titolo=i<0?(en?"Threshold":"Soglia"):i>=n?(en?"Farewell":"Congedo"):t.fasi[i][0];
+const testo=i<0?t.soglia:i>=n?t.congedo:t.fasi[i][1];
+const btnQuiet={background:"none",border:"none",color:T.textDim,fontSize:16,cursor:"pointer",padding:"12px 16px",fontFamily:serif};
+return e("div",{style:{...S.pg,background:T.bg,color:T.text,display:"flex",flexDirection:"column",height:"100dvh"}},
+e("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 16px 0"}},
+e("button",{onClick:esci,"aria-label":en?"Close":"Chiudi",style:{...btnQuiet,padding:10}},ICO.x(22,T.textDim)),
+e("div",{style:{fontSize:14,color:T.textDim,letterSpacing:"0.12em",textTransform:"uppercase"}},selR.name),
+e("div",{style:{width:42}})),
+e("div",{style:{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"0 32px",textAlign:"center"}},
+e("div",{className:"breath",style:{width:i<0||i>=n?140:96,height:i<0||i>=n?140:96,borderRadius:"50%",background:"radial-gradient(circle,"+T.accent+"30 0%,"+T.accent+"08 70%,transparent 100%)",border:"1px solid "+T.accent+"55",marginBottom:40,animation:"breathe 8s ease-in-out infinite",transition:"width 0.8s ease,height 0.8s ease"}}),
+e("div",{key:"r"+i,className:"ritoFade",style:{animation:"ritoFade 1.2s ease-out",maxWidth:440}},
+e("div",{style:{fontSize:14,color:T.accent,letterSpacing:"0.16em",textTransform:"uppercase",marginBottom:18}},titolo),
+e("div",{style:{fontFamily:serif,fontSize:TF.md(),lineHeight:1.65,fontWeight:400}},testo),
+i<0&&e("div",{style:{fontSize:15,color:T.textDim,marginTop:24,letterSpacing:"0.04em"}},selR.baseCoffee+" g "+(en?"coffee":"di caffè")+" · "+selR.baseWater+" ml "+(en?"water":"d'acqua")),
+i<0&&e("div",{style:{fontFamily:serif,fontStyle:"italic",fontSize:15,color:T.textDim,marginTop:10}},en?"Take a breath, following the circle.":"Fai un respiro, seguendo il cerchio."))),
+e("div",{style:{padding:"0 24px 28px"}},
+e("div",{style:{display:"flex",justifyContent:"center",gap:8,marginBottom:22}},t.fasi.map((f,k)=>e("div",{key:k,style:{width:6,height:6,borderRadius:3,background:k<=i?T.accent:T.border,transition:"background 0.6s"}}))),
+i>=n?e("div",{style:{display:"flex",flexDirection:"column",gap:10,maxWidth:400,margin:"0 auto"}},
+e("button",{onClick:()=>{const r=selR;sH([{id:Date.now(),recipeName:r.name,method:r.method,coffee:r.baseCoffee,water:r.baseWater,clicks:r.clicks,temperature:r.temperature,rating:0,notes:en?"ritual":"rito",sorsoTags:[],sorsoFrase:"",date:new Date().toLocaleDateString("it-IT"),time:new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},...hist].slice(0,200));home();},style:{...S.bt(T.fill,T.onFill),fontFamily:serif,fontWeight:500}},en?"Note it in the diary":"Segnalo nel diario"),
+e("button",{onClick:esci,style:{...btnQuiet,width:"100%"}},en?"Back to rituals":"Torna ai rituali")):
+e("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",maxWidth:400,margin:"0 auto"}},
+e("button",{onClick:indietro,style:{...btnQuiet,width:90,textAlign:"left",visibility:i<0?"hidden":"visible"}},en?"back":"indietro"),
+e("button",{onClick:avanti,style:{padding:"14px 34px",borderRadius:30,border:"1px solid "+T.accent,background:"transparent",color:T.text,fontSize:17,fontFamily:serif,cursor:"pointer"}},i<0?(en?"Begin":"Comincia"):(en?"Next":"Avanti")),
+e("div",{style:{width:90}}))));}
 
 // IL TUO CAFFÈ (sostituisce "Trova la tua ricetta")
 if(view==="advisor"){
@@ -1307,6 +1451,7 @@ r.custom&&e("button",{onClick:ev=>{ev.stopPropagation();setSelR(r);initForm(r);s
 // RECIPE
 if(view==="recipe"&&selR){const sc=gS();if(!sc)return null;const mo=mObj(sc.method);let cW=0;return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:()=>setView(fromAdv?"advisor":"method"),style:S.ibBack},ICO.back(22,T.accent),e("span",{style:{fontSize:16,fontWeight:700}},(lang==="en"?"Back":"Indietro"))),e("span",{style:{...S.ht,fontSize:TF.md(),flex:1}},sc.name)),
+sc.rito&&RITI[sc.id]&&e("div",{style:{padding:"12px 20px 0"}},e("button",{onClick:()=>{setRitoI(-1);setView("rito");wakeLockOn();window.scrollTo(0,0);},style:{width:"100%",padding:"14px 20px",borderRadius:8,border:"1px solid "+T.accent,background:"transparent",color:T.text,fontSize:17,fontFamily:"'Literata',Georgia,serif",cursor:"pointer"}},lang==="en"?"Live it as a ritual":"Vivilo come rito")),
 e("div",{style:{padding:"12px 20px 0"}},e("button",{onClick:start,style:{...S.bt(T.green,T.onGreen),boxShadow:"0 4px 20px "+T.green+"33",letterSpacing:0.5,width:"100%"}},e("span",{style:{display:"flex",alignItems:"center",justifyContent:"center",gap:10}},ICO.play(16,T.onGreen),(lang==="en"?" Start Brew":" Inizia il Brew")))),
 e("div",{style:{padding:20}},
 e("div",{style:{textAlign:"center",marginBottom:14}},Ic(mo?.icon,80),e("div",{style:{fontSize:16,color:T.textSec,fontWeight:500,marginTop:4,letterSpacing:0.5}},"di "+sc.author)),
