@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261212d">
+<meta name="version" content="v20261212e">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -39,6 +39,9 @@ button,input,select,textarea{font-family:inherit}
 <script src="react-dom.production.min.js"></script>
 <script>window.ReactDOM||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"><\/script>')</script>
 <script>
+const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.caf);
+const NB=m=>{try{if(NATIVE)window.webkit.messageHandlers.caf.postMessage(m);}catch(x){}};
+if(NATIVE){try{const _sh=async(d)=>{let file=null;const f=d&&d.files&&d.files[0];if(f){const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(f);});if(data)file={name:f.name||"file",type:f.type||"",data:data};}NB({t:"share",text:(d&&d.text)||"",file:file});};Object.defineProperty(navigator,"share",{value:_sh,configurable:true});Object.defineProperty(navigator,"canShare",{value:()=>true,configurable:true});}catch(x){}}
 const e=React.createElement,{useState,useEffect,useRef,useCallback}=React;
 
 // ===== SVG ICONS (plain JS) =====
@@ -517,7 +520,7 @@ const doseHi=(m)=>(DOSE_LIMITS[m]||{max:999}).max;
 const fmt=s=>{if(s>=3600)return Math.floor(s/3600)+"h "+String(Math.floor((s%3600)/60)).padStart(2,"0")+"m";return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 // Wake Lock: keep screen on during brew (iOS-compatible)
 let _wakeLock=null;let _wakeInterval=null;let _noSleepVideo=null;
-const wakeLockOn=async()=>{
+const wakeLockOn=async()=>{NB({t:"awake",on:true});
 try{if("wakeLock" in navigator){_wakeLock=await navigator.wakeLock.request("screen");_wakeLock.addEventListener("release",()=>{_wakeLock=null;});}}catch(e){}
 if(!_wakeInterval){_wakeInterval=setInterval(async()=>{try{if(!_wakeLock&&document.visibilityState==="visible"&&"wakeLock" in navigator){_wakeLock=await navigator.wakeLock.request("screen");}}catch(e){}},10000);}
 document.addEventListener("visibilitychange",_wakeVisChange);
@@ -526,11 +529,11 @@ _noSleepVideo.src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1
 document.body.appendChild(_noSleepVideo);_noSleepVideo.play().catch(function(){});}catch(e){}}
 };
 const _wakeVisChange=async()=>{try{if(document.visibilityState==="visible"&&!_wakeLock&&"wakeLock" in navigator){_wakeLock=await navigator.wakeLock.request("screen");}}catch(e){}};
-const wakeLockOff=()=>{try{if(_wakeLock){_wakeLock.release();_wakeLock=null;}}catch(e){}if(_wakeInterval){clearInterval(_wakeInterval);_wakeInterval=null;}document.removeEventListener("visibilitychange",_wakeVisChange);if(_noSleepVideo){try{_noSleepVideo.pause();_noSleepVideo.remove();}catch(e){}_noSleepVideo=null;}};
+const wakeLockOff=()=>{NB({t:"awake",on:false});try{if(_wakeLock){_wakeLock.release();_wakeLock=null;}}catch(e){}if(_wakeInterval){clearInterval(_wakeInterval);_wakeInterval=null;}document.removeEventListener("visibilitychange",_wakeVisChange);if(_noSleepVideo){try{_noSleepVideo.pause();_noSleepVideo.remove();}catch(e){}_noSleepVideo=null;}};
 
 const beep=(f=880,d=120)=>{try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();const g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.value=0.3;o.start();setTimeout(()=>{o.stop();c.close();},d);}catch(x){}};
-const dBeep=()=>{try{navigator.vibrate&&navigator.vibrate(150)}catch(x){}beep(880,100);setTimeout(()=>beep(1100,150),180);};
-const tBeep=()=>{try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}beep(880,80);setTimeout(()=>beep(1100,80),150);setTimeout(()=>beep(1320,200),300);};
+const dBeep=()=>{NB({t:"haptic",k:"step"});try{navigator.vibrate&&navigator.vibrate(150)}catch(x){}beep(880,100);setTimeout(()=>beep(1100,150),180);};
+const tBeep=()=>{NB({t:"haptic",k:"end"});try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}beep(880,80);setTimeout(()=>beep(1100,80),150);setTimeout(()=>beep(1320,200),300);};
 const tTime=r=>r.steps.reduce((a,s)=>a+s.duration,0);
 const mObj=id=>METHODS.find(m=>m.id===id);
 
@@ -1102,6 +1105,7 @@ if(!run){tk.current.on=false;return;}
 const now0=Date.now(),K=tk.current;
 if(!K.on){K.on=true;K.cs=cs;K.s0=now0-se*1000;K.t0=now0-te*1000;}
 else if(K.cs!==cs){K.cs=cs;K.s0=now0-se*1000;}
+if(NATIVE){const L=[];let at=K.s0,c=K.cs;while(c<r.steps.length){const d=r.steps[c].duration||0;if(d===0)break;at+=d*1000;const last=c>=r.steps.length-1;const nx=r.steps[c+1];L.push({at:at,title:last?(lang==="en"?"Brew ready":"Brew pronto"):(lang==="en"?"Next step":"Passo successivo"),body:last?r.name:scaleText((lang==="en"&&selR)?enStep(selR,c+1):nx.text,r.mult)});if(last||nx.duration===0)break;c++;}NB({t:"notify",list:L});}
 const tick=()=>{
 const r=gS();if(!r||!K.on)return;
 const now=Date.now();let c=K.cs,el=(now-K.s0)/1000,moved=false;
@@ -1117,8 +1121,9 @@ setSe(Math.max(0,Math.floor(el)));setTe(Math.max(0,Math.floor((now-K.t0)/1000)))
 ir.current=setInterval(tick,250);
 const onVis=()=>{if(document.visibilityState==="visible")tick();};
 document.addEventListener("visibilitychange",onVis);
-return()=>{clearInterval(ir.current);document.removeEventListener("visibilitychange",onVis);};
+return()=>{clearInterval(ir.current);document.removeEventListener("visibilitychange",onVis);NB({t:"cancel"});};
 },[run,cs,gS]);
+useEffect(()=>{NB({t:"theme",bg:T.bg,dark:dm==="dark"});},[dm]);
 
 const start=()=>{setCs(0);setSe(0);setTe(0);setRun(true);setDone(false);setRat(0);setNotes("");setView("brew");if(!selR?.rito)beep(660,200);wakeLockOn();};
 const skip=()=>{const r=gS();if(!r)return;const q=!!r.rito;if(cs<r.steps.length-1){if(!q)dBeep();setCs(c=>c+1);setSe(0);const nextDur=r.steps[cs+1]?.duration;if(nextDur>0)setRun(true);}else{if(!q)tBeep();setRun(false);setDone(true);wakeLockOff();}};
@@ -1221,7 +1226,7 @@ e("div",{style:{padding:"6px 16px"}},
 e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default",background:"linear-gradient(135deg,"+T.surface+" 0%,"+T.surfaceHi+" 100%)",border:"1px solid "+T.red+"44"}},
 e("div",{style:{fontSize:16,fontWeight:700,fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",color:T.accent,marginBottom:8,letterSpacing:0.5}},"Progetto aFA"),
 e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.6,marginBottom:10}},(lang==="en"?"No engine, no pressure. Just gravity. The aFA is a neo-cuccumella in ceramic: a manifesto-object that subtracts speed from coffee to return time to the word and the shared gesture.":"Nessun motore, nessuna pressione. Solo gravità. La aFA è una neo-cuccumella in ceramica: oggetto-manifesto che sottrae velocità al caffè per restituire tempo alla parola e al gesto condiviso.")),
-e("a",{href:"https://paypal.me/elleenne",target:"_blank",rel:"noopener",style:{display:"block",padding:"14px 20px",borderRadius:12,background:T.fill,color:T.onFill,fontWeight:700,fontSize:17,textAlign:"center",textDecoration:"none",marginBottom:8}},(lang==="en"?"Support the aFA project":"Sostieni il progetto aFA")),
+!NATIVE&&e("a",{href:"https://paypal.me/elleenne",target:"_blank",rel:"noopener",style:{display:"block",padding:"14px 20px",borderRadius:12,background:T.fill,color:T.onFill,fontWeight:700,fontSize:17,textAlign:"center",textDecoration:"none",marginBottom:8}},(lang==="en"?"Support the aFA project":"Sostieni il progetto aFA")),
 e("div",{style:{display:"flex",gap:8}},
 e("a",{href:"afa-manifesto.pdf",onClick:function(ev){ev.preventDefault();var base=window.location.href.replace(/\/[^\/]*$/,"/");window.open(base+"afa-manifesto.pdf","_blank");},rel:"noopener",style:{flex:1,display:"block",padding:"12px 10px",borderRadius:10,border:"1px solid "+T.red+"55",color:T.accent,fontWeight:600,fontSize:16,textAlign:"center",textDecoration:"none"}},(lang==="en"?"Read the Manifesto":"Leggi il Manifesto")),
 typeof navigator!=="undefined"&&navigator.share?e("button",{onClick:()=>{try{navigator.share({title:"The Cafausica Brew Guide",text:"Un gesto di sottrazione e cura.",url:window.location.href})}catch(x){}},style:{flex:1,padding:"12px 10px",borderRadius:10,border:"1px solid "+T.border,color:T.textSec,fontWeight:600,fontSize:16,background:"none",cursor:"pointer"}},(lang==="en"?"Share":"Condividi")):null,
@@ -1385,7 +1390,7 @@ style:{padding:"6px 12px",borderRadius:16,border:"1px solid "+(active?T.accent:T
 })
 )
 ),
-sorsoFrase.trim()&&e("button",{onClick:function(){var sc2=gS();var method=sc2?sc2.name:"";var dt=new Date().toLocaleDateString("it-IT");var frase=sorsoFrase.trim();var appUrl=location.origin+location.pathname.replace(/[^\/]*$/,"");var shareTxt=frase+"\n\n\u2014 the cafausica brew guide\n"+appUrl;try{var fd=new FormData();fd.append("entry.853251827",frase);
+sorsoFrase.trim()&&e("button",{onClick:function(){var sc2=gS();var method=sc2?sc2.name:"";var dt=new Date().toLocaleDateString("it-IT");var frase=sorsoFrase.trim();var appUrl=NATIVE?"https://luiginegro-lang.github.io/cafausica/":location.origin+location.pathname.replace(/[^\/]*$/,"");var shareTxt=frase+"\n\n\u2014 the cafausica brew guide\n"+appUrl;try{var fd=new FormData();fd.append("entry.853251827",frase);
 fd.append("entry.18779385",method);
 fd.append("entry.1380311466",dt);;fetch("https://docs.google.com/forms/d/e/1FAIpQLSdh4DEtt91jx58G6KHDF5J28AHxrTNOvPd-jZpeLLtjKHhJkA/formResponse",{method:"POST",body:fd,mode:"no-cors"}).catch(function(){});}catch(ex){}try{var cv=document.createElement("canvas");cv.width=1080;cv.height=1080;var cx=cv.getContext("2d");cx.fillStyle="#E4E3E0";cx.fillRect(0,0,1080,1080);cx.fillStyle="#8E1B2C";cx.fillRect(0,0,1080,3);cx.fillRect(0,1077,1080,3);cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#2A1C16";cx.font="italic 42px Literata,Georgia,serif";var words=frase.split(" ");var lines=[];var ln="";for(var wi=0;wi<words.length;wi++){var test=ln+(ln?" ":"")+words[wi];if(cx.measureText(test).width>800){lines.push(ln);ln=words[wi];}else ln=test;}if(ln)lines.push(ln);var ly=540-(lines.length-1)*30;for(var li=0;li<lines.length;li++)cx.fillText(lines[li],540,ly+li*60);cx.fillStyle="#5C514B";cx.font="16px 'Atkinson Next',sans-serif";cx.fillText("\u2014 the cafausica brew guide",540,960);cx.font="14px 'Atkinson Next',sans-serif";cx.fillStyle="#5C514BAA";cx.fillText(appUrl,540,990);cv.toBlob(function(blob){if(navigator.share&&navigator.canShare){try{var f2=new File([blob],"il-sorso.png",{type:"image/png"});if(navigator.canShare({files:[f2]})){navigator.share({text:shareTxt,files:[f2]}).catch(function(){});return;}}catch(ex2){}}if(navigator.share){navigator.share({text:shareTxt}).catch(function(){});}else{var a2=document.createElement("a");a2.href=URL.createObjectURL(blob);a2.download="il-sorso.png";a2.click();}},"image/png");}catch(ex){if(navigator.share)navigator.share({text:shareTxt}).catch(function(){});else prompt("copia:",shareTxt);}},
 style:{background:T.green,border:"none",borderRadius:10,color:T.onGreen,fontSize:15,cursor:"pointer",padding:"12px 20px",display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginTop:8,fontWeight:500,fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",letterSpacing:0.3,width:"100%",boxSizing:"border-box"}},
@@ -1606,7 +1611,7 @@ return e("div",{style:{...S.pg,background:T.bg,color:T.text}},e("div",{style:{pa
 ReactDOM.createRoot(document.getElementById("root")).render(e(App));
 </script>
 <script>
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator&&!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.caf)){
 navigator.serviceWorker.register('sw.js');
 }
 </script>

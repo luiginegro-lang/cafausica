@@ -1,0 +1,4 @@
+Progetto Xcode dell'app iOS.
+Prima di aprirlo in Xcode, la cartella ios/Cafausica/web deve contenere una copia aggiornata
+dei file dell'app web (index.html, sw.js, font, icone, react, afa-manifesto.pdf...).
+Lo zip consegnato a Lu la contiene già.
