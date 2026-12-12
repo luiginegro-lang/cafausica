@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261212b">
+<meta name="version" content="v20261212c">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -1191,6 +1191,11 @@ e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},(
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
 )),
 hist.length>0&&e("div",{style:{padding:"14px 16px 4px"}},e("div",{onClick:()=>setView("history"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12}},ICO.history(20),e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Your Brews":"I tuoi Brew")),e("div",{style:{fontSize:16,color:T.textSec}},hist.length+(lang==="en"?" saved":" salvati"))),e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
+e("div",{style:{padding:"8px 16px 4px"}},e("div",{onClick:()=>{setSelM("__riti");setView("method");window.scrollTo(0,0);},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
+e("div",{style:{fontSize:22,width:24,textAlign:"center"}},"\u2766"),
+e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),fontFamily:"'Literata',Georgia,serif"}},(lang==="en"?"Rituals":"Riti")),e("div",{style:{fontSize:16,color:T.textSec}},ALL_R.filter(r=>r.rito).length+(lang==="en"?" ceremonies · no timer":" cerimonie · senza timer"))),
+e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
+)),
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{onClick:()=>setView("grind"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
 e("div",{style:{fontSize:22,width:24,textAlign:"center"}},"\u2699"),
 e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Grind Guide":"Guida Granulometria")),e("div",{style:{fontSize:16,color:T.textSec}},(lang==="en"?"Grinders · clicks · diagnostics":"Macinini · click · diagnostica"))),
@@ -1294,11 +1299,11 @@ e("button",{onClick:()=>{setCaf({testo:"",origine:"",processo:"",tostatura:"",da
 }
 
 // METHOD
-if(view==="method"){const mo=mObj(selM);const recs=ALL_R.filter(r=>r.method===selM);return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack},ICO.back(22,T.accent),e("span",{style:{fontSize:16,fontWeight:700}},(lang==="en"?"Back":"Indietro"))),Ic(mo?.icon,28),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},recs.length+(lang==="en"?" recipes":" ricette"))),
+if(view==="method"){const isRiti=selM==="__riti";const mo=isRiti?{name:(lang==="en"?"Rituals":"Riti"),icon:null}:mObj(selM);const recs=isRiti?ALL_R.filter(r=>r.rito):ALL_R.filter(r=>r.method===selM);return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
+e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack},ICO.back(22,T.accent),e("span",{style:{fontSize:16,fontWeight:700}},(lang==="en"?"Back":"Indietro"))),isRiti?null:Ic(mo?.icon,28),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},recs.length+(lang==="en"?" recipes":" ricette"))),
 e("div",{style:{padding:20}},recs.map(r=>e("div",{key:r.id,onClick:()=>{setSelR(r);setCc(r.baseCoffee);setFromAdv(false);setView("recipe");},style:S.cd},
 e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start",marginBottom:6}},e("h3",{style:{fontWeight:700,fontSize:TF.md(),fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",flex:1,paddingRight:8,lineHeight:1.25}},r.name),r.custom&&e("span",{style:{fontSize:16,background:T.accent+"33",color:T.accent,padding:"2px 8px",borderRadius:8,fontWeight:700,marginRight:6}},"TUA"),e("span",{style:S.pl},r.clicks+" click")),
-e("div",{style:{fontSize:TF.bMd(),color:T.textSec,marginBottom:8,lineHeight:1.5}},(lang==="en"?enDesc(r):r.description)),
+isRiti&&e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,marginBottom:4}},mObj(r.method)?.name),e("div",{style:{fontSize:TF.bMd(),color:T.textSec,marginBottom:8,lineHeight:1.5}},(lang==="en"?enDesc(r):r.description)),
 e("div",{style:{display:"flex",gap:14,flexWrap:"wrap",fontSize:16,color:T.textDim,alignItems:"center"}},e("span",null,r.baseCoffee+"g"),e("span",null,r.baseWater+"ml"),e("span",null,"1:"+(r.baseWater/r.baseCoffee).toFixed(1)),e("span",null,r.temperature>0?r.temperature+"°C":(lang==="en"?"Cold":"Fredda")),e("span",null,r.rito?(lang==="en"?"no timer":"senza timer"):"~"+fmt(tTime(r))),
 r.custom&&e("button",{onClick:ev=>{ev.stopPropagation();setSelR(r);initForm(r);setView("editrecipe");},style:{marginLeft:"auto",fontSize:16,color:T.accent,fontWeight:700,background:"none",border:"1px solid "+T.accent+"66",padding:"4px 12px",borderRadius:8,cursor:"pointer"}},(lang==="en"?"\u270E Edit":"\u270E Modifica"))),
 ))),
