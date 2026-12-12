@@ -2,6 +2,8 @@ import SwiftUI
 import UIKit
 import WebKit
 import UserNotifications
+import AVFoundation
+import AudioToolbox
 
 // The Cafausica Brew Guide — contenitore iOS.
 // L'app web completa sta nella cartella "web" dentro l'app e funziona anche senza rete.
@@ -101,6 +103,8 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     private var webView: WKWebView!
     private var notificationGeneration = 0
+    private var players: [AVAudioPlayer] = []
+    private var audioReady = false
     private let webRoot = Bundle.main.resourceURL!.appendingPathComponent("web")
 
     override func viewDidLoad() {
@@ -140,11 +144,16 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         case "awake":
             UIApplication.shared.isIdleTimerDisabled = (body["on"] as? Bool) ?? false
         case "haptic":
+            AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
             if (body["k"] as? String) == "end" {
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
-            } else {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                    AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+                }
             }
+        case "tone":
+            let frequency = (body["f"] as? NSNumber)?.doubleValue ?? 880
+            let milliseconds = (body["d"] as? NSNumber)?.doubleValue ?? 120
+            playTone(frequency: frequency, milliseconds: milliseconds)
         case "notify":
             scheduleNotifications(body["list"] as? [[String: Any]] ?? [])
         case "cancel":
@@ -159,6 +168,56 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         default:
             break
         }
+    }
+
+    // MARK: suoni del timer (si sentono anche con il silenzioso, senza fermare la musica)
+
+    private func playTone(frequency: Double, milliseconds: Double) {
+        if !audioReady {
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try? AVAudioSession.sharedInstance().setActive(true)
+            audioReady = true
+        }
+        let data = WebViewController.toneWAV(frequency: frequency, milliseconds: milliseconds)
+        guard let player = try? AVAudioPlayer(data: data) else { return }
+        player.volume = 0.8
+        players.removeAll { !$0.isPlaying }
+        players.append(player)
+        player.play()
+    }
+
+    static func toneWAV(frequency: Double, milliseconds: Double) -> Data {
+        let sampleRate = 44100
+        let count = max(1, Int(Double(sampleRate) * milliseconds / 1000.0))
+        let fade = min(count / 4, sampleRate / 100)
+        var pcm = Data(capacity: count * 2)
+        for i in 0..<count {
+            var amplitude = 0.6
+            if fade > 0 {
+                if i < fade { amplitude *= Double(i) / Double(fade) }
+                if i > count - fade { amplitude *= Double(count - i) / Double(fade) }
+            }
+            let sample = sin(2.0 * Double.pi * frequency * Double(i) / Double(sampleRate)) * amplitude * 32767.0
+            let value = Int16(sample)
+            withUnsafeBytes(of: value.littleEndian) { pcm.append(contentsOf: $0) }
+        }
+        var header = Data()
+        func append32(_ v: UInt32) { withUnsafeBytes(of: v.littleEndian) { header.append(contentsOf: $0) } }
+        func append16(_ v: UInt16) { withUnsafeBytes(of: v.littleEndian) { header.append(contentsOf: $0) } }
+        header.append(contentsOf: Array("RIFF".utf8))
+        append32(UInt32(36 + pcm.count))
+        header.append(contentsOf: Array("WAVE".utf8))
+        header.append(contentsOf: Array("fmt ".utf8))
+        append32(16)
+        append16(1)
+        append16(1)
+        append32(UInt32(sampleRate))
+        append32(UInt32(sampleRate * 2))
+        append16(2)
+        append16(16)
+        header.append(contentsOf: Array("data".utf8))
+        append32(UInt32(pcm.count))
+        return header + pcm
     }
 
     // MARK: avvisi a fine passo, anche con il telefono bloccato
