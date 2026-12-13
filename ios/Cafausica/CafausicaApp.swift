@@ -153,7 +153,8 @@ func recognizeLabelText(cgImage: CGImage, orientation: CGImagePropertyOrientatio
 }
 
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate,
-                               UIImagePickerControllerDelegate, UINavigationControllerDelegate, PHPickerViewControllerDelegate {
+                               UIImagePickerControllerDelegate, UINavigationControllerDelegate, PHPickerViewControllerDelegate,
+                               UIGestureRecognizerDelegate {
     private var webView: WKWebView!
     private var notificationGeneration = 0
     private var players: [AVAudioPlayer] = []
@@ -168,7 +169,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = WebViewController.color(fromHex: "#E4E3E0")
+        // colore del tema scelto l'ultima volta, così all'avvio non c'è un lampo di colore sbagliato
+        let savedBackground = UserDefaults.standard.string(forKey: "cafThemeBackground") ?? "#E4E3E0"
+        view.backgroundColor = WebViewController.color(fromHex: savedBackground)
 
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(BundleSchemeHandler(root: webRoot), forURLScheme: "cafausica")
@@ -202,6 +205,32 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         ])
         webView = wv
         wv.load(URLRequest(url: URL(string: "cafausica://localhost/index.html")!))
+
+        // scorrendo dal bordo sinistro si torna indietro, come nelle altre app dell'iPhone
+        let edgeSwipe = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(handleEdgeSwipe(_:)))
+        edgeSwipe.edges = .left
+        edgeSwipe.delegate = self
+        view.addGestureRecognizer(edgeSwipe)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        let savedDark = UserDefaults.standard.bool(forKey: "cafThemeDark")
+        view.window?.overrideUserInterfaceStyle = savedDark ? .dark : .light
+    }
+
+    @objc private func handleEdgeSwipe(_ gesture: UIScreenEdgePanGestureRecognizer) {
+        guard gesture.state == .ended else { return }
+        let translation = gesture.translation(in: view)
+        let velocity = gesture.velocity(in: view)
+        if translation.x > 60 || velocity.x > 500 {
+            webView.evaluateJavaScript("window.cafBack && window.cafBack();", completionHandler: nil)
+        }
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        return true
     }
 
     // MARK: messaggi dall'app web
@@ -231,6 +260,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             let dark = (body["dark"] as? Bool) ?? false
             view.backgroundColor = WebViewController.color(fromHex: hex)
             view.window?.overrideUserInterfaceStyle = dark ? .dark : .light
+            UserDefaults.standard.set(hex, forKey: "cafThemeBackground")
+            UserDefaults.standard.set(dark, forKey: "cafThemeDark")
         case "share":
             share(text: (body["text"] as? String) ?? "", file: body["file"] as? [String: Any])
         case "scanLabel":
