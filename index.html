@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261213b">
+<meta name="version" content="v20261213c">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -759,8 +759,8 @@ e("button",{onClick:save,style:{padding:"10px 16px",borderRadius:8,border:"none"
 // ===== APP =====
 function cl(min,vw,max){const w=Math.min(window.innerWidth,720);const v=w*vw/100;return Math.max(min,Math.min(max,v))+"px";}
 const TF={xl:()=>cl(24,6,34),lg:()=>cl(20,5,28),md:()=>cl(18,4.5,24),sm:()=>cl(15,3.8,20),bLg:()=>cl(16,3.6,19),bMd:()=>cl(14,3.2,17),bSm:()=>cl(12,2.8,15)};
-const SubTitle=()=>{
-const phrases=[
+const SubTitle=(props)=>{
+const phrasesIt=[
 "Il vuoto \u00e8 una regione di disponibilit\u00e0.",
 "Il caff\u00e8 \u00e8 un medium orfico.",
 "Desistenza attiva.",
@@ -774,6 +774,21 @@ const phrases=[
 "Gemma individuata nel pattume.",
 "Il mondo nell\u2019istante in cui si lascia guardare dal suo stesso orlo.",
 ];
+const phrasesEn=[
+"Emptiness is a region of availability.",
+"Coffee is an Orphic medium.",
+"Active desistance.",
+"An imaginary liquid that truly exists.",
+"The caf\u00e0usico does not assert a meaning. It lets it happen.",
+"A substance-event between gesture, perception and memory.",
+"Tasting is a practice of shared attention.",
+"It can only be recognised.",
+"A perceptual threshold that softens the noise.",
+"An economy of attention.",
+"A gem found in the rubbish.",
+"The world in the instant it lets itself be seen from its own edge.",
+];
+const phrases=(props&&props.lang==="en")?phrasesEn:phrasesIt;
 const[i,setI]=useState(()=>DECK.next("sottotitolo",phrases.length));
 useEffect(()=>{const iv=setInterval(()=>setI(DECK.next("sottotitolo",phrases.length)),6000);return()=>clearInterval(iv);},[]);
 return e("div",{key:i,style:{fontSize:18,fontWeight:400,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",color:T.textSec,textAlign:"center",animation:"fadeInstruction 1s ease-out",lineHeight:1.6,padding:"0 8px"}},phrases[i]);
@@ -1198,7 +1213,7 @@ e("button",{onClick:togTh,style:{position:"fixed",top:16,right:16,zIndex:999,wid
 e("button",{onClick:toggleLang,style:{position:"fixed",top:16,right:68,zIndex:999,width:36,height:36,borderRadius:"50%",border:"2px solid "+T.textDim,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textDim,fontWeight:700,boxShadow:"0 2px 8px rgba(0,0,0,0.15)"}},lang==="it"?"EN":"IT"),
 e("div",{style:{padding:"28px 20px 12px"}},
 e("div",{style:{fontSize:TF.xl(),color:T.text,fontWeight:500,letterSpacing:"-0.02em",fontFamily:"'Literata',Georgia,serif",marginBottom:4,lineHeight:1.2,paddingRight:96,textWrap:"balance"}},"The Cafausica Brew Guide"),
-e(SubTitle,null),
+e(SubTitle,{lang:lang}),
 ),
 e("div",{style:{padding:"8px 16px 0"}},
 e("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}},
@@ -1325,9 +1340,9 @@ if(view==="recipe"&&selR){const sc=gS();if(!sc)return null;const mo=mObj(sc.meth
 e("div",{style:S.hd},e("button",{onClick:()=>setView(fromAdv?"advisor":"method"),style:S.ibBack},ICO.back(22,T.accent),e("span",{style:{fontSize:16,fontWeight:700}},(lang==="en"?"Back":"Indietro"))),e("span",{style:{...S.ht,fontSize:TF.md(),flex:1}},sc.name)),
 e("div",{style:{padding:"12px 20px 0"}},e("button",{onClick:start,style:{...S.bt(T.green,T.onGreen),boxShadow:"0 4px 20px "+T.green+"33",letterSpacing:0.5,width:"100%"}},e("span",{style:{display:"flex",alignItems:"center",justifyContent:"center",gap:10}},ICO.play(16,T.onGreen),(lang==="en"?" Start Brew":" Inizia il Brew")))),
 e("div",{style:{padding:20}},
-e("div",{style:{textAlign:"center",marginBottom:14}},Ic(mo?.icon,80),e("div",{style:{fontSize:16,color:T.textSec,fontWeight:500,marginTop:4,letterSpacing:0.5}},"di "+sc.author)),
+e("div",{style:{textAlign:"center",marginBottom:14}},Ic(mo?.icon,80),e("div",{style:{fontSize:16,color:T.textSec,fontWeight:500,marginTop:4,letterSpacing:0.5}},(lang==="en"?"by ":"di ")+sc.author)),
 e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,background:T.surfaceHi,cursor:"default"}},
-e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,letterSpacing:2,marginBottom:12,textAlign:"center"}},"PARAMETRI"),
+e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,letterSpacing:2,marginBottom:12,textAlign:"center"}},lang==="en"?"PARAMETERS":"PARAMETRI"),
 e("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12}},
 [[(lang==="en"?"Coffee":"Caffè"),(sc.coffee%1===0?sc.coffee:sc.coffee.toFixed(1))+"g"],[(lang==="en"?"Water":"Acqua"),(sc.water%1===0?sc.water:sc.water.toFixed(1))+"ml"],[(lang==="en"?"Temperature":"Temperatura"),sc.temperature>0?sc.temperature+"°":(lang==="en"?"Cold":"Fredda")]].map(([l,v],i)=>e("div",{key:i,style:{textAlign:"center"}},e("div",{style:{fontSize:TF.lg(),fontWeight:600,color:T.accentLight,fontVariantNumeric:"tabular-nums"}},v),e("div",{style:{fontSize:16,color:T.textSec}},l)))
 ),
@@ -1431,9 +1446,9 @@ e("div",{style:{flex:1,display:"flex",flexDirection:"column",padding:18,overflow
 e("div",{style:{background:T.surfaceHi,borderRadius:18,padding:"16px 16px 20px",marginBottom:10,border:"2px solid "+T.accent,textAlign:"center"}},
 e("div",{style:{display:"flex",justifyContent:"center",gap:8,marginBottom:6}},
 e("span",{style:{fontSize:16,fontWeight:700,color:T.textDim,letterSpacing:1}},rito?((lang==="en"?"STAGE ":"FASE ")+(cs+1)+" / "+sc.steps.length):isDesc?"":("STEP "+(cs+1)+" / "+sc.steps.length)),
-cW>0&&e("span",{style:{fontSize:16,fontWeight:600,color:T.accent,letterSpacing:0.5}},Math.round(cW)+"ml totali"),
+cW>0&&e("span",{style:{fontSize:16,fontWeight:600,color:T.accent,letterSpacing:0.5}},Math.round(cW)+(lang==="en"?"ml total":"ml totali")),
 ),
-rito?null:(()=>{const act=st?.waterAdd>0?"VERSA":/swirl|mescol|stir|spin|rompi|scav|schiuma|capovolg|premi|press/i.test(st?.text||"")?"AGITA":"ATTENDI";const acCol=act==="VERSA"?T.accent:act==="AGITA"?T.warn:T.textDim;return e("div",{style:{display:"inline-block",padding:"3px 14px",borderRadius:8,background:acCol+"20",color:acCol,fontSize:16,fontWeight:600,letterSpacing:1.5,marginBottom:8}},act)})(),
+rito?null:(()=>{const act=st?.waterAdd>0?"VERSA":/swirl|mescol|stir|spin|rompi|scav|schiuma|capovolg|premi|press/i.test(st?.text||"")?"AGITA":"ATTENDI";const acCol=act==="VERSA"?T.accent:act==="AGITA"?T.warn:T.textDim;return e("div",{style:{display:"inline-block",padding:"3px 14px",borderRadius:8,background:acCol+"20",color:acCol,fontSize:16,fontWeight:600,letterSpacing:1.5,marginBottom:8}},lang==="en"?({VERSA:"POUR",AGITA:"STIR",ATTENDI:"WAIT"}[act]||act):act)})(),
 rito?e("div",{style:{fontSize:15,color:T.textDim,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",margin:"4px 0 14px"}},lang==="en"?"No timer. Move on when it feels right.":"Nessun timer. Vai avanti quando è il momento."):e("div",{style:{fontSize:64,fontWeight:600,fontVariantNumeric:"tabular-nums",color:isDesc?T.text:pr>0.85?T.accentLight:T.text,lineHeight:1,marginBottom:6}},isDesc?"—":fmt(Math.max(0,dur-se))),
 !isDesc&&e("div",{style:{height:6,borderRadius:3,background:T.border,marginBottom:12,overflow:"hidden"}},
 e("div",{style:{height:"100%",borderRadius:3,background:pr>0.85?T.accentLight:T.accent,width:(pr*100)+"%",transition:"width 0.3s linear"}}),
