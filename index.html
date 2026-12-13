@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261213a">
+<meta name="version" content="v20261213b">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -35,13 +35,12 @@ button,input,select,textarea{font-family:inherit}
 
 <div id="root"></div>
 <script src="react.production.min.js"></script>
-<script>window.React||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"><\/script>')</script>
 <script src="react-dom.production.min.js"></script>
-<script>window.ReactDOM||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"><\/script>')</script>
 <script>
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.caf);
 const NB=m=>{try{if(NATIVE)window.webkit.messageHandlers.caf.postMessage(m);}catch(x){}};
-if(NATIVE){try{const _sh=async(d)=>{let file=null;const f=d&&d.files&&d.files[0];if(f){const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(f);});if(data)file={name:f.name||"file",type:f.type||"",data:data};}NB({t:"share",text:(d&&d.text)||"",file:file});};Object.defineProperty(navigator,"share",{value:_sh,configurable:true});Object.defineProperty(navigator,"canShare",{value:()=>true,configurable:true});}catch(x){}}
+if(NATIVE){try{const _sh=async(d)=>{let file=null;const f=d&&d.files&&d.files[0];if(f){const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(f);});if(data)file={name:f.name||"file",type:f.type||"",data:data};}NB({t:"share",text:[d&&d.text,d&&d.url].filter(Boolean).join("\n"),file:file});};Object.defineProperty(navigator,"share",{value:_sh,configurable:true});Object.defineProperty(navigator,"canShare",{value:()=>true,configurable:true});}catch(x){}}
+if(NATIVE){try{var _st=document.createElement("style");_st.textContent="*{-webkit-tap-highlight-color:transparent}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}";document.head.appendChild(_st);var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content","width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no");}catch(x){}}
 const e=React.createElement,{useState,useEffect,useRef,useCallback}=React;
 
 // ===== SVG ICONS (plain JS) =====
@@ -909,8 +908,8 @@ e("div", {style: {fontSize: 24, fontWeight: 400, color: T.text, lineHeight: 2, f
 )
 ),
 e("div", {style: {paddingBottom: 48, textAlign: "center"}},
-e("div", {style: {fontSize: 14, color: T.textDim, marginBottom: 20}}, (lang==="en"?"fortune messages \u00b7 Lu Cafausu":"messaggi di ventura \u00b7 Lu Cafausu")),e("button",{onClick:function(){setVInfo(!vInfo);},style:{background:"none",border:"none",color:T.textDim,fontSize:12,cursor:"pointer",marginTop:4,padding:"1px 6px",borderRadius:"50%",border:"1px solid "+T.textDim,opacity:vInfo?0:0.5,transition:"opacity 0.3s"}},"i"),vInfo&&e("div",{onClick:function(){setVInfo(false);},style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.6,maxWidth:320,margin:"10px auto",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",cursor:"pointer",animation:"fadeInstruction 0.6s ease-in"}},(props.lang==="en"?"From Messaggi di ventura. Phrases born from the decomposition of selected tarot cards (curated by Tresia) and cafausic practices. 12th edition of La Festa dei Vivi (reflecting on death).":"Da Messaggi di ventura. Frasi nate dalla scomposizione di alcune carte scelte dei tarocchi (a cura di Tresia) e delle pratiche cafausiche. XII edizione della Festa dei Vivi (che riflettono sulla morte).")),
-e("div",{style:{height:16}}),e("div",{style:{height:16}}),e("a", {href: "https://amzn.eu/d/070XfOUq", target: "_blank", rel: "noopener", style: {display: "inline-block", fontSize: 15, color: T.red, marginBottom: 24, textDecoration: "none"}}, "il libro"),
+e("div", {style: {fontSize: 14, color: T.textDim, marginBottom: 20}}, (lang==="en"?"messages of chance \u00b7 Lu Cafausu":"messaggi di ventura \u00b7 Lu Cafausu")),e("button",{onClick:function(){setVInfo(!vInfo);},style:{background:"none",border:"none",color:T.textDim,fontSize:12,cursor:"pointer",marginTop:4,padding:"1px 6px",borderRadius:"50%",border:"1px solid "+T.textDim,opacity:vInfo?0:0.5,transition:"opacity 0.3s"}},"i"),vInfo&&e("div",{onClick:function(){setVInfo(false);},style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.6,maxWidth:320,margin:"10px auto",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",cursor:"pointer",animation:"fadeInstruction 0.6s ease-in"}},(props.lang==="en"?"From Messaggi di ventura. Phrases born from the decomposition of selected tarot cards (curated by Tresia) and cafausic practices. 12th edition of La Festa dei Vivi (reflecting on death).":"Da Messaggi di ventura. Frasi nate dalla scomposizione di alcune carte scelte dei tarocchi (a cura di Tresia) e delle pratiche cafausiche. XII edizione della Festa dei Vivi (che riflettono sulla morte).")),
+e("div",{style:{height:16}}),e("div",{style:{height:16}}),e("a", {href: "https://amzn.eu/d/070XfOUq", target: "_blank", rel: "noopener", style: {display: "inline-block", fontSize: 15, color: T.red, marginBottom: 24, textDecoration: "none"}}, (props.lang==="en"?"the book":"il libro")),
 e("div", {style: {display: "flex", gap: 24, justifyContent: "center"}},
 e("button", {onClick: onBack, style: {background: "none", border: "none", color: T.textSec, fontSize: 16, cursor: "pointer"}}, "\u2190 brew"),
 e("button", {onClick: onHome, style: {background: "none", border: "none", color: T.textSec, fontSize: 16, cursor: "pointer"}}, "\u2190 home")
@@ -989,7 +988,7 @@ e("div",{style:{fontSize:15,color:T.textDim,marginTop:14,fontWeight:400}},author
 function App(){
 const[dm,setDm]=useState(()=>{try{return localStorage.getItem("cafausica-theme")||"light"}catch(e){return"light"}});
 const togTh=()=>{const n=dm==="dark"?"light":"dark";setDm(n);T=THEMES[n];try{localStorage.setItem("cafausica-theme",n)}catch(e){};document.documentElement.setAttribute("data-theme",n);document.documentElement.style.background=T.bg;document.body.style.background=T.bg;try{var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribute("content",T.bg);}catch(e){}};
-var _lang=useState(function(){try{return localStorage.getItem("cafausica-lang")||"it";}catch(e){return "it";}});
+var _lang=useState(function(){try{return localStorage.getItem("cafausica-lang")||(String(window.CAF_DEVICE_LANG||navigator.language||"it").toLowerCase().indexOf("it")===0?"it":"en");}catch(e){return "it";}});
 var lang=_lang[0],setLang=_lang[1];
 var toggleLang=function(){var nl=lang==="it"?"en":"it";setLang(nl);try{localStorage.setItem("cafausica-lang",nl);}catch(e){}};
 var VEN=lang==="en"?VENTURA_EN:VENTURA;
@@ -1031,6 +1030,18 @@ const[bkMsg,setBkMsg]=useState(null);
 const[caf,setCafRaw]=useState(()=>Object.assign({testo:"",origine:"",processo:"",tostatura:"",data:"",obiettivo:"",varieta:"",strumenti:[]},LS.get("il_mio_caffe")||{}));
 const setCaf=(patch)=>{setCafRaw(prev=>{const n=Object.assign({},prev,patch);LS.set("il_mio_caffe",n);return n;});};
 const[cafMsg,setCafMsg]=useState(null);
+const[sorsoInvio,setSorsoInvioRaw]=useState(()=>{try{return localStorage.getItem("cafausica-sorso-invio")==="1";}catch(x){return false;}});
+const setSorsoInvio=(v)=>{setSorsoInvioRaw(v);try{localStorage.setItem("cafausica-sorso-invio",v?"1":"0");}catch(x){}};
+const cafApplica=(t,en)=>{const f=cafRiconosci(t);const k=Object.keys(f);
+if(!k.length){setCafMsg(en?"I couldn't recognise anything: choose below.":"Non ho riconosciuto nulla: scegli tu qui sotto.");return;}
+setCaf(f);const parti=[];
+if(f.origine){const o=cafOrig(f.origine);parti.push(en?o[2]:o[1]);}
+if(f.processo){const p=CAF_PROCESSI.find(x=>x[0]===f.processo);parti.push((en?p[2]:p[1]).toLowerCase());}
+if(f.tostatura){const q=CAF_TOSTATURE.find(x=>x[0]===f.tostatura);parti.push(en?(q[2].toLowerCase()+" roast"):("tostatura "+q[1].toLowerCase()));}
+if(f.varieta)parti.push(f.varieta);
+if(f.data)parti.push((en?"roasted ":"tostato il ")+f.data.split("-").reverse().join("/"));
+setCafMsg((en?"Recognised: ":"Riconosciuto: ")+parti.join(", ")+".");};
+
 const sH=h=>{setHist(h);LS.set("brew_history",h);};
 const sC=c=>{setCustomR(c);LS.set("custom_recipes",c);};
 // ===== BACKUP: esporta / importa diario, ricette personali, musiche scelte =====
@@ -1127,6 +1138,7 @@ document.addEventListener("visibilitychange",onVis);
 return()=>{clearInterval(ir.current);document.removeEventListener("visibilitychange",onVis);NB({t:"cancel"});};
 },[run,cs,gS]);
 useEffect(()=>{NB({t:"theme",bg:T.bg,dark:dm==="dark"});},[dm]);
+useEffect(()=>{window.cafScanResult=function(t){t=String(t||"").trim();setView("advisor");if(!t){setCafMsg(lang==="en"?"I couldn't read any text: try again with more light, closer to the label.":"Non ho letto nessun testo: riprova con più luce e più vicino all'etichetta.");return;}setCaf({testo:t});cafApplica(t,lang==="en");};return()=>{window.cafScanResult=null;};},[lang]);
 
 const start=()=>{setCs(0);setSe(0);setTe(0);setRun(true);setDone(false);setRat(0);setNotes("");setView("brew");if(!selR?.rito)beep(660,200);wakeLockOn();};
 const skip=()=>{const r=gS();if(!r)return;const q=!!r.rito;if(cs<r.steps.length-1){if(!q)dBeep();setCs(c=>c+1);setSe(0);const nextDur=r.steps[cs+1]?.duration;if(nextDur>0)setRun(true);}else{if(!q)tBeep();setRun(false);setDone(true);wakeLockOff();}};
@@ -1196,7 +1208,7 @@ METHODS.map(m=>{const cnt=ALL_R.filter(r=>r.method===m.id).length;return e("div"
 ),
 e("div",{style:{padding:"8px 16px 4px"}},e("div",{onClick:()=>{setAdvRoast(null);setAdvProc(null);setAdvGoal(null);setView("advisor");},style:{...S.cd,background:T.surface,border:"1px dashed "+T.accent,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
 e("div",{style:{fontSize:24,width:28,textAlign:"center"}},"☕"),
-e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},(lang==="en"?"Your coffee":"Il tuo caffè")),e("div",{style:{fontSize:16,color:T.textSec}},(lang==="en"?"Type or paste the label, get the right recipe":"Scrivi o incolla l'etichetta, ti propongo la ricetta"))),
+e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},(lang==="en"?"Your coffee":"Il tuo caffè")),e("div",{style:{fontSize:16,color:T.textSec}},(NATIVE?(lang==="en"?"Photograph or type the label, get the right recipe":"Fotografa o scrivi l'etichetta, ti propongo la ricetta"):(lang==="en"?"Type or paste the label, get the right recipe":"Scrivi o incolla l'etichetta, ti propongo la ricetta")))),
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
 )),
 hist.length>0&&e("div",{style:{padding:"14px 16px 4px"}},e("div",{onClick:()=>setView("history"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12}},ICO.history(20),e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Your Brews":"I tuoi Brew")),e("div",{style:{fontSize:16,color:T.textSec}},hist.length+(lang==="en"?" saved":" salvati"))),e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
@@ -1232,7 +1244,7 @@ e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.6,marginBottom:10}},(la
 !NATIVE&&e("a",{href:"https://paypal.me/elleenne",target:"_blank",rel:"noopener",style:{display:"block",padding:"14px 20px",borderRadius:12,background:T.fill,color:T.onFill,fontWeight:700,fontSize:17,textAlign:"center",textDecoration:"none",marginBottom:8}},(lang==="en"?"Support the aFA project":"Sostieni il progetto aFA")),
 e("div",{style:{display:"flex",gap:8}},
 e("a",{href:"afa-manifesto.pdf",onClick:function(ev){ev.preventDefault();var base=window.location.href.replace(/\/[^\/]*$/,"/");window.open(base+"afa-manifesto.pdf","_blank");},rel:"noopener",style:{flex:1,display:"block",padding:"12px 10px",borderRadius:10,border:"1px solid "+T.red+"55",color:T.accent,fontWeight:600,fontSize:16,textAlign:"center",textDecoration:"none"}},(lang==="en"?"Read the Manifesto":"Leggi il Manifesto")),
-typeof navigator!=="undefined"&&navigator.share?e("button",{onClick:()=>{try{navigator.share({title:"The Cafausica Brew Guide",text:"Un gesto di sottrazione e cura.",url:window.location.href})}catch(x){}},style:{flex:1,padding:"12px 10px",borderRadius:10,border:"1px solid "+T.border,color:T.textSec,fontWeight:600,fontSize:16,background:"none",cursor:"pointer"}},(lang==="en"?"Share":"Condividi")):null,
+typeof navigator!=="undefined"&&navigator.share?e("button",{onClick:()=>{try{navigator.share({title:"The Cafausica Brew Guide",text:"Un gesto di sottrazione e cura.",url:NATIVE?"https://luiginegro-lang.github.io/cafausica/":window.location.href})}catch(x){}},style:{flex:1,padding:"12px 10px",borderRadius:10,border:"1px solid "+T.border,color:T.textSec,fontWeight:600,fontSize:16,background:"none",cursor:"pointer"}},(lang==="en"?"Share":"Condividi")):null,
 ),
 ),
 ),
@@ -1240,7 +1252,9 @@ e("div",{style:{padding:"16px 20px 32px",textAlign:"center"}},e("div",{style:{fo
 e("div",{style:{display:"flex",justifyContent:"center",gap:16,marginTop:10}},
 e("a",{href:"https://lacolemon.org/",target:"_blank",rel:"noopener",style:{fontSize:16,color:T.textDim,textDecoration:"none",borderBottom:"1px solid "+T.textDim+"44"}},"Lac O Le Mon"),
 e("a",{href:"https://lucafausu.wordpress.com/",target:"_blank",rel:"noopener",style:{fontSize:16,color:T.textDim,textDecoration:"none",borderBottom:"1px solid "+T.textDim+"44"}},"Lu Cafausu"),
-)),
+),
+e("div",{style:{marginTop:14}},e("a",{href:"privacy.html",target:"_blank",rel:"noopener",style:{fontSize:16,color:T.textDim,textDecoration:"none",borderBottom:"1px solid "+T.textDim+"44"}},lang==="en"?"Privacy and contact":"Privacy e contatti")),
+),
 );
 
 // IL TUO CAFFÈ (sostituisce "Trova la tua ricetta")
@@ -1250,15 +1264,7 @@ const lista=cafRicette(caf,ALL_R);
 const chip=(active)=>({padding:"10px 14px",borderRadius:12,border:"2px solid "+(active?T.accent:T.border),background:active?T.accent+"20":T.surface,color:active?T.accent:T.textSec,fontWeight:active?700:500,fontSize:16,cursor:"pointer",minHeight:44});
 const etichetta=(it,eng)=>e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,marginBottom:8}},en?eng:it);
 const giorni=cafGiorni(caf.data);
-const riconosci=()=>{const f=cafRiconosci(caf.testo);const k=Object.keys(f);
-if(!k.length){setCafMsg(en?"I couldn't recognise anything: choose below.":"Non ho riconosciuto nulla: scegli tu qui sotto.");return;}
-setCaf(f);const parti=[];
-if(f.origine){const o=cafOrig(f.origine);parti.push(en?o[2]:o[1]);}
-if(f.processo){const p=CAF_PROCESSI.find(x=>x[0]===f.processo);parti.push((en?p[2]:p[1]).toLowerCase());}
-if(f.tostatura){const q=CAF_TOSTATURE.find(x=>x[0]===f.tostatura);parti.push(en?(q[2].toLowerCase()+" roast"):("tostatura "+q[1].toLowerCase()));}
-if(f.varieta)parti.push(f.varieta);
-if(f.data)parti.push((en?"roasted ":"tostato il ")+f.data.split("-").reverse().join("/"));
-setCafMsg((en?"Recognised: ":"Riconosciuto: ")+parti.join(", ")+".");};
+const riconosci=()=>cafApplica(caf.testo,en);
 const apri=(r)=>{const ad=cafAggiusta(caf,r,lang);setSelR(Object.assign({},r,{temperature:ad.newT,clicks:ad.clicks,microns:ad.microns,adatta:ad}));setCc(r.baseCoffee);setFromAdv(true);setView("recipe");};
 const descr=[];
 if(caf.origine){const o=cafOrig(caf.origine);if(o)descr.push(en?o[2]:o[1]);}
@@ -1270,11 +1276,12 @@ const primo=lista[0];const ad1=primo?cafAggiusta(caf,primo,lang):null;
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack},ICO.back(22,T.accent),e("span",{style:{fontSize:16,fontWeight:700}},(en?"Back":"Indietro"))),e("span",{style:{...S.ht,fontSize:TF.md()}},(en?"Your coffee":"Il tuo caffè"))),
 e("div",{style:{padding:20}},
-e("div",{style:{fontSize:17,color:T.textSec,lineHeight:1.5,marginBottom:12}},en?"Type the coffee you have at home, or paste the text from its label: I'll recognise origin, process, roast and date.":"Scrivi il caffè che hai in casa, oppure incolla il testo dell'etichetta: riconosco origine, lavorazione, tostatura e data."),
+e("div",{style:{fontSize:17,color:T.textSec,lineHeight:1.5,marginBottom:12}},NATIVE?(en?"Photograph the label, or type the coffee you have at home: I'll recognise origin, process, roast and date.":"Fotografa l'etichetta, oppure scrivi il caffè che hai in casa: riconosco origine, lavorazione, tostatura e data."):(en?"Type the coffee you have at home, or paste the text from its label: I'll recognise origin, process, roast and date.":"Scrivi il caffè che hai in casa, oppure incolla il testo dell'etichetta: riconosco origine, lavorazione, tostatura e data.")),
+NATIVE&&e("button",{onClick:()=>NB({t:"scanLabel",lang:lang}),style:{...S.bt(T.surface,T.accent),border:"2px solid "+T.accent,marginBottom:12,display:"flex",alignItems:"center",justifyContent:"center",gap:10}},e("svg",{width:24,height:24,viewBox:"0 0 24 24",fill:"none",stroke:T.accent,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5})),en?"Photograph the label":"Fotografa l'etichetta"),
 e("textarea",{value:caf.testo,onChange:ev=>setCaf({testo:ev.target.value}),rows:3,placeholder:en?"e.g. Ethiopia Yirgacheffe washed, light roast, roasted 15/10/2026":"Es: Etiopia Yirgacheffe lavato, tostatura chiara, tostato il 15/10/2026",style:{width:"100%",boxSizing:"border-box",padding:"12px 14px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,lineHeight:1.4,fontFamily:"inherit",resize:"vertical"}}),
 e("button",{onClick:riconosci,style:{...S.bt(T.fill,T.onFill),marginTop:10}},en?"Recognise":"Riconosci"),
 cafMsg&&e("div",{style:{fontSize:16,color:T.text,marginTop:10,lineHeight:1.5,fontWeight:600}},cafMsg),
-e("div",{style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.5}},en?"On iPhone: point the camera at the label, press and hold on the text, tap Copy, then paste it here.":"Su iPhone: inquadra l'etichetta con la fotocamera, tieni premuto sul testo, tocca Copia e incolla qui."),
+e("div",{style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.5}},NATIVE?(en?"The photo is read on your phone: it is not saved and not sent anywhere.":"La foto viene letta sul telefono: non viene salvata né inviata."):(en?"On iPhone: point the camera at the label, press and hold on the text, tap Copy, then paste it here.":"Su iPhone: inquadra l'etichetta con la fotocamera, tieni premuto sul testo, tocca Copia e incolla qui.")),
 e("div",{style:{marginTop:24}},etichetta("Origine","Origin"),
 e("select",{value:caf.origine,onChange:ev=>setCaf({origine:ev.target.value}),style:{width:"100%",padding:"12px 14px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,fontFamily:"inherit",minHeight:48}},
 e("option",{value:""},en?"Don't know / other":"Non so / altro"),CAF_ORIGINI.map(o=>e("option",{key:o[0],value:o[0]},en?o[2]:o[1])))),
@@ -1367,7 +1374,7 @@ e("div",{style:{flex:1,display:"flex",flexDirection:"column",alignItems:"center"
 e(CupDone,{dark:dm==="dark",lang:lang})
 ),
 e("div",{style:{padding:"0 24px 24px",display:"flex",flexDirection:"column",gap:10,maxWidth:400,width:"100%",margin:"0 auto",boxSizing:"border-box"}},
-e("button",{onClick:function(){setShowVentura(true);},style:{width:"100%",padding:"16px",background:T.fill,border:"none",borderRadius:8,color:T.onFill,fontSize:16,cursor:"pointer",fontWeight:500,fontFamily:"'Literata',Georgia,serif",letterSpacing:1}},(lang==="en"?"fortune messages":"messaggi di ventura")),
+e("button",{onClick:function(){setShowVentura(true);},style:{width:"100%",padding:"16px",background:T.fill,border:"none",borderRadius:8,color:T.onFill,fontSize:16,cursor:"pointer",fontWeight:500,fontFamily:"'Literata',Georgia,serif",letterSpacing:1}},(lang==="en"?"messages of chance":"messaggi di ventura")),
 e("div",{style:{display:"flex",alignItems:"center",flexWrap:"wrap",gap:12,padding:"8px 0"}},
 e("div",{style:{fontSize:16,color:T.textDim,fontWeight:500,letterSpacing:1}},sc.name),
 e("div",{style:{display:"flex",gap:4}},
@@ -1377,23 +1384,24 @@ e("div",{style:{display:"flex",gap:4}},
 e("div",{style:{marginTop:4}},
 e("button",{onClick:function(){setShowSorso(!showSorso);setSorsoTags([]);setSorsoFrase("");},style:{background:"none",border:"none",color:T.accent,fontSize:17,fontWeight:700,cursor:"pointer",padding:"8px 0",letterSpacing:0.5,display:"flex",alignItems:"center",gap:6}},showSorso?(lang==="en"?"\u25BE the sip":"\u25BE il sorso"):(lang==="en"?"\u25B8 the sip":"\u25B8 il sorso")),
 showSorso&&e("div",{style:{padding:"12px 0",animation:"fadeInstruction 0.4s ease-in"}},
-e("div",{style:{fontSize:14,color:T.textDim,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",marginBottom:14,lineHeight:1.5}},"I descrittori non descrivono. Costruiscono un terreno comune di attenzione."),
+e("div",{style:{fontSize:14,color:T.textDim,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",marginBottom:14,lineHeight:1.5}},(lang==="en"?"Descriptors don't describe. They build a common ground of attention.":"I descrittori non descrivono. Costruiscono un terreno comune di attenzione.")),
 e("div",{style:{marginBottom:10}},
-e("div",{style:{fontSize:13,color:T.textDim,fontWeight:600,letterSpacing:"0.1em",marginBottom:8}},"SOGLIA"),
-e("input",{value:sorsoFrase,onChange:function(ev){setSorsoFrase(ev.target.value);},placeholder:"ora? dove sei, come sei?",
+e("div",{style:{fontSize:13,color:T.textDim,fontWeight:600,letterSpacing:"0.1em",marginBottom:8}},lang==="en"?"THRESHOLD":"SOGLIA"),
+e("input",{value:sorsoFrase,onChange:function(ev){setSorsoFrase(ev.target.value);},placeholder:lang==="en"?"now? where are you, how are you?":"ora? dove sei, come sei?",
 style:{width:"100%",padding:"12px 0",border:"none",borderBottom:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:17,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",outline:"none",boxSizing:"border-box"}})
 ),
 e("div",{style:{marginBottom:14}},
-e("div",{style:{fontSize:13,color:T.textDim,fontWeight:600,letterSpacing:"0.1em",marginBottom:8}},"RUOTA"),
+e("div",{style:{fontSize:13,color:T.textDim,fontWeight:600,letterSpacing:"0.1em",marginBottom:8}},lang==="en"?"WHEEL":"RUOTA"),
 e("div",{style:{display:"flex",flexWrap:"wrap",gap:6}},
 ["floreale","fruttato","agrumato","dolce","caramello","cioccolato","noci","speziato","erbaceo","tostato","cereale","fermentato","vegetale","terroso","affumicato","salato"].map(function(tag){
 var active=sorsoTags.indexOf(tag)>=0;
 return e("button",{key:tag,onClick:function(){setSorsoTags(active?sorsoTags.filter(function(t){return t!==tag;}):sorsoTags.concat([tag]));},
-style:{padding:"6px 12px",borderRadius:16,border:"1px solid "+(active?T.accent:T.border),background:active?T.accent+"20":"transparent",color:active?T.accent:T.textSec,fontSize:15,cursor:"pointer",fontWeight:active?600:400,transition:"all 0.15s"}},tag);
+style:{padding:"6px 12px",borderRadius:16,border:"1px solid "+(active?T.accent:T.border),background:active?T.accent+"20":"transparent",color:active?T.accent:T.textSec,fontSize:15,cursor:"pointer",fontWeight:active?600:400,transition:"all 0.15s"}},lang==="en"?({floreale:"floral",fruttato:"fruity",agrumato:"citrus",dolce:"sweet",caramello:"caramel",cioccolato:"chocolate",noci:"nutty",speziato:"spicy",erbaceo:"herbal",tostato:"roasted",cereale:"cereal",fermentato:"fermented",vegetale:"vegetal",terroso:"earthy",affumicato:"smoky",salato:"salty"}[tag]||tag):tag);
 })
 )
 ),
-sorsoFrase.trim()&&e("button",{onClick:function(){var sc2=gS();var method=sc2?sc2.name:"";var dt=new Date().toLocaleDateString("it-IT");var frase=sorsoFrase.trim();var appUrl=NATIVE?"https://luiginegro-lang.github.io/cafausica/":location.origin+location.pathname.replace(/[^\/]*$/,"");var shareTxt=frase+"\n\n\u2014 the cafausica brew guide\n"+appUrl;try{var fd=new FormData();fd.append("entry.853251827",frase);
+sorsoFrase.trim()&&e("label",{style:{display:"flex",alignItems:"flex-start",gap:12,fontSize:15,color:T.textSec,lineHeight:1.45,cursor:"pointer",margin:"4px 0 6px"}},e("input",{type:"checkbox",checked:sorsoInvio,onChange:function(ev){setSorsoInvio(ev.target.checked);},style:{width:22,height:22,margin:"1px 0 0",accentColor:T.accent,flexShrink:0}}),e("span",null,lang==="en"?"Also send the phrase to Lu Cafausu, anonymously, with the recipe name and the date. ":"Invia la frase anche a Lu Cafausu, in forma anonima, con il nome della ricetta e la data. ",e("a",{href:"privacy.html",target:"_blank",rel:"noopener",style:{color:T.accent}},"Privacy"))),
+sorsoFrase.trim()&&e("button",{onClick:function(){var sc2=gS();var method=sc2?sc2.name:"";var dt=new Date().toLocaleDateString("it-IT");var frase=sorsoFrase.trim();var appUrl=NATIVE?"https://luiginegro-lang.github.io/cafausica/":location.origin+location.pathname.replace(/[^\/]*$/,"");var shareTxt=frase+"\n\n\u2014 the cafausica brew guide\n"+appUrl;if(sorsoInvio)try{var fd=new FormData();fd.append("entry.853251827",frase);
 fd.append("entry.18779385",method);
 fd.append("entry.1380311466",dt);;fetch("https://docs.google.com/forms/d/e/1FAIpQLSdh4DEtt91jx58G6KHDF5J28AHxrTNOvPd-jZpeLLtjKHhJkA/formResponse",{method:"POST",body:fd,mode:"no-cors"}).catch(function(){});}catch(ex){}try{var cv=document.createElement("canvas");cv.width=1080;cv.height=1080;var cx=cv.getContext("2d");cx.fillStyle="#E4E3E0";cx.fillRect(0,0,1080,1080);cx.fillStyle="#8E1B2C";cx.fillRect(0,0,1080,3);cx.fillRect(0,1077,1080,3);cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#2A1C16";cx.font="italic 42px Literata,Georgia,serif";var words=frase.split(" ");var lines=[];var ln="";for(var wi=0;wi<words.length;wi++){var test=ln+(ln?" ":"")+words[wi];if(cx.measureText(test).width>800){lines.push(ln);ln=words[wi];}else ln=test;}if(ln)lines.push(ln);var ly=540-(lines.length-1)*30;for(var li=0;li<lines.length;li++)cx.fillText(lines[li],540,ly+li*60);cx.fillStyle="#5C514B";cx.font="16px 'Atkinson Next',sans-serif";cx.fillText("\u2014 the cafausica brew guide",540,960);cx.font="14px 'Atkinson Next',sans-serif";cx.fillStyle="#5C514BAA";cx.fillText(appUrl,540,990);cv.toBlob(function(blob){if(navigator.share&&navigator.canShare){try{var f2=new File([blob],"il-sorso.png",{type:"image/png"});if(navigator.canShare({files:[f2]})){navigator.share({text:shareTxt,files:[f2]}).catch(function(){});return;}}catch(ex2){}}if(navigator.share){navigator.share({text:shareTxt}).catch(function(){});}else{var a2=document.createElement("a");a2.href=URL.createObjectURL(blob);a2.download="il-sorso.png";a2.click();}},"image/png");}catch(ex){if(navigator.share)navigator.share({text:shareTxt}).catch(function(){});else prompt("copia:",shareTxt);}},
 style:{background:T.green,border:"none",borderRadius:10,color:T.onGreen,fontSize:15,cursor:"pointer",padding:"12px 20px",display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginTop:8,fontWeight:500,fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",letterSpacing:0.3,width:"100%",boxSizing:"border-box"}},
