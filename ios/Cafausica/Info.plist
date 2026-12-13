@@ -4,5 +4,12 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>it</string>
+		<string>en</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>La fotocamera serve a leggere l'etichetta del caffè per proporti la ricetta adatta. La foto resta sul telefono: non viene salvata né inviata.</string>
 </dict>
 </plist>

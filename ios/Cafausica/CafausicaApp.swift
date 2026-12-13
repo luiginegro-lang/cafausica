@@ -4,6 +4,8 @@ import WebKit
 import UserNotifications
 import AVFoundation
 import AudioToolbox
+import PhotosUI
+import Vision
 
 // The Cafausica Brew Guide — contenitore iOS.
 // L'app web completa sta nella cartella "web" dentro l'app e funziona anche senza rete.
@@ -29,9 +31,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     // Con l'app aperta gli avvisi non servono: il timer è già sullo schermo.
     func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                willPresent notification: UNNotification,
-                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler([])
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        return []
     }
 }
 
@@ -100,12 +101,70 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 }
 
-final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
+// Nelle finestre del manifesto e della privacy: i link esterni (email, siti) si aprono fuori.
+@MainActor
+final class ReaderNavigationDelegate: NSObject, WKNavigationDelegate {
+    func webView(_ webView: WKWebView,
+                 decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+        guard let url = navigationAction.request.url, let scheme = url.scheme?.lowercased() else {
+            decisionHandler(.cancel)
+            return
+        }
+        if scheme == "file" || scheme == "about" || scheme == "data" || scheme == "blob" {
+            decisionHandler(.allow)
+            return
+        }
+        UIApplication.shared.open(url)
+        decisionHandler(.cancel)
+    }
+}
+
+// Legge il testo di un'etichetta, sul telefono, senza internet.
+func recognizeLabelText(cgImage: CGImage, orientation: CGImagePropertyOrientation) -> String {
+    let request = VNRecognizeTextRequest()
+    request.recognitionLevel = .accurate
+    request.usesLanguageCorrection = true
+    let wanted = ["it-IT", "en-US", "es-ES", "fr-FR", "de-DE", "pt-BR"]
+    if let supported = try? request.supportedRecognitionLanguages() {
+        let chosen = wanted.filter { supported.contains($0) }
+        if !chosen.isEmpty {
+            request.recognitionLanguages = chosen
+        }
+    }
+    let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation, options: [:])
+    do {
+        try handler.perform([request])
+    } catch {
+        return ""
+    }
+    let observations = request.results ?? []
+    // dall'alto in basso, e da sinistra a destra sulla stessa riga
+    let sorted = observations.sorted { a, b in
+        let rowA = Int((1.0 - a.boundingBox.midY) * 40.0)
+        let rowB = Int((1.0 - b.boundingBox.midY) * 40.0)
+        if rowA != rowB {
+            return rowA < rowB
+        }
+        return a.boundingBox.minX < b.boundingBox.minX
+    }
+    let lines = sorted.compactMap { $0.topCandidates(1).first?.string }
+    return lines.joined(separator: "\n")
+}
+
+final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate,
+                               UIImagePickerControllerDelegate, UINavigationControllerDelegate, PHPickerViewControllerDelegate {
     private var webView: WKWebView!
     private var notificationGeneration = 0
     private var players: [AVAudioPlayer] = []
     private var audioReady = false
+    private var scanLang = "it"
+    private var scanOverlay: UIView?
+    private lazy var readerDelegate = ReaderNavigationDelegate()
     private let webRoot = Bundle.main.resourceURL!.appendingPathComponent("web")
+    private var prefersEnglish: Bool {
+        !(Locale.preferredLanguages.first ?? "it").lowercased().hasPrefix("it")
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -114,6 +173,14 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(BundleSchemeHandler(root: webRoot), forURLScheme: "cafausica")
         config.userContentController.add(self, name: "caf")
+        // la lingua del telefono, per scegliere italiano o inglese al primo avvio
+        let deviceLanguage = (Locale.preferredLanguages.first ?? "it")
+            .replacingOccurrences(of: "\"", with: "")
+            .replacingOccurrences(of: "\\", with: "")
+        let languageScript = WKUserScript(source: "window.CAF_DEVICE_LANG=\"\(deviceLanguage)\";",
+                                          injectionTime: .atDocumentStart,
+                                          forMainFrameOnly: true)
+        config.userContentController.addUserScript(languageScript)
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.preferences.javaScriptCanOpenWindowsAutomatically = true
@@ -122,6 +189,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         wv.isOpaque = false
         wv.backgroundColor = .clear
         wv.scrollView.backgroundColor = .clear
+        wv.allowsLinkPreview = false
         wv.navigationDelegate = self
         wv.uiDelegate = self
         wv.translatesAutoresizingMaskIntoConstraints = false
@@ -165,8 +233,190 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             view.window?.overrideUserInterfaceStyle = dark ? .dark : .light
         case "share":
             share(text: (body["text"] as? String) ?? "", file: body["file"] as? [String: Any])
+        case "scanLabel":
+            startLabelScan(lang: (body["lang"] as? String) ?? "it")
         default:
             break
+        }
+    }
+
+    // MARK: fotografa l'etichetta
+
+    private func startLabelScan(lang: String) {
+        scanLang = lang
+        let en = lang == "en"
+        let sheet = UIAlertController(title: en ? "Coffee label" : "Etichetta del caffè",
+                                      message: nil,
+                                      preferredStyle: .actionSheet)
+        if UIImagePickerController.isSourceTypeAvailable(.camera) {
+            sheet.addAction(UIAlertAction(title: en ? "Take a photo" : "Scatta una foto", style: .default) { _ in
+                self.openCamera()
+            })
+        }
+        sheet.addAction(UIAlertAction(title: en ? "Choose from photos" : "Scegli dalle foto", style: .default) { _ in
+            self.openPhotoLibrary()
+        })
+        sheet.addAction(UIAlertAction(title: en ? "Cancel" : "Annulla", style: .cancel))
+        sheet.popoverPresentationController?.sourceView = view
+        sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0)
+        present(sheet, animated: true)
+    }
+
+    private func openCamera() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            presentCamera()
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+                DispatchQueue.main.async {
+                    if granted {
+                        self.presentCamera()
+                    }
+                }
+            }
+        default:
+            showCameraDenied()
+        }
+    }
+
+    private func presentCamera() {
+        let picker = UIImagePickerController()
+        picker.sourceType = .camera
+        picker.delegate = self
+        present(picker, animated: true)
+    }
+
+    private func showCameraDenied() {
+        let en = scanLang == "en"
+        let alert = UIAlertController(
+            title: en ? "Camera not allowed" : "Fotocamera non consentita",
+            message: en ? "To photograph the label, allow camera access for Cafausica in Settings."
+                        : "Per fotografare l'etichetta consenti l'uso della fotocamera a Cafausica nelle Impostazioni.",
+            preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: en ? "Settings" : "Impostazioni", style: .default) { _ in
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url)
+            }
+        })
+        alert.addAction(UIAlertAction(title: en ? "Cancel" : "Annulla", style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func openPhotoLibrary() {
+        var configuration = PHPickerConfiguration()
+        configuration.filter = .images
+        configuration.selectionLimit = 1
+        let picker = PHPickerViewController(configuration: configuration)
+        picker.delegate = self
+        present(picker, animated: true)
+    }
+
+    func imagePickerController(_ picker: UIImagePickerController,
+                               didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+        let image = info[.originalImage] as? UIImage
+        picker.dismiss(animated: true)
+        if let image = image {
+            showScanning(true)
+            readLabel(image)
+        }
+    }
+
+    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+        picker.dismiss(animated: true)
+    }
+
+    func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        picker.dismiss(animated: true)
+        guard let provider = results.first?.itemProvider, provider.canLoadObject(ofClass: UIImage.self) else { return }
+        showScanning(true)
+        _ = provider.loadObject(ofClass: UIImage.self) { object, _ in
+            DispatchQueue.main.async {
+                if let image = object as? UIImage {
+                    self.readLabel(image)
+                } else {
+                    self.showScanning(false)
+                    self.sendScanResult("")
+                }
+            }
+        }
+    }
+
+    private func readLabel(_ image: UIImage) {
+        var cgImage = image.cgImage
+        var orientation = WebViewController.imageOrientation(image.imageOrientation)
+        if cgImage == nil {
+            let renderer = UIGraphicsImageRenderer(size: image.size)
+            cgImage = renderer.image { _ in image.draw(at: .zero) }.cgImage
+            orientation = .up
+        }
+        guard let finalImage = cgImage else {
+            showScanning(false)
+            sendScanResult("")
+            return
+        }
+        let finalOrientation = orientation
+        DispatchQueue.global(qos: .userInitiated).async {
+            let text = recognizeLabelText(cgImage: finalImage, orientation: finalOrientation)
+            DispatchQueue.main.async {
+                self.showScanning(false)
+                self.sendScanResult(text)
+            }
+        }
+    }
+
+    private func sendScanResult(_ text: String) {
+        guard let data = try? JSONSerialization.data(withJSONObject: [text]),
+              let json = String(data: data, encoding: .utf8) else { return }
+        webView.evaluateJavaScript("window.cafScanResult && window.cafScanResult(\(json)[0]);", completionHandler: nil)
+    }
+
+    private func showScanning(_ on: Bool) {
+        scanOverlay?.removeFromSuperview()
+        scanOverlay = nil
+        guard on else { return }
+        let overlay = UIView(frame: view.bounds)
+        overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        overlay.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        let box = UIView()
+        box.backgroundColor = .systemBackground
+        box.layer.cornerRadius = 14
+        box.translatesAutoresizingMaskIntoConstraints = false
+        let spinner = UIActivityIndicatorView(style: .large)
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        spinner.startAnimating()
+        let label = UILabel()
+        label.text = scanLang == "en" ? "Reading the label…" : "Leggo l'etichetta…"
+        label.font = .preferredFont(forTextStyle: .headline)
+        label.textAlignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        box.addSubview(spinner)
+        box.addSubview(label)
+        overlay.addSubview(box)
+        view.addSubview(overlay)
+        NSLayoutConstraint.activate([
+            box.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
+            box.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
+            spinner.topAnchor.constraint(equalTo: box.topAnchor, constant: 22),
+            spinner.centerXAnchor.constraint(equalTo: box.centerXAnchor),
+            label.topAnchor.constraint(equalTo: spinner.bottomAnchor, constant: 12),
+            label.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 24),
+            label.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -24),
+            label.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -20)
+        ])
+        scanOverlay = overlay
+    }
+
+    static func imageOrientation(_ orientation: UIImage.Orientation) -> CGImagePropertyOrientation {
+        switch orientation {
+        case .up: return .up
+        case .down: return .down
+        case .left: return .left
+        case .right: return .right
+        case .upMirrored: return .upMirrored
+        case .downMirrored: return .downMirrored
+        case .leftMirrored: return .leftMirrored
+        case .rightMirrored: return .rightMirrored
+        @unknown default: return .up
         }
     }
 
@@ -285,7 +535,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     func webView(_ webView: WKWebView,
                  decidePolicyFor navigationAction: WKNavigationAction,
-                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+                 decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
         guard let url = navigationAction.request.url, let scheme = url.scheme?.lowercased() else {
             decisionHandler(.cancel)
             return
@@ -303,7 +553,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             decisionHandler(.allow)
             return
         }
-        // Spotify, YouTube, siti esterni: si aprono fuori dall'app.
+        // Spotify, YouTube, siti esterni, email: si aprono fuori dall'app.
         UIApplication.shared.open(url)
         decisionHandler(.cancel)
     }
@@ -322,12 +572,53 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         return nil
     }
 
-    // Il manifesto aFA (PDF) si apre in una finestra con il pulsante per chiudere.
+    // MARK: finestre di avviso della pagina (alert, conferma, richiesta di testo)
+
+    func webView(_ webView: WKWebView,
+                 runJavaScriptAlertPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping @MainActor @Sendable () -> Void) {
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+        present(alert, animated: true)
+    }
+
+    func webView(_ webView: WKWebView,
+                 runJavaScriptConfirmPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping @MainActor @Sendable (Bool) -> Void) {
+        let en = prefersEnglish
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: en ? "Cancel" : "Annulla", style: .cancel) { _ in completionHandler(false) })
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
+        present(alert, animated: true)
+    }
+
+    func webView(_ webView: WKWebView,
+                 runJavaScriptTextInputPanelWithPrompt prompt: String,
+                 defaultText: String?,
+                 initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping @MainActor @Sendable (String?) -> Void) {
+        let en = prefersEnglish
+        let alert = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
+        alert.addTextField { field in
+            field.text = defaultText
+        }
+        alert.addAction(UIAlertAction(title: en ? "Cancel" : "Annulla", style: .cancel) { _ in completionHandler(nil) })
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak alert] _ in
+            completionHandler(alert?.textFields?.first?.text)
+        })
+        present(alert, animated: true)
+    }
+
+    // Il manifesto aFA (PDF) e la privacy si aprono in una finestra con il pulsante per chiudere.
     private func showLocalDocument(_ url: URL) {
         let fileURL = webRoot.appendingPathComponent(String(url.path.dropFirst()))
         guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
         let viewer = UIViewController()
         let reader = WKWebView(frame: .zero)
+        reader.navigationDelegate = readerDelegate
+        reader.allowsLinkPreview = false
         viewer.view = reader
         reader.loadFileURL(fileURL, allowingReadAccessTo: webRoot)
         let navigation = UINavigationController(rootViewController: viewer)
