@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261213c">
+<meta name="version" content="v20261213f">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -41,6 +41,7 @@ const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.mess
 const NB=m=>{try{if(NATIVE)window.webkit.messageHandlers.caf.postMessage(m);}catch(x){}};
 if(NATIVE){try{const _sh=async(d)=>{let file=null;const f=d&&d.files&&d.files[0];if(f){const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(f);});if(data)file={name:f.name||"file",type:f.type||"",data:data};}NB({t:"share",text:[d&&d.text,d&&d.url].filter(Boolean).join("\n"),file:file});};Object.defineProperty(navigator,"share",{value:_sh,configurable:true});Object.defineProperty(navigator,"canShare",{value:()=>true,configurable:true});}catch(x){}}
 if(NATIVE){try{var _st=document.createElement("style");_st.textContent="*{-webkit-tap-highlight-color:transparent}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}";document.head.appendChild(_st);var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content","width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no");}catch(x){}}
+window.cafBack=function(){try{var bs=[].slice.call(document.querySelectorAll("button"));for(var k=0;k<bs.length;k++){var t=(bs[k].innerText||"").replace(/\s+/g," ").trim();if(/(^|\s)(Indietro|Back)$/.test(t)){var r=bs[k].getBoundingClientRect();if(r.width>0&&r.height>0){bs[k].click();return true;}}}}catch(x){}return false;};
 const e=React.createElement,{useState,useEffect,useRef,useCallback}=React;
 
 // ===== SVG ICONS (plain JS) =====
@@ -148,59 +149,26 @@ e("rect",{key:7,x:30,y:44,width:40,height:34,rx:1,fill:"#6B4226",opacity:0.12}),
 e("rect",{key:8,x:24,y:82,width:52,height:5,rx:2.5,fill:"#999",opacity:0.3,stroke:"#888",strokeWidth:1.5}),
 ]),
 cuccumella:(sz=64)=>mkSvg(sz,[
-// Parte superiore (caldaia) - cilindro con coperchio
-e("rect",{key:0,x:30,y:6,width:40,height:36,rx:3,fill:"none",stroke:"#A0785E",strokeWidth:2.5}),
-e("line",{key:1,x1:30,y1:12,x2:70,y2:12,stroke:"#A0785E",strokeWidth:1.5,opacity:0.4}),
-// Coperchio tondo
-e("ellipse",{key:2,cx:50,cy:6,rx:20,ry:3,fill:"#C4A882",opacity:0.15,stroke:"#A0785E",strokeWidth:2}),
-// Pomello coperchio
-e("circle",{key:3,cx:50,cy:3,r:2.5,fill:"#8B6543",stroke:"#A0785E",strokeWidth:1.5}),
-// Fascia filtro centrale
-e("rect",{key:4,x:28,y:42,width:44,height:8,rx:1,fill:"#8B6543",opacity:0.2,stroke:"#A0785E",strokeWidth:2}),
-// Forellini filtro
-e("circle",{key:5,cx:38,cy:46,r:1,fill:"#A0785E",opacity:0.5}),
-e("circle",{key:6,cx:44,cy:46,r:1,fill:"#A0785E",opacity:0.5}),
-e("circle",{key:7,cx:50,cy:46,r:1,fill:"#A0785E",opacity:0.5}),
-e("circle",{key:8,cx:56,cy:46,r:1,fill:"#A0785E",opacity:0.5}),
-e("circle",{key:9,cx:62,cy:46,r:1,fill:"#A0785E",opacity:0.5}),
-// Parte inferiore (raccoglitore) - cilindro
-e("rect",{key:10,x:30,y:50,width:40,height:36,rx:3,fill:"none",stroke:"#A0785E",strokeWidth:2.5}),
-// Beccuccio laterale (tipico della cuccumella — sporge dal raccoglitore inferiore)
-e("path",{key:11,d:"M30 62 L22 58 L22 66 Z",fill:"#C4A882",opacity:0.3,stroke:"#A0785E",strokeWidth:2}),
-e("path",{key:12,d:"M22 58 L18 56",stroke:"#A0785E",strokeWidth:2,strokeLinecap:"round"}),
-// Manico destro (caldaia superiore)
-e("path",{key:13,d:"M70 18c6-1 9 4 9 10s-3 11-9 10",stroke:"#A0785E",strokeWidth:2.5,fill:"none"}),
-// Manico sinistro (raccoglitore inferiore)
-e("path",{key:14,d:"M30 62c-8-1-11 6-11 12s3 13 11 12",stroke:"#A0785E",strokeWidth:2.5,fill:"none"}),
-// Base
-e("line",{key:15,x1:28,y1:86,x2:72,y2:86,stroke:"#A0785E",strokeWidth:2,strokeLinecap:"round"}),
+e("rect",{key:0,x:30,y:12,width:40,height:36,rx:3,fill:"#C4A882",fillOpacity:0.15,stroke:"#A0785E",strokeWidth:2.5}),
+e("path",{key:1,d:"M30 19 H70",stroke:"#A0785E",strokeWidth:1.2,opacity:0.45}),
+e("rect",{key:2,x:27,y:47,width:46,height:6,rx:1.5,fill:"#8B6543",fillOpacity:0.25,stroke:"#A0785E",strokeWidth:2}),
+e("rect",{key:3,x:30,y:52,width:40,height:36,rx:3,fill:"#C4A882",fillOpacity:0.15,stroke:"#A0785E",strokeWidth:2.5}),
+e("path",{key:4,d:"M30 71 C23 68 18 59 16 46 L21.5 45 C23 54 26 59 30 61 Z",fill:"#C4A882",fillOpacity:0.35,stroke:"#A0785E",strokeWidth:2.2,strokeLinejoin:"round"}),
+e("path",{key:5,d:"M70 18 H77 Q81 18 81 22 V48",stroke:"#6E4E36",strokeWidth:4,strokeLinecap:"round",strokeLinejoin:"round"}),
+e("path",{key:6,d:"M81 52 V78 Q81 82 77 82 H70",stroke:"#6E4E36",strokeWidth:4,strokeLinecap:"round",strokeLinejoin:"round"}),
+e("path",{key:7,d:"M28 91 H72",stroke:"#A0785E",strokeWidth:2,strokeLinecap:"round"}),
 ]),
 moka:(sz=64)=>mkSvg(sz,[
-// Caldaia inferiore (ottagonale Bialetti) — base larga
-e("polygon",{key:0,points:"26,82 22,72 22,58 26,54 74,54 78,58 78,72 74,82",fill:"#D0D0D0",opacity:0.15,stroke:"#888",strokeWidth:2.5,strokeLinejoin:"round"}),
-// Sfaccettature verticali caldaia
-e("line",{key:1,x1:34,y1:54,x2:32,y2:82,stroke:"#AAA",strokeWidth:0.7,opacity:0.35}),
-e("line",{key:2,x1:50,y1:54,x2:50,y2:82,stroke:"#AAA",strokeWidth:0.7,opacity:0.35}),
-e("line",{key:3,x1:66,y1:54,x2:68,y2:82,stroke:"#AAA",strokeWidth:0.7,opacity:0.35}),
-// Fascia vita (giunto avvitabile)
-e("rect",{key:4,x:24,y:50,width:52,height:7,rx:1.5,fill:"#BBB",opacity:0.25,stroke:"#888",strokeWidth:2}),
-// Bricco superiore (ottagonale, più stretto)
-e("polygon",{key:5,points:"32,50 30,44 30,30 34,22 66,22 70,30 70,44 68,50",fill:"#D0D0D0",opacity:0.1,stroke:"#888",strokeWidth:2.5,strokeLinejoin:"round"}),
-// Sfaccettature bricco
-e("line",{key:6,x1:40,y1:50,x2:38,y2:22,stroke:"#AAA",strokeWidth:0.6,opacity:0.3}),
-e("line",{key:7,x1:60,y1:50,x2:62,y2:22,stroke:"#AAA",strokeWidth:0.6,opacity:0.3}),
-// Coperchio con cerniera
-e("path",{key:8,d:"M34 22 Q36 16 50 14 Q64 16 66 22",fill:"#D0D0D0",opacity:0.15,stroke:"#888",strokeWidth:2}),
-// Pomello tondo nero (tipico Bialetti)
-e("circle",{key:9,cx:50,cy:12,r:4.5,fill:"#222",stroke:"#444",strokeWidth:1.5}),
-e("circle",{key:10,cx:50,cy:12,r:2,fill:"#444",opacity:0.4}),
-// Manico nero robusto (a C, plastica nera Bialetti)
-e("path",{key:11,d:"M78 56c8-2 12 6 12 14s-4 18-12 16",stroke:"#222",strokeWidth:5,fill:"none",strokeLinecap:"round"}),
-e("path",{key:12,d:"M78 56c8-2 12 6 12 14s-4 18-12 16",stroke:"#444",strokeWidth:3,fill:"none",strokeLinecap:"round"}),
-// Beccuccio
-e("path",{key:13,d:"M30 30 L24 26 L24 34 Z",fill:"#D0D0D0",opacity:0.3,stroke:"#888",strokeWidth:1.5}),
-// Base
-e("line",{key:14,x1:24,y1:84,x2:76,y2:84,stroke:"#888",strokeWidth:2,strokeLinecap:"round"}),
+e("path",{key:0,d:"M25 88 L75 88 L68 56 L32 56 Z",fill:"#D9D9D9",fillOpacity:0.35,stroke:"#7E7E7E",strokeWidth:2.5,strokeLinejoin:"round"}),
+e("path",{key:1,d:"M37 88 L40 56 M63 88 L60 56",stroke:"#9C9C9C",strokeWidth:1.2,opacity:0.6}),
+e("rect",{key:2,x:30,y:50,width:40,height:6,rx:1.5,fill:"#BDBDBD",fillOpacity:0.5,stroke:"#7E7E7E",strokeWidth:2}),
+e("path",{key:3,d:"M32 50 L68 50 L74 21 L26 21 Z",fill:"#D9D9D9",fillOpacity:0.25,stroke:"#7E7E7E",strokeWidth:2.5,strokeLinejoin:"round"}),
+e("path",{key:4,d:"M39 50 L36 21 M61 50 L64 21",stroke:"#9C9C9C",strokeWidth:1.2,opacity:0.6}),
+e("path",{key:5,d:"M27 21 L15 16 L28 29",fill:"#D9D9D9",fillOpacity:0.35,stroke:"#7E7E7E",strokeWidth:2,strokeLinejoin:"round"}),
+e("path",{key:6,d:"M25 21 Q50 11 75 21",fill:"#D9D9D9",fillOpacity:0.35,stroke:"#7E7E7E",strokeWidth:2.2}),
+e("rect",{key:7,x:44,y:8,width:12,height:6,rx:2,fill:(T.bg==="#000000"?"#7A7A7A":"#2B2B2B")}),
+e("path",{key:8,d:"M73 24 H88 L81 45 H69",stroke:(T.bg==="#000000"?"#7A7A7A":"#2B2B2B"),strokeWidth:5.5,strokeLinejoin:"round",strokeLinecap:"round"}),
+e("path",{key:9,d:"M24 91 H76",stroke:"#7E7E7E",strokeWidth:2,strokeLinecap:"round"}),
 ]),
 ibrik:(sz=64)=>mkSvg(sz,[
 e("path",{key:0,d:"M28 72 Q22 72 20 64 Q18 50 30 42 L36 32 Q38 28 44 26 H56 Q62 28 64 32 L70 42 Q82 50 80 64 Q78 72 72 72 Z",fill:"#CD7F32",opacity:0.2}),
@@ -215,15 +183,15 @@ e("ellipse",{key:8,cx:50,cy:24,rx:6,ry:2,fill:"#6B4226",opacity:0.2}),
 e("path",{key:9,d:"M28 72h44",stroke:"#B8860B",strokeWidth:2,strokeLinecap:"round"}),
 ]),
 jebena:(sz=64)=>mkSvg(sz,[
-e("ellipse",{key:0,cx:50,cy:66,rx:24,ry:20,fill:"#A0522D",opacity:0.15}),
-e("ellipse",{key:1,cx:50,cy:66,rx:24,ry:20,fill:"none",stroke:"#8B4513",strokeWidth:2.5}),
-e("path",{key:2,d:"M44 48 Q44 30 46 22 Q48 16 50 14 Q52 16 54 22 Q56 30 56 48",fill:"#A0522D",opacity:0.1,stroke:"#8B4513",strokeWidth:2.5}),
-e("ellipse",{key:3,cx:50,cy:14,rx:5,ry:3,fill:"#D2B48C",opacity:0.5,stroke:"#8B4513",strokeWidth:1.5}),
-e("path",{key:4,d:"M44 36c-10-2-16 2-18 8",stroke:"#8B4513",strokeWidth:2.5,strokeLinecap:"round",fill:"none"}),
-e("path",{key:5,d:"M56 34c12-2 16 10 14 22c-1 6-4 10-8 12",stroke:"#8B4513",strokeWidth:2.5,fill:"none"}),
-e("path",{key:6,d:"M34 60c4-2 8-2 12 0c4 2 8 2 12 0c4-2 8-2 12 0",stroke:"#D2691E",strokeWidth:1,opacity:0.35}),
-e("path",{key:7,d:"M46 72v8M42 76h8",stroke:"#D2691E",strokeWidth:1,opacity:0.25}),
-e("path",{key:8,d:"M34 86h32",stroke:"#8B4513",strokeWidth:2,strokeLinecap:"round"}),
+e("path",{key:0,d:"M50 46 C67 46 74 58 74 68 C74 80 64 88 50 88 C36 88 26 80 26 68 C26 58 33 46 50 46 Z",fill:"#A0522D",fillOpacity:0.18,stroke:"#7A3B12",strokeWidth:2.5}),
+e("path",{key:1,d:"M45 48 C45 38 46 28 46 18 M54 48 C54 38 54 28 54 18",stroke:"#7A3B12",strokeWidth:2.5,strokeLinecap:"round"}),
+e("path",{key:2,d:"M43 17 H57",stroke:"#7A3B12",strokeWidth:2.5,strokeLinecap:"round"}),
+e("path",{key:3,d:"M46 16 L45 7 H55 L54 16",fill:"#D9B97A",fillOpacity:0.7,stroke:"#9C7A3C",strokeWidth:1.5,strokeLinejoin:"round"}),
+e("path",{key:4,d:"M46 10 H54 M46 13 H54",stroke:"#9C7A3C",strokeWidth:1,opacity:0.8}),
+e("path",{key:5,d:"M31 58 C25 54 21 47 18 39 L23 37 C25 44 29 49 35 53",fill:"#A0522D",fillOpacity:0.25,stroke:"#7A3B12",strokeWidth:2.2,strokeLinejoin:"round"}),
+e("path",{key:6,d:"M54 26 C67 26 72 38 68 51",stroke:"#7A3B12",strokeWidth:3,strokeLinecap:"round"}),
+e("path",{key:7,d:"M33 70 C39 73 45 73 50 70 C55 67 61 67 67 70",stroke:"#C46A2A",strokeWidth:1.2,opacity:0.5}),
+e("path",{key:8,d:"M36 91 H64",stroke:"#7A3B12",strokeWidth:2,strokeLinecap:"round"}),
 ]),
 coldbrew:(sz=64)=>mkSvg(sz,[
 e("rect",{key:0,x:24,y:20,width:52,height:66,rx:4,fill:"#6A8BA0",opacity:0.06}),
@@ -239,22 +207,16 @@ e("path",{key:9,d:"M28 24v56",stroke:"white",strokeWidth:1.5,opacity:0.15}),
 e("line",{key:10,x1:58,y1:4,x2:54,y2:28,stroke:"#6A8BA0",strokeWidth:2,strokeLinecap:"round",opacity:0.4}),
 ]),
 afa:(sz=64)=>mkSvg(sz,[
-e("ellipse",{key:0,cx:50,cy:14,rx:16,ry:5,fill:T.accent,opacity:0.15,stroke:T.accent,strokeWidth:2}),
-e("rect",{key:1,x:34,y:14,width:32,height:4,rx:1,fill:T.accent,opacity:0.08}),
-e("path",{key:2,d:"M34 18 L34 42 Q34 46 38 46 L62 46 Q66 46 66 42 L66 18",fill:"#FFF",opacity:0.08,stroke:T.accent,strokeWidth:2}),
-e("ellipse",{key:3,cx:50,cy:35,rx:10,ry:2,fill:"#6B4226",opacity:0.15}),
-e("line",{key:4,x1:38,y1:38,x2:62,y2:38,stroke:T.accent,strokeWidth:1,strokeDasharray:"2 2",opacity:0.3}),
-e("circle",{key:5,cx:44,cy:38,r:1,fill:T.accent,opacity:0.25}),
-e("circle",{key:6,cx:50,cy:38,r:1,fill:T.accent,opacity:0.25}),
-e("circle",{key:7,cx:56,cy:38,r:1,fill:T.accent,opacity:0.25}),
-e("path",{key:8,d:"M34 46 L34 78 Q34 84 40 84 L60 84 Q66 84 66 78 L66 46",fill:"#FFF",opacity:0.06,stroke:T.accent,strokeWidth:2.5}),
-e("path",{key:9,d:"M66 54c4-2 10 2 10 10s-6 14-10 12",stroke:T.accent,strokeWidth:2.5,fill:"none"}),
-e("path",{key:10,d:"M34 58c-12-2-16 6-14 16c1 6 6 10 14 8",stroke:T.accent,strokeWidth:2.5,fill:"none"}),
-e("path",{key:11,d:"M20 74l-6 8",stroke:T.accent,strokeWidth:2,strokeLinecap:"round"}),
-e("circle",{key:12,cx:14,cy:82,r:2,fill:T.accent,opacity:0.4}),
-e("path",{key:13,d:"M38 62c3-1 6-1 9 0c3 1 6 1 9 0",stroke:"#D4A574",strokeWidth:0.8,opacity:0.3}),
-e("text",{key:14,x:41,y:74,fill:T.accent,fontSize:16,fontWeight:600,fontFamily:"serif",opacity:0.25},"aFA"),
-e("path",{key:15,d:"M36 84h28",stroke:T.accent,strokeWidth:2,strokeLinecap:"round"}),
+e("path",{key:0,d:"M35 19 Q50 5 65 19 Z",fill:T.accent,fillOpacity:0.16,stroke:T.accent,strokeWidth:2.2,strokeLinejoin:"round"}),
+e("circle",{key:1,cx:50,cy:11,r:2.6,fill:T.accent}),
+e("path",{key:2,d:"M35 19 C30 27 30 39 35 46 H65 C70 39 70 27 65 19 Z",fill:T.accent,fillOpacity:0.08,stroke:T.accent,strokeWidth:2.5,strokeLinejoin:"round"}),
+e("path",{key:3,d:"M33 46 H67",stroke:T.accent,strokeWidth:3,strokeLinecap:"round"}),
+e("path",{key:4,d:"M40 49.5 H60",stroke:T.accent,strokeWidth:1.2,strokeDasharray:"2 2.5",opacity:0.5}),
+e("path",{key:5,d:"M36 47 C24 57 25 79 38 87 H62 C75 79 76 57 64 47",fill:T.accent,fillOpacity:0.06,stroke:T.accent,strokeWidth:2.5,strokeLinejoin:"round"}),
+e("path",{key:6,d:"M31 60 C24 57 20 51 17 44 L22 42 C24 48 28 52 33 54",fill:T.accent,fillOpacity:0.15,stroke:T.accent,strokeWidth:2.2,strokeLinejoin:"round"}),
+e("path",{key:7,d:"M68 26 C76 26 78 36 74 45",stroke:T.accent,strokeWidth:3,strokeLinecap:"round"}),
+e("path",{key:8,d:"M74 50 C82 56 81 72 71 77",stroke:T.accent,strokeWidth:3,strokeLinecap:"round"}),
+e("path",{key:9,d:"M36 91 H64",stroke:T.accent,strokeWidth:2,strokeLinecap:"round"}),
 ]),
 gina:(sz=64)=>mkSvg(sz,[
 e("rect",{key:0,x:28,y:8,width:44,height:6,rx:3,fill:"#7A9E7E",opacity:0.15,stroke:"#7A9E7E",strokeWidth:2}),
@@ -316,7 +278,7 @@ const METHODS=[
 {id:"chemex",name:"Chemex",icon:"chemex",color:"#B8956A"},
 {id:"frenchpress",name:"French Press",icon:"frenchpress",color:"#9A7B6A"},
 {id:"cuccumella",name:"Cuccumella",icon:"cuccumella",color:"#C27B5A"},
-{id:"moka",name:"Moka Bialetti",icon:"moka",color:"#A0785E"},
+{id:"moka",name:"Moka",icon:"moka",color:"#A0785E"},
 {id:"ibrik",name:"Ibrik / Cezve",icon:"ibrik",color:"#CD7F32"},
 {id:"jebena",name:"Jebena",icon:"jebena",color:"#8B4513"},
 {id:"coldbrew",name:"Cold Brew & Iced",icon:"coldbrew",color:"#6A8BA0"},
@@ -759,6 +721,7 @@ e("button",{onClick:save,style:{padding:"10px 16px",borderRadius:8,border:"none"
 // ===== APP =====
 function cl(min,vw,max){const w=Math.min(window.innerWidth,720);const v=w*vw/100;return Math.max(min,Math.min(max,v))+"px";}
 const TF={xl:()=>cl(24,6,34),lg:()=>cl(20,5,28),md:()=>cl(18,4.5,24),sm:()=>cl(15,3.8,20),bLg:()=>cl(16,3.6,19),bMd:()=>cl(14,3.2,17),bSm:()=>cl(12,2.8,15)};
+let SUB_IDX=null;
 const SubTitle=(props)=>{
 const phrasesIt=[
 "Il vuoto \u00e8 una regione di disponibilit\u00e0.",
@@ -789,9 +752,9 @@ const phrasesEn=[
 "The world in the instant it lets itself be seen from its own edge.",
 ];
 const phrases=(props&&props.lang==="en")?phrasesEn:phrasesIt;
-const[i,setI]=useState(()=>DECK.next("sottotitolo",phrases.length));
-useEffect(()=>{const iv=setInterval(()=>setI(DECK.next("sottotitolo",phrases.length)),6000);return()=>clearInterval(iv);},[]);
-return e("div",{key:i,style:{fontSize:18,fontWeight:400,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",color:T.textSec,textAlign:"center",animation:"fadeInstruction 1s ease-out",lineHeight:1.6,padding:"0 8px"}},phrases[i]);
+if(SUB_IDX===null)SUB_IDX=DECK.next("sottotitolo",phrasesIt.length);
+const i=SUB_IDX<phrases.length?SUB_IDX:0;
+return e("div",{style:{fontSize:17,fontWeight:400,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",color:T.textSec,lineHeight:1.5,minHeight:"3em",marginTop:10,animation:"fadeInstruction 1s ease-out"}},phrases[i]);
 };
 
 
@@ -1205,20 +1168,25 @@ ibBack:{height:40,borderRadius:20,border:"2px solid "+T.red,background:T.red+"18
 ibSm:{width:48,height:48,borderRadius:14,border:"2px solid "+T.accentLight,background:T.surface,color:T.accentLight,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}
 };
 
-const Ic=(id,sz=64)=>{const fn=Illust[id];return fn?fn(sz):null;};
+const ICON_IMG={v60:1,switch:1,origami:1,aeropress:1,chemex:1,frenchpress:1,cuccumella:1,moka:1,ibrik:1,jebena:1,coldbrew:1,afa:1,gina:1,rituali:1};
+const Ic=(id,sz=64)=>{if(id&&ICON_IMG[id])return e("img",{src:"icons/"+id+".png",width:sz,height:sz,alt:"",draggable:false,style:{display:"block",width:sz,height:sz,flexShrink:0}});const fn=Illust[id];return fn?fn(sz):null;};
 
 // HOME
 if(view==="home")return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("button",{onClick:togTh,style:{position:"fixed",top:16,right:16,zIndex:999,width:44,height:44,borderRadius:"50%",border:"2px solid "+T.textDim,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:20,color:T.accentLight,boxShadow:"0 2px 8px rgba(0,0,0,0.15)"}},dm==="dark"?"\u2600":"\u263D"),
-e("button",{onClick:toggleLang,style:{position:"fixed",top:16,right:68,zIndex:999,width:36,height:36,borderRadius:"50%",border:"2px solid "+T.textDim,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:13,color:T.textDim,fontWeight:700,boxShadow:"0 2px 8px rgba(0,0,0,0.15)"}},lang==="it"?"EN":"IT"),
-e("div",{style:{padding:"28px 20px 12px"}},
-e("div",{style:{fontSize:TF.xl(),color:T.text,fontWeight:500,letterSpacing:"-0.02em",fontFamily:"'Literata',Georgia,serif",marginBottom:4,lineHeight:1.2,paddingRight:96,textWrap:"balance"}},"The Cafausica Brew Guide"),
+e("div",{style:{padding:"22px 20px 6px"}},
+e("div",{style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12}},
+e("div",{style:{minWidth:0}},
+e("div",{style:{fontSize:13,fontWeight:700,letterSpacing:2.5,textTransform:"uppercase",color:T.textDim,marginBottom:2}},"Brew Guide"),
+e("h1",{style:{margin:0,fontSize:36,lineHeight:1.1,fontWeight:600,letterSpacing:"-0.02em",fontFamily:"'Literata',Georgia,serif",color:T.text}},"Cafausica")),
+e("div",{style:{display:"flex",gap:8,paddingTop:6}},
+e("button",{onClick:toggleLang,"aria-label":lang==="it"?"English":"Italiano",style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:13,fontWeight:700,color:T.textSec}},lang==="it"?"EN":"IT"),
+e("button",{onClick:togTh,"aria-label":dm==="dark"?(lang==="en"?"Light theme":"Tema chiaro"):(lang==="en"?"Dark theme":"Tema scuro"),style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:18,color:T.accentLight}},dm==="dark"?"\u2600":"\u263D"))),
 e(SubTitle,{lang:lang}),
 ),
 e("div",{style:{padding:"8px 16px 0"}},
 e("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}},
-(()=>{const cnt=ALL_R.filter(r=>r.rito).length;return e("div",{key:"__riti",onClick:()=>{setSelM("__riti");setView("method");window.scrollTo(0,0);},style:{...S.cd,background:T.surface,border:"2px solid "+T.accent,padding:14,display:"flex",flexDirection:"column",alignItems:"center",gap:6,textAlign:"center",marginBottom:0,cursor:"pointer"}},e("svg",{width:56,height:56,viewBox:"0 0 56 56"},e("path",{d:"M21 8c-4 4 4 7 0 12s4 7 0 11",fill:"none",stroke:T.accent,strokeWidth:2.2,strokeLinecap:"round",strokeLinejoin:"round"}),e("path",{d:"M28 5c-4 4 4 7 0 12s4 7 0 11",fill:"none",stroke:T.accent,strokeWidth:2.2,strokeLinecap:"round",strokeLinejoin:"round"}),e("path",{d:"M35 8c-4 4 4 7 0 12s4 7 0 11",fill:"none",stroke:T.accent,strokeWidth:2.2,strokeLinecap:"round",strokeLinejoin:"round"}),e("path",{d:"M14 36h28l-3 12a3 3 0 0 1-3 2H20a3 3 0 0 1-3-2z",fill:"none",stroke:T.accent,strokeWidth:2.2,strokeLinecap:"round",strokeLinejoin:"round"}),e("path",{d:"M10 53h36",fill:"none",stroke:T.accent,strokeWidth:2.2,strokeLinecap:"round",strokeLinejoin:"round"})),e("div",{style:{fontWeight:700,fontSize:TF.bMd(),lineHeight:1.3,color:T.accent}},lang==="en"?"Rituals":"Rituali"),e("div",{style:{fontSize:16,color:T.textSec}},lang==="en"?"no timer":"senza timer"));})(),
-METHODS.map(m=>{const cnt=ALL_R.filter(r=>r.method===m.id).length;return e("div",{key:m.id,onClick:()=>{setSelM(m.id);setView("method");},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,padding:14,display:"flex",flexDirection:"column",alignItems:"center",gap:6,textAlign:"center",marginBottom:0}},Ic(m.icon,56),e("div",{style:{fontWeight:700,fontSize:TF.bMd(),lineHeight:1.3}},m.name),e("div",{style:{fontSize:16,color:T.textSec}},cnt+" "+(cnt===1?(lang==="en"?"recipe":"ricetta"):(lang==="en"?"recipes":"ricette"))));})
+(()=>{const cnt=ALL_R.filter(r=>r.rito).length;return e("div",{key:"__riti",onClick:()=>{setSelM("__riti");setView("method");window.scrollTo(0,0);},style:{...S.cd,background:T.surface,border:"2px solid "+T.accent,padding:14,display:"flex",flexDirection:"column",alignItems:"center",gap:6,textAlign:"center",marginBottom:0,cursor:"pointer"}},Ic("rituali",64),e("div",{style:{fontWeight:700,fontSize:TF.bMd(),lineHeight:1.3,color:T.accent}},lang==="en"?"Rituals":"Rituali"),e("div",{style:{fontSize:16,color:T.textSec}},lang==="en"?"no timer":"senza timer"));})(),
+METHODS.map(m=>{const cnt=ALL_R.filter(r=>r.method===m.id).length;return e("div",{key:m.id,onClick:()=>{setSelM(m.id);setView("method");},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,padding:14,display:"flex",flexDirection:"column",alignItems:"center",gap:6,textAlign:"center",marginBottom:0}},Ic(m.icon,64),e("div",{style:{fontWeight:700,fontSize:TF.bMd(),lineHeight:1.3}},m.name),e("div",{style:{fontSize:16,color:T.textSec}},cnt+" "+(cnt===1?(lang==="en"?"recipe":"ricetta"):(lang==="en"?"recipes":"ricette"))));})
 ),
 ),
 e("div",{style:{padding:"8px 16px 4px"}},e("div",{onClick:()=>{setAdvRoast(null);setAdvProc(null);setAdvGoal(null);setView("advisor");},style:{...S.cd,background:T.surface,border:"1px dashed "+T.accent,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
@@ -1326,7 +1294,7 @@ e("button",{onClick:()=>{setCaf({testo:"",origine:"",processo:"",tostatura:"",da
 
 // METHOD
 if(view==="method"){const isRiti=selM==="__riti";const mo=isRiti?{name:(lang==="en"?"Rituals":"Rituali"),icon:null}:mObj(selM);const recs=isRiti?ALL_R.filter(r=>r.rito):ALL_R.filter(r=>r.method===selM);return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack},ICO.back(22,T.accent),e("span",{style:{fontSize:16,fontWeight:700}},(lang==="en"?"Back":"Indietro"))),isRiti?null:Ic(mo?.icon,28),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},recs.length+(lang==="en"?" recipes":" ricette"))),
+e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack},ICO.back(22,T.accent),e("span",{style:{fontSize:16,fontWeight:700}},(lang==="en"?"Back":"Indietro"))),isRiti?Ic("rituali",28):Ic(mo?.icon,28),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},recs.length+(lang==="en"?" recipes":" ricette"))),
 e("div",{style:{padding:20}},recs.map(r=>e("div",{key:r.id,onClick:()=>{setSelR(r);setCc(r.baseCoffee);setFromAdv(false);setView("recipe");},style:S.cd},
 e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start",marginBottom:6}},e("h3",{style:{fontWeight:700,fontSize:TF.md(),fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",flex:1,paddingRight:8,lineHeight:1.25}},r.name),r.custom&&e("span",{style:{fontSize:16,background:T.accent+"33",color:T.accent,padding:"2px 8px",borderRadius:8,fontWeight:700,marginRight:6}},"TUA"),e("span",{style:S.pl},r.clicks+" click")),
 isRiti&&e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,marginBottom:4}},mObj(r.method)?.name),e("div",{style:{fontSize:TF.bMd(),color:T.textSec,marginBottom:8,lineHeight:1.5}},(lang==="en"?enDesc(r):r.description)),
