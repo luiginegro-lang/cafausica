@@ -763,7 +763,7 @@ final class BrewLiveActivity {
             current = nil
         }
         let attributes = BrewActivityAttributes(recipeName: recipe, english: english)
-        current = try? Activity.request(attributes: attributes, content: content, pushType: nil)
+        current = try? Activity<BrewActivityAttributes>.request(attributes: attributes, content: content, pushType: nil)
     }
 
     func finish() {
