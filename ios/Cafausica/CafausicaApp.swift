@@ -6,6 +6,7 @@ import AVFoundation
 import AudioToolbox
 import PhotosUI
 import Vision
+import ActivityKit
 
 // The Cafausica Brew Guide — contenitore iOS.
 // L'app web completa sta nella cartella "web" dentro l'app e funziona anche senza rete.
@@ -26,7 +27,22 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        // se l'app era stata chiusa durante un brew, il vecchio timer sulla schermata bloccata va tolto
+        BrewLiveActivity.shared.endLeftovers()
         return true
+    }
+
+    // iPhone in verticale. iPad e iPhone Duo aperto (schermo grande) anche in orizzontale.
+    func application(_ application: UIApplication,
+                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            return .all
+        }
+        let bounds = window?.windowScene?.screen.bounds ?? window?.bounds ?? .zero
+        if min(bounds.width, bounds.height) >= 600 {
+            return [.portrait, .landscapeLeft, .landscapeRight]
+        }
+        return .portrait
     }
 
     // Con l'app aperta gli avvisi non servono: il timer è già sullo schermo.
@@ -252,9 +268,14 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             let milliseconds = (body["d"] as? NSNumber)?.doubleValue ?? 120
             playTone(frequency: frequency, milliseconds: milliseconds)
         case "notify":
-            scheduleNotifications(body["list"] as? [[String: Any]] ?? [])
+            let list = body["list"] as? [[String: Any]] ?? []
+            scheduleNotifications(list)
+            updateLiveActivity(body["live"] as? [String: Any], list: list)
         case "cancel":
             cancelNotifications()
+            BrewLiveActivity.shared.endSoon()
+        case "liveDone":
+            BrewLiveActivity.shared.finish()
         case "theme":
             let hex = (body["bg"] as? String) ?? "#E4E3E0"
             let dark = (body["dark"] as? Bool) ?? false
@@ -533,6 +554,35 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         }
     }
 
+    // MARK: timer sulla schermata bloccata, nella Dynamic Island e in StandBy
+
+    private func updateLiveActivity(_ live: [String: Any]?, list: [[String: Any]]) {
+        guard let live = live,
+              let name = live["name"] as? String,
+              let firstAt = (list.first?["at"] as? NSNumber)?.doubleValue,
+              let lastAt = (list.last?["at"] as? NSNumber)?.doubleValue,
+              let s0 = (live["s0"] as? NSNumber)?.doubleValue,
+              let t0 = (live["t0"] as? NSNumber)?.doubleValue else {
+            BrewLiveActivity.shared.endSoon()
+            return
+        }
+        let stepEnd = Date(timeIntervalSince1970: firstAt / 1000.0)
+        let stepStart = min(Date(timeIntervalSince1970: s0 / 1000.0), stepEnd)
+        let brewEnd = max(Date(timeIntervalSince1970: lastAt / 1000.0), stepEnd)
+        let brewStart = min(Date(timeIntervalSince1970: t0 / 1000.0), stepStart)
+        let state = BrewActivityAttributes.ContentState(
+            stepText: (live["step"] as? String) ?? "",
+            nextText: (live["next"] as? String) ?? "",
+            stepIndex: (live["i"] as? NSNumber)?.intValue ?? 0,
+            stepCount: (live["n"] as? NSNumber)?.intValue ?? 1,
+            stepStart: stepStart,
+            stepEnd: stepEnd,
+            brewStart: brewStart,
+            brewEnd: brewEnd,
+            finished: false)
+        BrewLiveActivity.shared.show(recipe: name, english: (live["en"] as? Bool) ?? false, state: state)
+    }
+
     // MARK: condivisione (immagine del sorso, backup)
 
     private func share(text: String, file: [String: Any]?) {
@@ -682,5 +732,60 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
                        green: CGFloat((number >> 8) & 0xFF) / 255.0,
                        blue: CGFloat(number & 0xFF) / 255.0,
                        alpha: 1.0)
+    }
+}
+
+// Il timer del brew fuori dall'app. Parte con il brew, si aggiorna a ogni passo,
+// sparisce in pausa o uscendo dal brew; a fine brew resta due minuti con «Brew pronto».
+final class BrewLiveActivity {
+    static let shared = BrewLiveActivity()
+    private var current: Activity<BrewActivityAttributes>?
+    private var pendingEnd: DispatchWorkItem?
+
+    func endLeftovers() {
+        for activity in Activity<BrewActivityAttributes>.activities {
+            Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        }
+        current = nil
+    }
+
+    func show(recipe: String, english: Bool, state: BrewActivityAttributes.ContentState) {
+        pendingEnd?.cancel()
+        pendingEnd = nil
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let content = ActivityContent(state: state, staleDate: state.brewEnd.addingTimeInterval(60))
+        if let activity = current, activity.activityState == .active, activity.attributes.recipeName == recipe {
+            Task { await activity.update(content) }
+            return
+        }
+        if let old = current {
+            Task { await old.end(nil, dismissalPolicy: .immediate) }
+            current = nil
+        }
+        let attributes = BrewActivityAttributes(recipeName: recipe, english: english)
+        current = try? Activity.request(attributes: attributes, content: content, pushType: nil)
+    }
+
+    func finish() {
+        pendingEnd?.cancel()
+        pendingEnd = nil
+        guard let activity = current else { return }
+        current = nil
+        var state = activity.content.state
+        state.finished = true
+        let content = ActivityContent(state: state, staleDate: nil)
+        Task { await activity.end(content, dismissalPolicy: .after(Date().addingTimeInterval(120))) }
+    }
+
+    func endSoon() {
+        pendingEnd?.cancel()
+        guard current != nil else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self = self, let activity = self.current else { return }
+            self.current = nil
+            Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        }
+        pendingEnd = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
     }
 }
