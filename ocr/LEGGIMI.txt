@@ -1,0 +1,9 @@
+Lettura dell'etichetta dalla foto, nella versione web.
+
+Tesseract.js 7.0.0 e tesseract.js-core 7.0.0 (licenza Apache 2.0, vedi i file LICENSE),
+con i dati delle lingue inglese e italiano di Tesseract 4.0.0 best_int
+(pacchetti @tesseract.js-data, licenza MIT; i modelli originali di tessdata sono Apache 2.0).
+
+Tutto viene caricato da questo sito e solo quando si fotografa un'etichetta:
+la foto viene letta nel browser e non viene inviata da nessuna parte.
+Il browser scarica uno solo dei tre file tesseract-core (quello adatto al dispositivo).

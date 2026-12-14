@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261214c">
+<meta name="version" content="v20261214d">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -1204,7 +1204,7 @@ e("div",{key:"__riti",onClick:()=>{setSelM("__riti");setView("method");},style:{
 ),
 e("div",{style:wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",alignItems:"start",paddingTop:8}:null},
 e("div",{style:{padding:"8px 16px 4px"}},e("div",{onClick:()=>{setAdvRoast(null);setAdvProc(null);setAdvGoal(null);setView("advisor");},style:{...S.cd,background:T.surface,border:"1px dashed "+T.accent,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
-e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},(lang==="en"?"Your coffee":"Il tuo caffè")),e("div",{style:{fontSize:16,color:T.textSec}},(NATIVE?(lang==="en"?"Photograph or type the label, get the right recipe":"Fotografa o scrivi l'etichetta, ti propongo la ricetta"):(lang==="en"?"Type or paste the label, get the right recipe":"Scrivi o incolla l'etichetta, ti propongo la ricetta")))),
+e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},(lang==="en"?"Your coffee":"Il tuo caffè")),e("div",{style:{fontSize:16,color:T.textSec}},((lang==="en"?"Photograph or type the label, get the right recipe":"Fotografa o scrivi l'etichetta, ti propongo la ricetta")))),
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
 )),
 hist.length>0&&e("div",{style:{padding:wide?"8px 16px 4px":"14px 16px 4px"}},e("div",{onClick:()=>setView("history"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12}},ICO.history(20),e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Your Brews":"I tuoi Brew")),e("div",{style:{fontSize:16,color:T.textSec}},hist.length+(lang==="en"?" saved":" salvati"))),e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
@@ -1260,6 +1260,26 @@ const chip=(active)=>({padding:"10px 14px",borderRadius:12,border:"2px solid "+(
 const etichetta=(it,eng)=>e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,marginBottom:8}},en?eng:it);
 const giorni=cafGiorni(caf.data);
 const riconosci=()=>cafApplica(caf.testo,en);
+// Versione web: la foto dell'etichetta viene letta nel browser con Tesseract (file ospitati in ocr/, caricati solo al primo uso).
+const ocrWeb=async(file)=>{
+setCafMsg(en?"Reading the label…":"Leggo l'etichetta…");
+try{
+if(!window.Tesseract){await new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="ocr/tesseract.min.js";sc.onload=ok;sc.onerror=()=>ko(new Error("ocr"));document.head.appendChild(sc);});}
+const base=new URL("ocr/",location.href).href;
+const url=URL.createObjectURL(file);
+const img=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ko(new Error("img"));im.src=url;});
+const k=Math.min(1,1800/Math.max(img.naturalWidth||1,img.naturalHeight||1));
+const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.naturalWidth*k));cv.height=Math.max(1,Math.round(img.naturalHeight*k));
+cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+const w=await window.Tesseract.createWorker(["eng","ita"],1,{workerPath:base+"worker.min.js",corePath:base,langPath:base+"lang",workerBlobURL:false,
+logger:m=>{if(!m||typeof m.progress!=="number")return;const st=m.status||"";
+if(st.indexOf("recogniz")>=0)setCafMsg((en?"Reading the label… ":"Leggo l'etichetta… ")+Math.round(m.progress*100)+"%");
+else if(st.indexOf("loading")>=0)setCafMsg(en?"Preparing the reader (only the first time)…":"Preparo il lettore (solo la prima volta)…");}});
+let txt="";try{const r=await w.recognize(cv);txt=(r&&r.data&&r.data.text)||"";}finally{try{await w.terminate();}catch(x){}}
+setCafMsg("");if(window.cafScanResult)window.cafScanResult(txt);
+}catch(x){setCafMsg(en?"I couldn't read the photo here: type the text of the label.":"Qui non riesco a leggere la foto: scrivi il testo dell'etichetta.");}
+};
+const scanWeb=()=>{const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.style.display="none";inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)ocrWeb(f);inp.remove();};document.body.appendChild(inp);inp.click();};
 const apri=(r)=>{const ad=cafAggiusta(caf,r,lang);setSelR(Object.assign({},r,{temperature:ad.newT,clicks:ad.clicks,microns:ad.microns,adatta:ad}));setCc(r.baseCoffee);setFromAdv(true);setView("recipe");};
 const descr=[];
 if(caf.origine){const o=cafOrig(caf.origine);if(o)descr.push(en?o[2]:o[1]);}
@@ -1271,12 +1291,12 @@ const primo=lista[0];const ad1=primo?cafAggiusta(caf,primo,lang):null;
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},(en?"Your coffee":"Il tuo caffè"))),
 e("div",{style:{padding:20}},
-e("div",{style:{fontSize:17,color:T.textSec,lineHeight:1.5,marginBottom:12}},NATIVE?(en?"Photograph the label, or type the coffee you have at home: I'll recognise origin, process, roast and date.":"Fotografa l'etichetta, oppure scrivi il caffè che hai in casa: riconosco origine, lavorazione, tostatura e data."):(en?"Type the coffee you have at home, or paste the text from its label: I'll recognise origin, process, roast and date.":"Scrivi il caffè che hai in casa, oppure incolla il testo dell'etichetta: riconosco origine, lavorazione, tostatura e data.")),
-NATIVE&&e("button",{onClick:()=>NB({t:"scanLabel",lang:lang}),style:{...S.bt(T.surface,T.accent),border:"2px solid "+T.accent,marginBottom:12,display:"flex",alignItems:"center",justifyContent:"center",gap:10}},e("svg",{width:24,height:24,viewBox:"0 0 24 24",fill:"none",stroke:T.accent,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5})),en?"Photograph the label":"Fotografa l'etichetta"),
+e("div",{style:{fontSize:17,color:T.textSec,lineHeight:1.5,marginBottom:12}},(en?"Photograph the label, or type the coffee you have at home: I'll recognise origin, process, roast and date.":"Fotografa l'etichetta, oppure scrivi il caffè che hai in casa: riconosco origine, lavorazione, tostatura e data.")),
+e("button",{onClick:()=>{if(NATIVE)NB({t:"scanLabel",lang:lang});else scanWeb();},style:{...S.bt(T.surface,T.accent),border:"2px solid "+T.accent,marginBottom:12,display:"flex",alignItems:"center",justifyContent:"center",gap:10}},e("svg",{width:24,height:24,viewBox:"0 0 24 24",fill:"none",stroke:T.accent,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5})),en?"Photograph the label":"Fotografa l'etichetta"),
 e("textarea",{value:caf.testo,onChange:ev=>setCaf({testo:ev.target.value}),rows:3,placeholder:en?"e.g. Ethiopia Yirgacheffe washed, light roast, roasted 15/10/2026":"Es: Etiopia Yirgacheffe lavato, tostatura chiara, tostato il 15/10/2026",style:{width:"100%",boxSizing:"border-box",padding:"12px 14px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,lineHeight:1.4,fontFamily:"inherit",resize:"vertical"}}),
 e("button",{onClick:riconosci,style:{...S.bt(T.fill,T.onFill),marginTop:10}},en?"Recognise":"Riconosci"),
 cafMsg&&e("div",{style:{fontSize:16,color:T.text,marginTop:10,lineHeight:1.5,fontWeight:600}},cafMsg),
-e("div",{style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.5}},NATIVE?(en?"The photo is read on your phone: it is not saved and not sent anywhere.":"La foto viene letta sul telefono: non viene salvata né inviata."):(en?"On iPhone: point the camera at the label, press and hold on the text, tap Copy, then paste it here.":"Su iPhone: inquadra l'etichetta con la fotocamera, tieni premuto sul testo, tocca Copia e incolla qui.")),
+e("div",{style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.5}},NATIVE?(en?"The photo is read on your phone: it is not saved and not sent anywhere.":"La foto viene letta sul telefono: non viene salvata né inviata."):(en?"The photo is read here, in your browser: it is not saved and not sent anywhere. The first time, the site downloads the reader (about 9 MB).":"La foto viene letta qui, nel tuo browser: non viene salvata né inviata. La prima volta il sito scarica il lettore (circa 9 MB).")),
 e("div",{style:{marginTop:24}},etichetta("Origine","Origin"),
 e("select",{value:caf.origine,onChange:ev=>setCaf({origine:ev.target.value}),style:{width:"100%",padding:"12px 14px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,fontFamily:"inherit",minHeight:48}},
 e("option",{value:""},en?"Don't know / other":"Non so / altro"),CAF_ORIGINI.map(o=>e("option",{key:o[0],value:o[0]},en?o[2]:o[1])))),
