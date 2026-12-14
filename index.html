@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261215b">
+<meta name="version" content="v20261215c">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -981,6 +981,10 @@ const[wsz,setWsz]=useState(()=>({w:window.innerWidth,h:window.innerHeight}));
 useEffect(()=>{const on=()=>setWsz({w:window.innerWidth,h:window.innerHeight});window.addEventListener("resize",on);window.addEventListener("orientationchange",on);return()=>{window.removeEventListener("resize",on);window.removeEventListener("orientationchange",on);};},[]);
 // schermi larghi: iPad, iPhone Duo aperto, computer. Due colonne per ricetta e brew.
 const wide=wsz.w>=640&&wsz.h>=520;
+// Rientrando dopo almeno 5 minuti (da un'altra app, dalla posta…) la guida riparte dalla home,
+// tranne durante un brew (timer o frase del sorso) e mentre si crea una ricetta.
+const viewNow=useRef(view);viewNow.current=view;const goHome=useRef(null);
+useEffect(()=>{let away=0;const on=()=>{if(document.visibilityState==="hidden"){away=Date.now();return;}if(!away)return;const t=Date.now()-away;away=0;const v=viewNow.current;if(t>=5*60*1000&&v!=="home"&&v!=="brew"&&v!=="addrecipe"&&goHome.current){goHome.current();try{window.scrollTo(0,0);}catch(x){}}};document.addEventListener("visibilitychange",on);return()=>document.removeEventListener("visibilitychange",on);},[]);
 const[selM,setSelM]=useState(null);
 const[selR,setSelR]=useState(null);
 const[cc,setCc]=useState(null);
@@ -1166,6 +1170,7 @@ return [
 };
 
 const home=()=>{setView("home");setSelM(null);setSelR(null);setRun(false);setDone(false);setCc(null);setSorsoTags([]);setSorsoFrase("");setShowSorso(false);wakeLockOff();};
+goHome.current=home;
 const initForm=(r)=>{setFn(r?r.name:"");setFa(r?r.author:"");setFd(r?r.description:"");setFm(r?r.method:"v60");setFc2(r?String(r.baseCoffee):"15");setFw2(r?String(r.baseWater):"250");setFt2(r?String(r.temperature):"93");setFk2(r?String(r.clicks):"24");setFmu2(r?String(r.microns):"720");setFgd2(r?r.grindDesc:"Medium-fine");setFst(r?[...r.steps]:[{text:"",waterAdd:0,duration:30}]);};
 const save=()=>{const r=gS();if(!r)return;sH([{id:Date.now(),recipeName:r.name,method:r.method,coffee:r.coffee,water:r.water,clicks:r.clicks,temperature:r.temperature,rating:rat,notes,sorsoTags:sorsoTags,sorsoFrase:sorsoFrase,date:new Date().toLocaleDateString("it-IT"),time:new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},...hist].slice(0,200));home();};
 
