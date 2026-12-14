@@ -11,16 +11,25 @@
 body{margin:0;background:#E4E3E0;color:#2A1C16;font-family:'Atkinson Next',system-ui,-apple-system,sans-serif;font-size:18px;line-height:1.6}
 main{max-width:680px;margin:0 auto;padding:36px 22px 60px}
 h1{font-family:'Literata',Georgia,serif;font-weight:600;font-size:30px;line-height:1.2;margin:0 0 6px}
-h2{font-family:'Literata',Georgia,serif;font-weight:600;font-size:22px;margin:34px 0 8px;color:#8E1B2C}
+h2{font-family:'Literata',Georgia,serif;font-weight:600;font-size:22px;margin:34px 0 8px;color:#2F6866}
 p,li{margin:0 0 12px}
 ul{padding-left:22px;margin:0 0 12px}
 .sub{color:#5a4a42;margin-bottom:26px}
-hr{border:0;border-top:1px solid #8E1B2C55;margin:44px 0}
-a{color:#8E1B2C}
-@media (prefers-color-scheme:dark){body{background:#000;color:#ECE6E1}.sub{color:#B8ADA6}h2,a{color:#D9707F}hr{border-top-color:#D9707F55}}
+hr{border:0;border-top:1px solid #2F686655;margin:44px 0}
+a{color:#2F6866}
+.back{position:sticky;top:0;z-index:2;background:#E4E3E0;border-bottom:1px solid #2F686633;display:none}
+.back a{display:flex;align-items:center;gap:8px;max-width:680px;margin:0 auto;padding:14px 22px;min-height:24px;font-weight:700;text-decoration:none;color:#2F6866}
+.back svg{flex:none}
+@media (prefers-color-scheme:dark){body{background:#000;color:#E4E3E0}.sub{color:#A7A39E}h2,a,.back a{color:#A3C9C7}hr{border-top-color:#A3C9C755}.back{background:#000;border-bottom-color:#A3C9C733}}
 </style>
 </head>
 <body>
+<nav class="back" id="back"><a href="./" id="backlink" aria-label="Torna alla guida / Back to the guide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Torna alla guida · Back to the guide</span></a></nav>
+<script>
+// Sul sito serve una via d'uscita: nell'app per iPhone la pagina si apre in una finestra con il suo pulsante Chiudi.
+(function(){if(!/^https?:$/.test(location.protocol))return;document.getElementById("back").style.display="block";
+document.getElementById("backlink").addEventListener("click",function(ev){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){ev.preventDefault();history.back();}}catch(x){}});})();
+</script>
 <main>
 
 <h1>Cafausica Brew Guide</h1>
