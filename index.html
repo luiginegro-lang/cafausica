@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261213j">
+<meta name="version" content="v20261214a">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -1189,7 +1189,7 @@ e("h1",{style:{margin:0,fontSize:36,lineHeight:1.1,fontWeight:600,letterSpacing:
 e("div",{style:{display:"flex",gap:8,paddingTop:6}},
 e("button",{onClick:toggleLang,"aria-label":lang==="it"?"English":"Italiano",style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:13,fontWeight:700,color:T.textSec}},lang==="it"?"EN":"IT"),
 e("button",{onClick:togTh,"aria-label":dm==="dark"?(lang==="en"?"Light theme":"Tema chiaro"):(lang==="en"?"Dark theme":"Tema scuro"),style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:18,color:T.accentLight}},dm==="dark"?"\u2600":"\u263D"))),
-e("div",{style:{fontSize:18,color:T.textSec,marginTop:6,lineHeight:1.4,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",textWrap:"balance"}},lang==="en"?"The Hitchhiker's Guide to Coffee":"Guida galattica per caffettieri"),
+e("button",{onClick:()=>{setView("cafausica");},style:{background:"none",border:"none",padding:"4px 0",marginTop:2,fontSize:18,color:T.textSec,lineHeight:1.4,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",textDecoration:"underline",textDecorationColor:T.textSec+"66",textUnderlineOffset:5,cursor:"pointer",textAlign:"left"}},lang==="en"?"What is Cafausica?":"Che cos'è Cafausica?"),
 ),
 e("div",{style:{padding:"8px 16px 0"}},
 e("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:12}},
@@ -1534,6 +1534,18 @@ isEdit&&e("button",{onClick:delR,style:{...S.bt(T.surface,T.red),width:"100%",bo
 
 // GRIND GUIDE
 // TOSTATURA
+if(view==="cafausica"){const en=lang==="en";
+const P=en?["Cafausica comes from Lu Cafausu, “an imaginary place that really exists” in Salento, southern Italy, and from the art project that bears its name.","Cafausic is coffee brewed without haste, by gravity, with time given back to conversation and to shared waiting: an active desistance, where emptiness stays a possibility and every cup is a medium between this world and the others.","The same work gave rise to the Festa dei vivi (the living who reflect on death), to the Casa Cafausica of the Lac o Le Mon Foundation in San Cesario di Lecce, and to the aFA, a ceramic neo-cuccumella."]:["Cafausica viene da Lu Cafausu, «un luogo immaginario che esiste davvero», nel Salento, e dal progetto d’arte che ne porta il nome.","È cafausico il caffè preparato senza fretta, a gravità, con il tempo restituito alla parola e all’attesa condivisa: una desistenza attiva, dove il vuoto resta possibilità e ogni tazza fa da medium fra questo e gli altri mondi.","Dallo stesso lavoro nascono la Festa dei vivi (che riflettono sulla morte), la Casa Cafausica della Fondazione Lac o Le Mon a San Cesario di Lecce e la aFA, neo-cuccumella in ceramica."];
+const lk={fontSize:16,color:T.textDim,textDecoration:"none",borderBottom:"1px solid "+T.textDim+"44"};
+return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
+e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},"Cafausica")),
+e("div",{style:{padding:"8px 22px 0"}},
+P.map((t,i)=>e("p",{key:i,style:{fontSize:19,lineHeight:1.65,color:i===0?T.text:T.textSec,fontFamily:"'Literata',Georgia,serif",margin:"0 0 18px"}},t)),
+e("a",{href:"afa-manifesto.pdf",onClick:function(ev){ev.preventDefault();var base=window.location.href.replace(/\/[^\/]*$/,"/");window.open(base+"afa-manifesto.pdf","_blank");},rel:"noopener",style:{display:"block",padding:"13px 10px",borderRadius:10,border:"1px solid "+T.red+"55",color:T.accent,fontWeight:600,fontSize:16,textAlign:"center",textDecoration:"none",margin:"8px 0 22px"}},en?"The aFA manifesto (PDF, in Italian)":"Il manifesto della aFA (PDF)"),
+e("div",{style:{display:"flex",justifyContent:"center",gap:16}},
+e("a",{href:"https://lucafausu.wordpress.com/",target:"_blank",rel:"noopener",style:lk},"Lu Cafausu"),
+e("a",{href:"https://lacolemon.org/",target:"_blank",rel:"noopener",style:lk},"Lac O Le Mon")),
+e("div",{style:{fontSize:14,color:T.textDim,textAlign:"center",margin:"26px 0 32px"}},en?"CAFAUSICA is a trademark filed in Italy.":"CAFAUSICA è un marchio depositato.")));}
 if(view==="roast"){const en=lang==="en";
 const R=en?[
 ["What you need","Green coffee (100–150 g at a time), a heavy pan (cast iron is ideal) or a perforated chestnut pan, a wooden spoon, a colander. Open the window: it smokes."],
