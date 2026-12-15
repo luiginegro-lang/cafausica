@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261215e">
+<meta name="version" content="v20261215f">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -29,6 +29,8 @@ button,input,select,textarea{font-family:inherit}
 @keyframes cupAppear{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
 @keyframes fadeInstruction{0%{opacity:0}100%{opacity:1}}
 @keyframes stepFlash{0%{box-shadow:0 0 0 0 rgba(163,201,199,0)}18%{box-shadow:0 0 0 12px rgba(163,201,199,0.75)}100%{box-shadow:0 0 0 0 rgba(163,201,199,0)}}
+@keyframes sogliaSu{from{opacity:0}to{opacity:1}}
+@keyframes sogliaToc{from{opacity:0}to{opacity:.85}}
 @keyframes venturaAppear{0%{opacity:0;transform:scale(0.95)}50%{opacity:0}100%{opacity:1;transform:scale(1)}}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("cafausica-theme")||"light")}catch(e){}</script>
@@ -1141,6 +1143,107 @@ e("div",{style:{fontSize:15,color:T.textDim,marginTop:14,fontWeight:400}},author
 );
 };
 
+// SOGLIA — l'ingresso. Tav. I: il vapore sale per conto suo, tazza e parole restano ferme.
+// Compare alla prima apertura di ogni giorno e toccando «Cafausica» nella home; mai durante un brew
+// o mentre si crea una ricetta. Con «Riduci movimento» attivo la tavola resta ferma.
+const SOGLIA_KEY="caf-soglia";
+const sogliaOggi=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
+const sogliaDovuta=()=>{const c=window.__caf||{};if(c.view==="brew"||c.view==="addrecipe"||c.view==="editrecipe")return false;return LS.get(SOGLIA_KEY)!==sogliaOggi();};
+const TAV_W=1243,TAV_H=1953,TAV_PAPER="#EFE9DD";
+const TAV_VS="attribute vec2 a;varying vec2 v_uv;void main(){v_uv=vec2(a.x*0.5+0.5,0.5-a.y*0.5);gl_Position=vec4(a,0.0,1.0);}";
+const TAV_FS=[
+"#ifdef GL_FRAGMENT_PRECISION_HIGH","precision highp float;","#else","precision mediump float;","#endif",
+"uniform sampler2D u_tex;uniform float u_t;varying vec2 v_uv;",
+"const vec2 S=vec2(1243.0,1953.0);const float RIM=0.615;",
+"vec3 tx(vec2 q){return texture2D(u_tex,clamp(q/S,0.0,1.0)).rgb;}",
+"void main(){",
+" vec2 p=v_uv*S;float v=v_uv.y;",
+" float h=clamp((RIM-v)/RIM,0.0,1.0);",          // 0 sull'orlo della tazza, 1 in cima
+" float m=smoothstep(0.0,0.10,h);",
+" float f=h*(0.35+0.65*h);",                      // in alto il vapore sale più in fretta
+" float T=u_t*0.5235988;",                        // tutto torna uguale ogni 12 secondi
+" float A=26.0*m*(0.4+0.6*h);",
+" float dx=sin(p.y*0.016+T*2.0+sin(p.x*0.005+1.0)*1.4)*0.65+sin(p.y*0.037-p.x*0.009+T*3.0+1.7)*0.35;",
+" float dy=sin(p.x*0.012+p.y*0.010+T*2.0+0.9)*0.5;",
+" vec2 sw=A*vec2(dx,0.5*dy);",
+" float n=0.5+0.5*sin(p.x*0.0045+sin(p.y*0.0031+0.6)*2.2);",
+" float ph0=fract(u_t/4.0+n*0.6);float ph1=fract(ph0+0.5);",   // sale e si rinnova ogni 4 secondi, in punti diversi in momenti diversi
+" float D=150.0*f;",
+" vec3 c0=tx(p+sw+vec2(0.0,D*ph0));vec3 c1=tx(p+sw+vec2(0.0,D*ph1));",
+" vec3 c=mix(c0,c1,abs((0.5-ph0)/0.5));",
+" float b=0.5+0.5*sin(p.y*0.010+T*3.0+sin(p.x*0.004)*1.6);",
+" c=mix(c,vec3(0.937,0.914,0.867),m*(0.10+0.28*h)*b);",
+" gl_FragColor=vec4(mix(tx(p),c,m),1.0);",
+"}"].join("\n");
+function Soglia({via,entra}){
+const c=window.__caf||{};const en=c.lang==="en";const dark=!!c.dark;
+const box=useRef(null),cv=useRef(null),im=useRef(null),tit=useRef(null),toc=useRef(null);
+const[pronta,setPronta]=useState(false);
+useEffect(()=>{
+let gl=null,uT=null,run=false,raf=0,t0=0,alive=true;
+const still=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const R=TAV_H/TAV_W;
+const draw=t=>{if(!gl)return;gl.uniform1f(uT,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);};
+const loop=now=>{if(!run)return;draw((now-t0)/1000);raf=requestAnimationFrame(loop);};
+const start=()=>{if(!gl||still||run||document.hidden)return;run=true;t0=performance.now();raf=requestAnimationFrame(loop);};
+const stop=()=>{run=false;cancelAnimationFrame(raf);};
+const layout=()=>{const C=cv.current,I=im.current,H=tit.current,O=toc.current;if(!C||!H)return;
+ const vw=window.innerWidth,vh=window.innerHeight;let w,h,x,y;
+ if(vw/vh>0.8){h=vh*1.12;w=h/R;x=Math.max(vw*0.42,vw-w*0.98);y=-vh*0.02;
+  H.style.left="6vw";H.style.top="50%";H.style.transform="translateY(-50%)";H.style.maxWidth=Math.max(200,x-vw*0.06-16)+"px";}
+ else{H.style.left="28px";H.style.top="calc(env(safe-area-inset-top) + 30px)";H.style.transform="none";H.style.maxWidth=(vw-56)+"px";
+  const tb=H.getBoundingClientRect().bottom||170;h=Math.min(vw*1.18*R,(vh-tb-8)/0.86);w=h/R;x=Math.max(vw/2-0.43*w,-w*0.08);y=vh-h*0.86;}
+ [C,I].forEach(el=>{el.style.left=x+"px";el.style.top=y+"px";el.style.width=w+"px";el.style.height=h+"px";});
+ if(O)O.style.left=(x+w*0.41)+"px";
+ const d=Math.min(window.devicePixelRatio||1,2);C.width=Math.round(w*d);C.height=Math.round(h*d);
+ if(gl){gl.viewport(0,0,C.width,C.height);if(!run)draw(0);}};
+const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error("shader");return o;};
+const initGL=()=>{const C=cv.current;try{
+ gl=C.getContext("webgl",{alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw new Error("webgl");
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,TAV_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,TAV_FS));gl.linkProgram(pr);
+ if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error("link");gl.useProgram(pr);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im.current);
+ uT=gl.getUniformLocation(pr,"u_t");
+}catch(x){gl=null;C.style.display="none";im.current.style.display="block";}};
+const go=()=>{if(!alive)return;initGL();layout();if(gl){draw(0);start();}setPronta(true);};
+try{box.current.focus({preventScroll:true});}catch(x){}
+const I=im.current;if(I.complete&&I.naturalWidth)go();else{I.onload=go;I.onerror=()=>{if(alive){cv.current.style.display="none";setPronta(true);}};}
+layout();
+const vis=()=>{if(document.hidden)stop();else start();};
+window.addEventListener("resize",layout);window.addEventListener("orientationchange",layout);document.addEventListener("visibilitychange",vis);
+window.__tavola=t=>{stop();draw(t);};
+return()=>{alive=false;stop();window.removeEventListener("resize",layout);window.removeEventListener("orientationchange",layout);document.removeEventListener("visibilitychange",vis);
+ try{const x=gl&&gl.getExtension("WEBGL_lose_context");if(x)x.loseContext();}catch(x){}};
+},[]);
+const fT=en?"clamp(27px,3.9vw,52px)":"clamp(32px,4.4vw,58px)";
+return e("div",{ref:box,role:"button",tabIndex:0,"aria-label":en?"Enter the guide":"Entra nella guida",onClick:entra,
+ onKeyDown:ev=>{if(ev.key==="Enter"||ev.key===" "||ev.key==="Escape"){ev.preventDefault();entra();}},
+ style:{position:"fixed",inset:0,zIndex:10000,background:TAV_PAPER,overflow:"hidden",cursor:"pointer",opacity:via?0:1,transition:"opacity .6s ease",filter:dark?"brightness(.9)":"none",WebkitTapHighlightColor:"transparent",outline:"none",WebkitUserSelect:"none",userSelect:"none"}},
+ e("canvas",{ref:cv,"aria-hidden":true,style:{position:"absolute",display:"block",opacity:pronta?1:0,transition:"opacity 1.2s ease"}}),
+ e("img",{ref:im,src:"tavola-1.jpg",alt:"",draggable:false,style:{position:"absolute",display:"none"}}),
+ e("div",{ref:tit,style:{position:"absolute",left:28,top:"calc(env(safe-area-inset-top) + 30px)",color:"#1E1A17",animation:"sogliaSu 1.6s .2s ease both"}},
+  en?e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.12}},"A strange recipe book",e("br"),"for the use of the living")
+    :e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.12}},"Strano ricettario",e("br"),"a uso dei vivi"),
+  e("p",{style:{margin:"14px 0 0",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:"clamp(14px,1.5vw,18px)",lineHeight:1.4,color:"#5C514B"}},en?"Plate I. Of steam, which rises of its own accord.":"Tav. I. Del vapore, che sale per conto suo.")),
+ e("div",{ref:toc,"aria-hidden":true,style:{position:"absolute",bottom:"calc(env(safe-area-inset-bottom) + 26px)",transform:"translateX(-50%)",fontFamily:"'Atkinson Next',system-ui,sans-serif",fontSize:11,letterSpacing:"0.28em",color:TAV_PAPER,textShadow:"0 0 6px rgba(0,0,0,.55)",whiteSpace:"nowrap",animation:"sogliaToc 1.2s 1.4s ease both"}},en?"tap to enter":"tocca per entrare"));
+}
+function SogliaHost(){
+const[show,setShow]=useState(()=>sogliaDovuta());
+const[via,setVia]=useState(false);
+useEffect(()=>{const f=()=>{setVia(false);setShow(true);};
+ const v=()=>{if(document.visibilityState==="visible"&&sogliaDovuta())f();};
+ window.addEventListener("caf-soglia",f);document.addEventListener("visibilitychange",v);
+ return()=>{window.removeEventListener("caf-soglia",f);document.removeEventListener("visibilitychange",v);};},[]);
+if(!show)return null;
+const entra=()=>{if(via)return;LS.set(SOGLIA_KEY,sogliaOggi());setVia(true);setTimeout(()=>{setShow(false);setVia(false);},650);};
+return e(Soglia,{via,entra});
+}
+
 function App(){
 const[dm,setDm]=useState(()=>{try{return localStorage.getItem("cafausica-theme")||"light"}catch(e){return"light"}});
 const togTh=()=>{const n=dm==="dark"?"light":"dark";setDm(n);T=THEMES[n];try{localStorage.setItem("cafausica-theme",n)}catch(e){};document.documentElement.setAttribute("data-theme",n);document.documentElement.style.background=T.bg;document.body.style.background=T.bg;try{var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribute("content",T.bg);}catch(e){}};
@@ -1156,6 +1259,7 @@ const wide=wsz.w>=640&&wsz.h>=520;
 // Rientrando dopo almeno 5 minuti (da un'altra app, dalla posta…) la guida riparte dalla home,
 // tranne durante un brew (timer o frase del sorso) e mentre si crea una ricetta.
 const viewNow=useRef(view);viewNow.current=view;const goHome=useRef(null);
+window.__caf={lang,dark:dm==="dark",view};
 // Schermo acceso anche sulla pagina della ricetta (mentre pesi, macini, scaldi l'acqua); si spegne uscendo.
 useEffect(()=>{if(view==="recipe")wakeLockOn();else if(view!=="brew")wakeLockOff();},[view]);
 useEffect(()=>{let away=0;const on=()=>{if(document.visibilityState==="hidden"){away=Date.now();return;}if(!away)return;const t=Date.now()-away;away=0;const v=viewNow.current;if(t>=5*60*1000&&v!=="home"&&v!=="brew"&&v!=="addrecipe"&&goHome.current){goHome.current();try{window.scrollTo(0,0);}catch(x){}}};document.addEventListener("visibilitychange",on);return()=>document.removeEventListener("visibilitychange",on);},[]);
@@ -1370,7 +1474,7 @@ if(view==="home")return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:{padding:"22px 20px 6px"}},
 e("div",{style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12}},
 e("div",{style:{minWidth:0}},
-e("h1",{style:{margin:0,fontSize:36,lineHeight:1.1,fontWeight:600,letterSpacing:"-0.02em",fontFamily:"'Literata',Georgia,serif",color:T.text}},"Cafausica")),
+e("h1",{onClick:()=>{try{window.dispatchEvent(new Event("caf-soglia"));}catch(x){}},style:{margin:0,fontSize:36,lineHeight:1.1,fontWeight:600,letterSpacing:"-0.02em",fontFamily:"'Literata',Georgia,serif",color:T.text,cursor:"pointer"}},"Cafausica")),
 e("div",{style:{display:"flex",gap:8,paddingTop:6}},
 e("button",{onClick:toggleLang,"aria-label":lang==="it"?"English":"Italiano",style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:13,fontWeight:700,color:T.textSec}},lang==="it"?"EN":"IT"),
 e("button",{onClick:togTh,"aria-label":dm==="dark"?(lang==="en"?"Light theme":"Tema chiaro"):(lang==="en"?"Dark theme":"Tema scuro"),style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:18,color:T.accentLight}},dm==="dark"?"\u2600":"\u263D"))),
@@ -1829,7 +1933,7 @@ e("br"),
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},e("div",{style:{padding:40,textAlign:"center"}},e("button",{onClick:home,style:{padding:"14px 32px",borderRadius:8,border:"2px solid "+T.border,background:"transparent",color:T.text,fontSize:16,fontWeight:500,cursor:"pointer",fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",letterSpacing:1}},"home")));
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(e(App));
+ReactDOM.createRoot(document.getElementById("root")).render(e(React.Fragment,null,e(App),e(SogliaHost)));
 </script>
 <script>
 if('serviceWorker' in navigator&&!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.caf)){
