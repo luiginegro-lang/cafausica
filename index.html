@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261215i">
+<meta name="version" content="v20261215k">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -1149,136 +1149,107 @@ e("div",{style:{fontSize:15,color:T.textDim,marginTop:14,fontWeight:400}},author
 const SOGLIA_KEY="caf-soglia";
 const sogliaOggi=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
 const sogliaDovuta=()=>{const c=window.__caf||{};if(c.view==="brew"||c.view==="addrecipe"||c.view==="editrecipe")return false;return LS.get(SOGLIA_KEY)!==sogliaOggi();};
-const TAV_W=1243,TAV_H=1953,TAV_PAPER="#EFE9DD";
-const TAV_VS="attribute vec2 a;varying vec2 v_uv;void main(){v_uv=vec2(a.x*0.5+0.5,0.5-a.y*0.5);gl_Position=vec4(a,0.0,1.0);}";
-const TAV_FS=[
-"#ifdef GL_FRAGMENT_PRECISION_HIGH","precision highp float;","#else","precision mediump float;","#endif",
-"uniform sampler2D u_tex;uniform float u_t;varying vec2 v_uv;",
-"const vec2 S=vec2(1243.0,1953.0);const float RIM=0.615;",
-"vec3 tx(vec2 q){return texture2D(u_tex,clamp(q/S,0.0,1.0)).rgb;}",
-"void main(){",
-" vec2 p=v_uv*S;float v=v_uv.y;",
-" float h=clamp((RIM-v)/RIM,0.0,1.0);",          // 0 sull'orlo della tazza, 1 in cima
-" float m=smoothstep(0.0,0.10,h);",
-" float f=h*(0.35+0.65*h);",                      // in alto il vapore sale più in fretta
-" float T=u_t*0.5235988;",                        // tutto torna uguale ogni 12 secondi
-" float A=26.0*m*(0.4+0.6*h);",
-" float dx=sin(p.y*0.016+T*2.0+sin(p.x*0.005+1.0)*1.4)*0.65+sin(p.y*0.037-p.x*0.009+T*3.0+1.7)*0.35;",
-" float dy=sin(p.x*0.012+p.y*0.010+T*2.0+0.9)*0.5;",
-" vec2 sw=A*vec2(dx,0.5*dy);",
-" float n=0.5+0.5*sin(p.x*0.0045+sin(p.y*0.0031+0.6)*2.2);",
-" float ph0=fract(u_t/4.0+n*0.6);float ph1=fract(ph0+0.5);",   // sale e si rinnova ogni 4 secondi, in punti diversi in momenti diversi
-" float D=150.0*f;",
-" vec3 c0=tx(p+sw+vec2(0.0,D*ph0));vec3 c1=tx(p+sw+vec2(0.0,D*ph1));",
-" vec3 c=mix(c0,c1,abs((0.5-ph0)/0.5));",
-" float b=0.5+0.5*sin(p.y*0.010+T*3.0+sin(p.x*0.004)*1.6);",
-" c=mix(c,vec3(0.937,0.914,0.867),m*(0.10+0.28*h)*b);",
-" gl_FragColor=vec4(mix(tx(p),c,m),1.0);",
-"}"].join("\n");
-// Le tavole dell'ingresso: il viaggio del caffè, dall'Abissinia alla tazza. Ogni giorno si comincia da una tavola diversa.
-// a e b: punto inquadrato all'inizio e alla fine (x e y da 0 a 1 sull'immagine) e ingrandimento.
+// Le tavole dell'ingresso: opere d'arte sul caffè, su fondo scuro. Ogni tavola resta, cresce piano,
+// poi si allarga e svanisce mentre sotto compare la successiva. Ogni giorno si comincia da una tavola diversa.
 const TAVOLE=[
-{f:"01-carbonifero",it:"Del tempo in cui il caffè non c'era.",en:"Of the time when there was no coffee.",a:[0.30,0.50,1.00],b:[0.72,0.55,1.10]},
-{f:"02-albero",it:"Delle capre, che ballarono per prime.",en:"Of the goats, who danced first.",a:[0.50,0.42,1.00],b:[0.50,0.52,1.14]},
-{f:"03-moka",it:"Del porto che diede il nome a una caffettiera.",en:"Of the port that gave its name to a coffee pot.",a:[0.45,0.68,1.05],b:[0.66,0.50,1.16]},
-{f:"04-istanbul",it:"Della bottega dove si perdeva tempo con metodo.",en:"Of the house where time was wasted with method.",a:[0.18,0.58,1.00],b:[0.62,0.55,1.08]},
-{f:"05-algeri",it:"Delle tazze appese, in attesa di qualcuno.",en:"Of the cups hung up, waiting for someone.",a:[0.56,0.33,1.18],b:[0.45,0.55,1.00]},
-{f:"06-venezia",it:"Della bottega, dove nessuno aveva una faccia.",en:"Of the coffee shop, where nobody had a face.",a:[0.50,0.55,1.00],b:[0.48,0.42,1.12]},
-{f:"07-vienna",it:"Dei sacchi lasciati dai Turchi.",en:"Of the sacks the Turks left behind.",a:[0.50,0.32,1.10],b:[0.28,0.80,1.22]},
-{f:"08-clieu",it:"Dell'acqua divisa con una pianta.",en:"Of the water shared with a plant.",a:[0.24,0.58,1.10],b:[0.42,0.36,1.22]},
-{f:"09-piantagione",it:"Delle mani che non lo berranno.",en:"Of the hands that will not drink it.",a:[0.38,0.55,1.00],b:[0.62,0.52,1.10]},
-{f:"10-tazza",cup:1,it:"Del vapore, che sale per conto suo.",en:"Of the steam, which rises of its own accord."}];
-const TAV_CREDITI=["I. É. Riou, Palude del Carbonifero, da L. Figuier, La Terre avant le déluge, 1863 (Biblioteca dell'Università di Siviglia).","II. H. Burgh, L'albero del caffè disegnato in Arabia, 1726 circa (Wellcome Collection, CC BY 4.0).","III. O. Dapper, La città di Moka, 1680.","IV. Una bottega del caffè a Costantinopoli, da A.-I. Melling, Voyage pittoresque de Constantinople, 1819.","V. Caffè moresco ad Algeri, fotocromia, 1890–1900 circa (Library of Congress).","VI. P. Longhi, La bottega del caffè, XVIII secolo.","VII. R. de Hooghe, L'assedio di Vienna, 1683 (Koninklijke Bibliotheek).","VIII. Gabriel de Clieu divide la sua acqua con la pianta del caffè, incisione del XIX secolo.","IX. P. Frenzeny, La raccolta del caffè, incisione del XIX secolo.","X. La tazza, disegno per Cafausica.","Le tavole I–VII vengono da Wikimedia Commons."];
-const TAV_CREDITI_EN=["I. É. Riou, Swamp of the Carboniferous, from L. Figuier, La Terre avant le déluge, 1863 (University of Seville Library).","II. H. Burgh, The coffee tree drawn in Arabia, c. 1726 (Wellcome Collection, CC BY 4.0).","III. O. Dapper, The city of Mocha, 1680.","IV. A coffee house in Constantinople, from A.-I. Melling, Voyage pittoresque de Constantinople, 1819.","V. Moorish coffee house, Algiers, photochrom, c. 1890–1900 (Library of Congress).","VI. P. Longhi, The coffee shop, 18th century.","VII. R. de Hooghe, The siege of Vienna, 1683 (Koninklijke Bibliotheek).","VIII. Gabriel de Clieu shares his water with the coffee plant, 19th-century engraving.","IX. P. Frenzeny, The coffee harvest, 19th-century engraving.","X. The cup, drawing for Cafausica.","Plates I–VII come from Wikimedia Commons."];
-const ROMANI=["I","II","III","IV","V","VI","VII","VIII","IX","X"];
-const TAV_DUR=6500,TAV_CUP=10000,TAV_FADE=1800;
-const tavDidascalia=(k,en)=>(en?"Plate ":"Tav. ")+ROMANI[k]+". "+(en?TAVOLE[k].en:TAVOLE[k].it);
+{f:"q01-ferriol",it:"Di chi versa, sempre di spalle.",en:"Of the one who pours, always seen from behind.",
+ l:"J. Haussard da J.-B. Vanmour, Ragazza turca che prende il caffè sul sofà, 1714",le:"J. Haussard after J.-B. Vanmour, Turkish girl taking coffee on the sofa, 1714"},
+{f:"q02-dama",it:"Del turbante, che pesava più della tazza.",en:"Of the turban, heavier than the cup.",
+ l:"Anonimo, Dama turca che prende il caffè, XVIII secolo",le:"Anonymous, Turkish lady taking coffee, 18th century"},
+{f:"q03-sultana",it:"Del caffè servito da chi non lo beveva.",en:"Of coffee served by those who did not drink it.",
+ l:"Carle van Loo, Sultana che riceve il caffè da un'ancella, 1755 circa",le:"Carle van Loo, Sultana receiving coffee from a maid, c. 1755"},
+{f:"q04-mani",it:"Delle mani, studiate senza la signora.",en:"Of the hands, studied without the lady.",
+ l:"Carle van Loo, Studio di mani di donna che prende il caffè",le:"Carle van Loo, Study of a woman's hands taking coffee"},
+{f:"q05-longhi",it:"Della famiglia in posa, e di chi spia dalla tenda.",en:"Of the family posing, and the one spying from the curtain.",
+ l:"Pietro Longhi, Il caffè, 1760",le:"Pietro Longhi, Coffee, 1760"},
+{f:"q06-bottega",it:"Della bottega, dove nessuno aveva una faccia.",en:"Of the coffee shop, where nobody had a face.",
+ l:"Seguace di Pietro Longhi, La bottega del caffè, 1750–1770 circa",le:"Follower of Pietro Longhi, The coffee shop, c. 1750–1770"},
+{f:"q07-fassin",it:"Del cagnolino, che aspettava lo zucchero.",en:"Of the little dog, waiting for the sugar.",
+ l:"Nicolas Henri Joseph de Fassin, Donna che beve il caffè",le:"Nicolas Henri Joseph de Fassin, Woman drinking coffee"},
+{f:"q08-boldini",it:"Del caffè lasciato raffreddare per parlare.",en:"Of the coffee left to cool for the sake of talk.",
+ l:"Giovanni Boldini, Conversazione al caffè, 1879 circa",le:"Giovanni Boldini, Conversation at the café, c. 1879"},
+{f:"q09-vallotton",it:"Del servizio, quando tutti se ne sono andati.",en:"Of the service, after everyone has left.",
+ l:"Félix Vallotton, Servizio al caffè, 1887",le:"Félix Vallotton, Coffee service, 1887"},
+{f:"q10-kobilca",it:"Della vecchia che ride, e sa perché.",en:"Of the old woman who laughs, and knows why.",
+ l:"Ivana Kobilca, Bevitrice di caffè, 1888",le:"Ivana Kobilca, The coffee drinker, 1888"},
+{f:"q11-monsted",it:"Della tavola apparecchiata per qualcuno in ritardo.",en:"Of the table laid for someone who is late.",
+ l:"Peder Mønsted, Donna in rosso al tavolo da caffè in giardino, 1890",le:"Peder Mønsted, Woman in red at a coffee table in the garden, 1890"},
+{f:"q12-cezanne",it:"Della donna che stava ferma quanto la caffettiera.",en:"Of the woman who sat as still as the coffeepot.",
+ l:"Paul Cézanne, Donna con caffettiera, 1895",le:"Paul Cézanne, Woman with a coffeepot, 1895"},
+{f:"q13-schou",it:"Delle tre donne, che parlavano di una quarta.",en:"Of the three women, talking about a fourth.",
+ l:"Peter Alfred Schou, Al tavolo da caffè, 1900",le:"Peter Alfred Schou, At the coffee table, 1900"},
+{f:"q14-henningsen",it:"Del falegname, che lavora per i morti e beve per i vivi.",en:"Of the carpenter who works for the dead and drinks for the living.",
+ l:"Erik Henningsen, Il caffè portato al falegname",le:"Erik Henningsen, Coffee brought to the carpenter"},
+{f:"q15-knight",it:"Del ragazzo che porta il caffè, e nessuno lo guarda.",en:"Of the boy who brings the coffee, and nobody looks at him.",
+ l:"Daniel Ridgway Knight, Caffè in giardino",le:"Daniel Ridgway Knight, Coffee in the garden"},
+{f:"q16-matisse",it:"Di Laurette, che si addormenta col caffè davanti.",en:"Of Laurette, who falls asleep with her coffee in front of her.",
+ l:"Henri Matisse, Testa di Laurette con una tazzina di caffè, 1917",le:"Henri Matisse, Head of Laurette with a coffee cup, 1917"}];
+const ROMANI=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI"];
+const TAV_HOLD=5200,TAV_OUT=2400,TAV_BG="#0B0A09";
+const tavRiga=(k,en)=>(en?"Plate ":"Tav. ")+ROMANI[k]+". "+(en?TAVOLE[k].en:TAVOLE[k].it);
+const tavEtichetta=(k,en)=>en?TAVOLE[k].le:TAVOLE[k].l;
 function Soglia({via,entra}){
-const c=window.__caf||{};const en=c.lang==="en";const dark=!!c.dark;
-const box=useRef(null),cv=useRef(null),im=useRef(null),tit=useRef(null),toc=useRef(null),area=useRef(null),cap=useRef(null),imgs=useRef([]);
-const N=TAVOLE.length,CUP=TAVOLE.findIndex(t=>t.cup);
+const c=window.__caf||{};const en=c.lang==="en";
+const box=useRef(null),tit=useRef(null),toc=useRef(null),area=useRef(null),cap=useRef(null),lab=useRef(null),imgs=useRef([]);
+const N=TAVOLE.length;
 const d0=new Date();const giorno=Math.floor((d0.getTime()-d0.getTimezoneOffset()*60000)/864e5);
 const primo=useRef(((giorno%N)+N)%N);
 useEffect(()=>{
-let gl=null,uT=null,run=false,raf=0,t0=0,alive=true,timer=0,cur=-1,cupOn=false,capT=0;
+let alive=true,timer=0,cur=-1,capT=0;const tolti={};
 const still=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-const R=TAV_H/TAV_W;
-const draw=t=>{if(!gl)return;gl.uniform1f(uT,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);};
-const loop=now=>{if(!run)return;draw((now-t0)/1000);raf=requestAnimationFrame(loop);};
-const start=()=>{if(!gl||still||run||!cupOn||document.hidden)return;run=true;t0=performance.now();raf=requestAnimationFrame(loop);};
-const stop=()=>{run=false;cancelAnimationFrame(raf);};
-const cupEl=()=>gl?cv.current:im.current;
-const areaSize=()=>{const A=area.current;return {w:A.clientWidth,h:A.clientHeight};};
-// inquadratura: l'immagine copre la cornice, il punto scelto sta al centro senza lasciare vuoti ai bordi
-const kb=(I,p,ar)=>{const iw=I.naturalWidth,ih=I.naturalHeight,cs=Math.max(ar.w/iw,ar.h/ih),W0=iw*cs,H0=ih*cs,W=W0*p[2],H=H0*p[2];
- const tx=Math.min(0,Math.max(ar.w-W,ar.w/2-p[0]*W)),ty=Math.min(0,Math.max(ar.h-H,ar.h/2-p[1]*H));
- return {W0,H0,t:"translate3d("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px,0) scale("+p[2]+")"};};
-const layout=()=>{const C=cv.current,I=im.current,H=tit.current,O=toc.current,A=area.current;if(!C||!H||!A)return;
- const vw=window.innerWidth,vh=window.innerHeight;let w,h,x,y,al,at;
- if(vw/vh>0.8){h=vh*1.12;w=h/R;x=Math.max(vw*0.44,vw-w*0.98);y=-vh*0.02;al=Math.round(vw*0.44);at=0;
-  H.style.left="6vw";H.style.top="50%";H.style.transform="translateY(-50%)";H.style.maxWidth=Math.max(200,al-vw*0.06-20)+"px";}
+const el=k=>imgs.current[k];
+const pronto=k=>{const E=el(k);return !!(E&&E.complete&&E.naturalWidth>0);};
+// la tavola sta tutta dentro la cornice, centrata, senza tagli
+const adatta=k=>{const E=el(k),A=area.current;if(!E||!A)return;const sw=A.clientWidth,sh=A.clientHeight,m=Math.max(12,Math.min(sw,sh)*0.04);
+ const iw=E.naturalWidth,ih=E.naturalHeight;if(!iw||!ih)return;
+ const s=Math.min((sw-2*m)/iw,(sh-2*m)/ih),w=iw*s,h=ih*s;
+ E.style.width=w+"px";E.style.height=h+"px";E.style.left=((sw-w)/2)+"px";E.style.top=((sh-h)/2)+"px";};
+const layout=()=>{const H=tit.current,O=toc.current,A=area.current;if(!H||!A)return;const vw=window.innerWidth,vh=window.innerHeight;
+ if(vw/vh>0.8){const al=Math.round(vw*0.44);H.style.left="6vw";H.style.top="50%";H.style.transform="translateY(-50%)";H.style.maxWidth=Math.max(200,al-vw*0.06-20)+"px";
+  A.style.left=al+"px";A.style.top="16px";A.style.bottom="calc(env(safe-area-inset-bottom) + 48px)";if(O)O.style.left=(al+(vw-al)/2)+"px";}
  else{H.style.left="28px";H.style.top="calc(env(safe-area-inset-top) + 30px)";H.style.transform="none";H.style.maxWidth=(vw-56)+"px";
-  const tb=H.getBoundingClientRect().bottom||170;h=Math.min(vw*1.18*R,(vh-tb-8)/0.86);w=h/R;x=Math.max(vw/2-0.43*w,-w*0.08);y=vh-h*0.86;al=0;at=Math.round(tb+10);}
- [C,I].forEach(el=>{el.style.left=x+"px";el.style.top=y+"px";el.style.width=w+"px";el.style.height=h+"px";});
- A.style.left=al+"px";A.style.top=at+"px";
- if(O)O.style.left=(al+(vw-al)/2)+"px";
- const d=Math.min(window.devicePixelRatio||1,2);C.width=Math.round(w*d);C.height=Math.round(h*d);
- if(gl){gl.viewport(0,0,C.width,C.height);if(!run)draw(0);}
- if(cur>=0&&!TAVOLE[cur].cup){const T_=TAVOLE[cur],J=imgs.current[cur];if(J&&J.naturalWidth){const s=kb(J,still?T_.a:T_.b,areaSize());J.style.transition="opacity "+TAV_FADE+"ms ease";J.style.width=s.W0+"px";J.style.height=s.H0+"px";J.style.transform=s.t;}}};
-const didascalia=(k,subito)=>{const P=cap.current;if(!P)return;clearTimeout(capT);
- if(subito){P.textContent=tavDidascalia(k,en);P.style.opacity="1";return;}
- P.style.opacity="0";capT=setTimeout(()=>{if(!alive)return;P.textContent=tavDidascalia(k,en);P.style.opacity="1";},450);};
-const carica=k=>{const T_=TAVOLE[k];if(T_.cup)return;const J=imgs.current[k];if(J&&!J.getAttribute("src"))J.src="tavole/"+T_.f+".jpg";};
-const prossima=k=>{clearTimeout(timer);timer=setTimeout(()=>show((k+1)%N),TAVOLE[k].cup?TAV_CUP:TAV_DUR);};
-const show=(k,subito)=>{if(!alive)return;const prev=cur;cur=k;const T_=TAVOLE[k];didascalia(k,subito);
- if(prev>=0&&prev!==k){if(TAVOLE[prev].cup){const C=cupEl();if(C)C.style.opacity="0";setTimeout(()=>{if(cur!==CUP){cupOn=false;stop();}},TAV_FADE+50);}
-  else{const J=imgs.current[prev];if(J)J.style.opacity="0";}}
- if(T_.cup){cupOn=true;const C=cupEl();if(C)C.style.opacity="1";start();prossima(k);}
- else{const J=imgs.current[k];
-  const entra2=()=>{if(!alive||cur!==k)return;const ar=areaSize(),s=kb(J,T_.a,ar),f=kb(J,still?T_.a:T_.b,ar);
-   J.style.transition="none";J.style.width=s.W0+"px";J.style.height=s.H0+"px";J.style.transform=s.t;J.style.opacity="0";void J.offsetWidth;
-   J.style.transition="opacity "+TAV_FADE+"ms ease, transform "+(TAV_DUR+TAV_FADE*2)+"ms linear";J.style.opacity="1";J.style.transform=f.t;prossima(k);};
-  if(J.complete&&J.naturalWidth)entra2();else{J.onload=entra2;J.onerror=()=>{if(alive&&cur===k)prossima(k);};carica(k);}}
- carica((k+1)%N);};
-const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error("shader");return o;};
-const initGL=()=>{const C=cv.current;try{
- gl=C.getContext("webgl",{alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw new Error("webgl");
- const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,TAV_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,TAV_FS));gl.linkProgram(pr);
- if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error("link");gl.useProgram(pr);
- const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
- const a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
- const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im.current);
- uT=gl.getUniformLocation(pr,"u_t");im.current.style.display="none";C.style.display="block";
-}catch(x){gl=null;C.style.display="none";im.current.style.display="block";}};
-const tazzaPronta=()=>{if(!alive)return;initGL();layout();if(gl)draw(0);const C=cupEl();if(C)C.style.opacity=cur===CUP?"1":"0";if(cur===CUP)start();};
+  const tb=H.getBoundingClientRect().bottom||190;A.style.left="0px";A.style.top=Math.round(tb+6)+"px";A.style.bottom="calc(env(safe-area-inset-bottom) + 52px)";if(O)O.style.left="50%";}
+ for(let k=0;k<N;k++)if(pronto(k))adatta(k);};
+const didascalia=(k,subito)=>{const P=cap.current,L=lab.current;if(!P||!L)return;clearTimeout(capT);
+ const metti=()=>{P.textContent=tavRiga(k,en);L.textContent=tavEtichetta(k,en);P.style.opacity="1";L.style.opacity="1";};
+ if(subito){metti();return;}P.style.opacity="0";L.style.opacity="0";capT=setTimeout(()=>{if(alive)metti();},500);};
+const carica=k=>{const J=imgs.current[k];if(J&&!J.getAttribute("src"))J.src="tavole/"+TAVOLE[k].f+".jpg";};
+const prossima=(k,extra)=>{clearTimeout(timer);timer=setTimeout(()=>show((k+1)%N),TAV_HOLD+extra);};
+const show=k=>{if(!alive||k===cur)return;
+ if(!pronto(k)){carica(k);const E=imgs.current[k];
+  E.onload=()=>show(k);E.onerror=()=>{if(alive&&cur>=0)prossima(cur,0);else if(alive)show((k+1)%N);};return;}
+ const prev=cur;cur=k;didascalia(k,prev<0);adatta(k);
+ const E=el(k);
+ E.style.transition="none";E.style.zIndex="1";E.style.opacity=prev<0?"0":"1";E.style.transform="scale(1)";void E.offsetWidth;
+ E.style.transition="transform "+(TAV_HOLD+TAV_OUT*2)+"ms linear, opacity 1200ms ease";E.style.opacity="1";E.style.transform=still?"scale(1)":"scale(1.06)";
+ if(prev>=0){const P=el(prev);P.style.zIndex="2";P.style.transition="transform "+TAV_OUT+"ms ease-in, opacity "+TAV_OUT+"ms ease-in";
+  if(!still)P.style.transform="scale(1.32)";P.style.opacity="0";clearTimeout(tolti[prev]);
+  tolti[prev]=setTimeout(()=>{if(cur===prev)return;P.style.transition="none";P.style.zIndex="0";P.style.transform="scale(1)";},TAV_OUT+60);}
+ carica((k+1)%N);prossima(k,prev<0?1200:TAV_OUT);};
 try{box.current.focus({preventScroll:true});}catch(x){}
-const I=im.current;if(I.complete&&I.naturalWidth)tazzaPronta();else I.onload=tazzaPronta;
-layout();show(primo.current,true);
-const vis=()=>{if(document.hidden){stop();clearTimeout(timer);}else{start();if(cur>=0)prossima(cur);}};
+layout();show(primo.current);
+const vis=()=>{if(document.hidden)clearTimeout(timer);else if(cur>=0)prossima(cur,0);};
 window.addEventListener("resize",layout);window.addEventListener("orientationchange",layout);document.addEventListener("visibilitychange",vis);
-window.__tavola=t=>{stop();draw(t);};
 window.__tavolaVai=k=>{clearTimeout(timer);show(k);};
 window.__tavolaFerma=()=>{clearTimeout(timer);};
-return()=>{alive=false;stop();clearTimeout(timer);clearTimeout(capT);window.removeEventListener("resize",layout);window.removeEventListener("orientationchange",layout);document.removeEventListener("visibilitychange",vis);
- try{const x=gl&&gl.getExtension("WEBGL_lose_context");if(x)x.loseContext();}catch(x){}};
+return()=>{alive=false;clearTimeout(timer);clearTimeout(capT);Object.values(tolti).forEach(clearTimeout);
+ window.removeEventListener("resize",layout);window.removeEventListener("orientationchange",layout);document.removeEventListener("visibilitychange",vis);};
 },[]);
 const fT=en?"clamp(27px,3.1vw,46px)":"clamp(32px,4.2vw,56px)";
-const ink="#1E1A17";
+const chiaro="#E4E3E0",tenue="#A7A39E";
+const tav={position:"absolute",left:0,top:0,maxWidth:"none",opacity:0,zIndex:0,transformOrigin:"50% 50%",willChange:"opacity, transform"};
 return e("div",{ref:box,role:"button",tabIndex:0,"aria-label":en?"Enter the guide":"Entra nella guida",onClick:entra,
  onKeyDown:ev=>{if(ev.key==="Enter"||ev.key===" "||ev.key==="Escape"){ev.preventDefault();entra();}},
- style:{position:"fixed",inset:0,zIndex:10000,background:TAV_PAPER,overflow:"hidden",cursor:"pointer",opacity:via?0:1,transition:"opacity .6s ease",filter:dark?"brightness(.9)":"none",WebkitTapHighlightColor:"transparent",outline:"none",WebkitUserSelect:"none",userSelect:"none"}},
- e("div",{ref:area,"aria-hidden":true,style:{position:"absolute",left:0,top:0,right:0,bottom:0,overflow:"hidden"}},
-  TAVOLE.map((T_,k)=>T_.cup?null:e("img",{key:T_.f,ref:el=>{imgs.current[k]=el;},alt:"",draggable:false,decoding:"async",style:{position:"absolute",left:0,top:0,maxWidth:"none",opacity:0,transformOrigin:"0 0",willChange:"opacity, transform"}}))),
- e("canvas",{ref:cv,"aria-hidden":true,style:{position:"absolute",display:"block",opacity:0,transition:"opacity "+TAV_FADE+"ms ease"}}),
- e("img",{ref:im,src:"tavole/10-tazza.jpg",alt:"",draggable:false,style:{position:"absolute",display:"none",opacity:0,transition:"opacity "+TAV_FADE+"ms ease"}}),
- e("div",{ref:tit,style:{position:"absolute",left:28,top:"calc(env(safe-area-inset-top) + 30px)",color:ink,animation:"sogliaSu 1.6s .2s ease both"}},
+ style:{position:"fixed",inset:0,zIndex:10000,background:TAV_BG,overflow:"hidden",cursor:"pointer",opacity:via?0:1,transition:"opacity .6s ease",WebkitTapHighlightColor:"transparent",outline:"none",WebkitUserSelect:"none",userSelect:"none"}},
+ e("div",{ref:area,"aria-hidden":true,style:{position:"absolute",left:0,top:0,right:0,bottom:0}},
+  TAVOLE.map((T_,k)=>e("img",{key:T_.f,ref:x=>{imgs.current[k]=x;},alt:"",draggable:false,decoding:"async",style:tav}))),
+ e("div",{ref:tit,style:{position:"absolute",left:28,top:"calc(env(safe-area-inset-top) + 30px)",color:chiaro,zIndex:3,animation:"sogliaSu 1.6s .2s ease both"}},
   en?e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.12}},"A strange recipe book",e("br"),"for the use of the living")
     :e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.12}},"Strano ricettario",e("br"),"a uso dei vivi"),
-  e("p",{ref:cap,"aria-live":"off",style:{margin:"14px 0 0",minHeight:"2.8em",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:"clamp(14px,1.5vw,18px)",lineHeight:1.4,color:"#5C514B",transition:"opacity .45s ease"}},tavDidascalia(primo.current,en))),
- e("div",{ref:toc,"aria-hidden":true,style:{position:"absolute",left:"50%",bottom:"calc(env(safe-area-inset-bottom) + 22px)",transform:"translateX(-50%)",fontFamily:"'Atkinson Next',system-ui,sans-serif",fontSize:11,letterSpacing:"0.24em",color:ink,background:"rgba(239,233,221,.86)",padding:"7px 13px 7px 15px",borderRadius:16,whiteSpace:"nowrap",animation:"sogliaToc 1.2s 1.4s ease both"}},en?"tap to enter":"tocca per entrare"));
+  e("div",{style:{marginTop:14,minHeight:"4.4em"}},
+   e("p",{ref:cap,style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:"clamp(14px,1.5vw,18px)",lineHeight:1.4,color:chiaro,opacity:.92,transition:"opacity .5s ease"}},tavRiga(primo.current,en)),
+   e("p",{ref:lab,style:{margin:"5px 0 0",fontFamily:"'Atkinson Next',system-ui,sans-serif",fontSize:"clamp(12px,1.1vw,14px)",lineHeight:1.4,color:tenue,transition:"opacity .5s ease"}},tavEtichetta(primo.current,en)))),
+ e("div",{ref:toc,"aria-hidden":true,style:{position:"absolute",left:"50%",bottom:"calc(env(safe-area-inset-bottom) + 20px)",transform:"translateX(-50%)",fontFamily:"'Atkinson Next',system-ui,sans-serif",fontSize:11,letterSpacing:"0.26em",color:tenue,whiteSpace:"nowrap",zIndex:3,animation:"sogliaToc 1.2s 1.4s ease both"}},en?"tap to enter":"tocca per entrare"));
 }
 function SogliaHost(){
 const[show,setShow]=useState(()=>sogliaDovuta());
@@ -1908,7 +1879,7 @@ e("a",{href:"afa-manifesto.pdf",onClick:function(ev){ev.preventDefault();var bas
 e("div",{style:{display:"flex",justifyContent:"center",gap:16}},
 e("a",{href:"https://lucafausu.wordpress.com/",target:"_blank",rel:"noopener",style:lk},"Lu Cafausu"),
 e("a",{href:"https://lacolemon.org/",target:"_blank",rel:"noopener",style:lk},"Lac O Le Mon")),
-e("div",{style:{fontSize:13,lineHeight:1.55,color:T.textDim,margin:"28px 0 0"}},e("div",{style:{fontWeight:700,marginBottom:6}},en?"Entrance plates":"Tavole dell'ingresso"),(en?TAV_CREDITI_EN:TAV_CREDITI).map((s,i)=>e("div",{key:i,style:{marginBottom:3}},s))),
+e("div",{style:{fontSize:13,lineHeight:1.55,color:T.textDim,margin:"28px 0 0"}},e("div",{style:{fontWeight:700,marginBottom:6}},en?"Entrance plates":"Tavole dell'ingresso"),TAVOLE.map((T_,i)=>e("div",{key:i,style:{marginBottom:3}},ROMANI[i]+". "+(en?T_.le:T_.l)+".")),e("div",{style:{marginTop:6}},en?"All works are in the public domain.":"Tutte le opere sono di pubblico dominio.")),
 e("div",{style:{fontSize:14,color:T.textDim,textAlign:"center",margin:"26px 0 32px"}},en?"CAFAUSICA is a trademark filed in Italy.":"CAFAUSICA è un marchio depositato.")));}
 if(view==="roast"){const en=lang==="en";
 const R=en?[
