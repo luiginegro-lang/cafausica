@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261215c">
+<meta name="version" content="v20261215d">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -28,6 +28,7 @@ button,input,select,textarea{font-family:inherit}
 @keyframes smokeUp{0%{opacity:0.8;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(1.8)}}
 @keyframes cupAppear{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
 @keyframes fadeInstruction{0%{opacity:0}100%{opacity:1}}
+@keyframes stepFlash{0%{box-shadow:0 0 0 0 rgba(163,201,199,0)}18%{box-shadow:0 0 0 12px rgba(163,201,199,0.75)}100%{box-shadow:0 0 0 0 rgba(163,201,199,0)}}
 @keyframes venturaAppear{0%{opacity:0;transform:scale(0.95)}50%{opacity:0}100%{opacity:1;transform:scale(1)}}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("cafausica-theme")||"light")}catch(e){}</script>
@@ -491,7 +492,7 @@ const fmt=s=>{if(s>=3600)return Math.floor(s/3600)+"h "+String(Math.floor((s%360
 // Wake Lock: keep screen on during brew (iOS-compatible)
 let _wakeLock=null;let _wakeInterval=null;let _noSleepVideo=null;
 const wakeLockOn=async()=>{NB({t:"awake",on:true});
-try{if("wakeLock" in navigator){_wakeLock=await navigator.wakeLock.request("screen");_wakeLock.addEventListener("release",()=>{_wakeLock=null;});}}catch(e){}
+try{if("wakeLock" in navigator&&!_wakeLock){_wakeLock=await navigator.wakeLock.request("screen");_wakeLock.addEventListener("release",()=>{_wakeLock=null;});}}catch(e){}
 if(!_wakeInterval){_wakeInterval=setInterval(async()=>{try{if(!_wakeLock&&document.visibilityState==="visible"&&"wakeLock" in navigator){_wakeLock=await navigator.wakeLock.request("screen");}}catch(e){}},10000);}
 document.addEventListener("visibilitychange",_wakeVisChange);
 if(!_noSleepVideo){try{_noSleepVideo=document.createElement("video");_noSleepVideo.setAttribute("playsinline","");_noSleepVideo.setAttribute("muted","");_noSleepVideo.muted=true;_noSleepVideo.setAttribute("loop","");_noSleepVideo.style.cssText="position:fixed;top:-1px;left:-1px;width:1px;height:1px;opacity:0.01;pointer-events:none;";
@@ -501,7 +502,13 @@ document.body.appendChild(_noSleepVideo);_noSleepVideo.play().catch(function(){}
 const _wakeVisChange=async()=>{try{if(document.visibilityState==="visible"&&!_wakeLock&&"wakeLock" in navigator){_wakeLock=await navigator.wakeLock.request("screen");}}catch(e){}};
 const wakeLockOff=()=>{NB({t:"awake",on:false});try{if(_wakeLock){_wakeLock.release();_wakeLock=null;}}catch(e){}if(_wakeInterval){clearInterval(_wakeInterval);_wakeInterval=null;}document.removeEventListener("visibilitychange",_wakeVisChange);if(_noSleepVideo){try{_noSleepVideo.pause();_noSleepVideo.remove();}catch(e){}_noSleepVideo=null;}};
 
-const beep=(f=880,d=120)=>{if(NATIVE){NB({t:"tone",f:f,d:d});return;}try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();const g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.value=0.3;o.start();setTimeout(()=>{o.stop();c.close();},d);}catch(x){}};
+// Sul sito l'audio va sbloccato da un tocco: un solo contesto audio, attivato al primo tocco e riusato per ogni suono.
+// (Prima se ne creava uno nuovo a ogni suono, e su iPhone quelli nati dal timer restavano muti.)
+let _ac=null;
+const acGet=()=>{try{if(!_ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;_ac=new C();}if(_ac.state!=="running"&&_ac.resume)_ac.resume().catch(()=>{});return _ac;}catch(x){return null;}};
+const audioUnlock=()=>{if(NATIVE)return;const c=acGet();if(!c)return;try{const b=c.createBuffer(1,1,22050);const src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0);}catch(x){}};
+if(!NATIVE){try{["pointerdown","touchend","keydown"].forEach(ev=>document.addEventListener(ev,audioUnlock,{passive:true}));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&_ac&&_ac.state!=="running")_ac.resume().catch(()=>{});});}catch(x){}}
+const beep=(f=880,d=120)=>{if(NATIVE){NB({t:"tone",f:f,d:d});return;}const c=acGet();if(!c)return;try{const t=c.currentTime,len=d/1000;const o=c.createOscillator();const g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+len+0.03);}catch(x){}};
 const dBeep=()=>{NB({t:"haptic",k:"step"});try{navigator.vibrate&&navigator.vibrate(150)}catch(x){}beep(880,100);setTimeout(()=>beep(1100,150),180);};
 const tBeep=()=>{NB({t:"haptic",k:"end"});try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}beep(880,80);setTimeout(()=>beep(1100,80),150);setTimeout(()=>beep(1320,200),300);};
 const tTime=r=>r.steps.reduce((a,s)=>a+s.duration,0);
@@ -675,6 +682,132 @@ const musicBase=r=>r?(r.music||MUSIC_RECIPE[r.id]||MUSIC_METHOD[r.method]||null)
 const musicFor=r=>{if(!r||r.rito)return null;const u=getUserMusic();return u[r.id]||musicBase(r);};
 const isUserMusic=r=>!!(r&&getUserMusic()[r.id]);
 const fmtDur=s=>{if(!s)return"\u2014";const m=Math.floor(s/60);return m+"'"+String(s%60).padStart(2,"0")+'"';};
+
+// ===== GUSTO: dal difetto alla correzione, una cosa alla volta =====
+// Logica dell'estrazione: amaro e secco = estrazione troppo spinta, aspro = troppo poca, acquoso o troppo forte = proporzione caffè/acqua,
+// amaro e aspro insieme = estrazione irregolare (Barista Hustle, Brewed Coffee Compass; Scott Rao sull'astringenza;
+// J. Hoffmann per la moka: acqua già calda, fiamma bassa, via dal fuoco prima del gorgoglio e base raffreddata).
+// I numeri vengono dalla ricetta che hai davanti (click della Comandante, gradi, grammi, millilitri).
+const GUSTI=[["buono","Buono così","Just right"],["amaro","Amaro","Bitter"],["aspro","Aspro, pungente","Sour, sharp"],["amaroaspro","Amaro e aspro insieme","Bitter and sour at once"],["astringente","Astringente, secco","Astringent, drying"],["acquoso","Acquoso, debole","Watery, weak"],["forte","Troppo forte","Too strong"],["piatto","Piatto, senza dolcezza","Flat, no sweetness"]];
+const gFam=m=>({aeropress:"imm",frenchpress:"imm",cuccumella:"napo",afa:"napo",moka:"moka",ibrik:"boil",jebena:"boil",coldbrew:"cold"})[m]||"perc";
+const gustoConsiglio=(sc,g,en,roast)=>{
+const f=gFam(sc.method),C=+sc.coffee||0,W=+sc.water||0,Tw=+sc.temperature||0,K=+sc.clicks||0,ap=sc.method==="aeropress";
+const L=(it,e2)=>en?e2:it;
+const grind=n=>{if(!K||f==="boil")return null;const b=Math.max(1,K+n),k=Math.abs(n);
+return n>0?L("Macinatura più grossa: da "+K+" a "+b+" click sulla Comandante (con un altro macinino, "+k+" scatti verso il grosso).","Grind coarser: from "+K+" to "+b+" clicks on a Comandante ("+k+" steps coarser on another grinder).")
+:L("Macinatura più fine: da "+K+" a "+b+" click sulla Comandante (con un altro macinino, "+k+" scatti verso il fine).","Grind finer: from "+K+" to "+b+" clicks on a Comandante ("+k+" steps finer on another grinder).");};
+const temp=d=>{if(!Tw)return null;const n=Math.max(80,Math.min(100,Tw+d));
+if(d>0&&Tw>=99)return null;
+if(d>0&&n>=99)return L("Acqua più calda: appena bollita"+(Tw<99?", invece di "+Tw+" °C.":"."),"Hotter water: just off the boil"+(Tw<99?", instead of "+Tw+" °C.":"."));
+if(n===Tw)return null;
+return d<0?L("Acqua più fresca: "+n+" °C invece di "+Tw+" °C.","Cooler water: "+n+" °C instead of "+Tw+" °C."):L("Acqua più calda: "+n+" °C invece di "+Tw+" °C.","Hotter water: "+n+" °C instead of "+Tw+" °C.");};
+const more=()=>{if(!C)return null;let n=Math.round(C*1.08*2)/2;if(n<=C)n=C+0.5;return L("Più caffè con la stessa acqua: da "+C+" a "+n+" g.","More coffee, same water: from "+C+" to "+n+" g.");};
+const less=()=>{if(!W)return null;const n=Math.round(W*1.1/5)*5;return L("Più acqua con lo stesso caffè: da "+W+" a "+n+" ml.","More water, same coffee: from "+W+" to "+n+" ml.");};
+const dil=L("Allunga in tazza con un goccio d'acqua calda.","Add a splash of hot water to the cup.");
+const fresh=L("Guarda la data di tostatura: dopo 5-6 settimane il caffè perde aroma e dolcezza. Tieni i chicchi chiusi e al buio, e macinali al momento.","Check the roast date: after 5–6 weeks coffee loses aroma and sweetness. Keep the beans sealed and in the dark, and grind them just before brewing.");
+const ifFresh=x=>x?L("Se il caffè è fresco: ","If the coffee is fresh: ")+x.charAt(0).toLowerCase()+x.slice(1):null;
+let m=null,a=null;
+if(f==="perc"){
+ if(g==="amaro"){m=grind(2);a=temp(-3);}
+ else if(g==="aspro"){m=grind(-2);a=temp(3)||L("Versa più lentamente: l'acqua resta più a lungo nel caffè.","Pour more slowly: the water stays longer in the coffee.");}
+ else if(g==="amaroaspro"){m=L("L'acqua passa in modo irregolare. Nel bloom bagna tutto il caffè e fai roteare il filtro, poi versa piano, a spirale, senza scavare il letto.","The water is flowing unevenly. In the bloom wet all the coffee and swirl the dripper, then pour gently in a spiral without digging into the bed.");a=L("Se succede spesso, il macinino fa molta polvere fine: prova un paio di scatti più grosso.","If it keeps happening, your grinder makes a lot of fines: try a couple of steps coarser.");}
+ else if(g==="astringente"){m=L("Versa più piano e smuovi meno il caffè, soprattutto nell'ultima versata.","Pour more gently and stir less, especially in the last pour.");a=grind(2);}
+ else if(g==="acquoso"){m=more();a=L("Se è anche aspro, macina più fine invece di aggiungere caffè.","If it's also sour, grind finer instead of adding coffee.");}
+ else if(g==="forte"){m=less();a=dil;}
+ else if(g==="piatto"){m=fresh;a=ifFresh(grind(-2)||temp(2));}
+}else if(f==="imm"){
+ if(g==="amaro"){m=ap?L("Accorcia l'infusione di 30 secondi: premi prima.","Steep 30 seconds less: press sooner."):L("Accorcia l'infusione di un minuto.","Steep one minute less.");a=grind(2);}
+ else if(g==="aspro"){m=ap?L("Allunga l'infusione di 30 secondi.","Steep 30 seconds longer."):L("Allunga l'infusione di un minuto.","Steep one minute longer.");a=grind(-2)||temp(3);}
+ else if(g==="amaroaspro"){m=L("Il caffè si bagna in modo irregolare: appena versi l'acqua, mescola bene finché non restano grumi asciutti.","The coffee is wetting unevenly: as soon as you pour the water, stir well until no dry clumps are left.");a=grind(-2);}
+ else if(g==="astringente"){m=ap?L("Premi piano e fermati quando senti il sibilo dell'aria.","Press gently and stop when you hear the air hiss."):L("Non spingere il pistone fino in fondo e lascia nella caraffa l'ultimo dito di caffè: lì restano i fini.","Don't push the plunger all the way, and leave the last finger of coffee in the jug: that's where the fines settle.");a=grind(2);}
+ else if(g==="acquoso"){m=more();a=L("Se è anche aspro, allunga l'infusione invece di aggiungere caffè.","If it's also sour, steep longer instead of adding coffee.");}
+ else if(g==="forte"){m=less();a=dil;}
+ else if(g==="piatto"){m=fresh;a=ifFresh(temp(3)||grind(-2));}
+}else if(f==="moka"){
+ if(g==="amaro"||g==="astringente"){m=L("Metti in caldaia acqua già calda, fiamma bassa, e togli dal fuoco appena il getto schiarisce, prima del gorgoglio; poi passa la base sotto l'acqua fredda.","Fill the base with hot water, keep the flame low and take it off the heat as soon as the stream turns pale, before the gurgle; then cool the base under cold water.");a=L("Non pressare il caffè nel filtro. Se resta amaro, macinatura un passo più grossa.","Don't tamp the coffee in the basket. If it stays bitter, grind one step coarser.");}
+ else if(g==="aspro"){m=L("Riempi il filtro a raso, senza pressare, e macina un passo più fine.","Fill the basket level, without tamping, and grind one step finer.");a=L("Non toglierla troppo presto: lascia salire il caffè finché il getto schiarisce.","Don't take it off too early: let the coffee rise until the stream turns pale.");}
+ else if(g==="amaroaspro"){m=L("Fiamma troppo alta: abbassala. Il caffè deve salire lento e regolare, senza schizzi.","The flame is too high: lower it. The coffee should rise slowly and evenly, without spurting.");a=L("Livella bene il caffè nel filtro, senza pressarlo.","Level the coffee in the basket, without tamping.");}
+ else if(g==="acquoso"){m=L("Riempi il filtro a raso: nella moka la dose la decide il filtro.","Fill the basket level: in a moka pot the basket sets the dose.");a=L("Macina un passo più fine.","Grind one step finer.");}
+ else if(g==="forte"){m=L("Allunga in tazza con un goccio d'acqua calda: la moka fa un caffè concentrato.","Add a splash of hot water to the cup: a moka pot makes a concentrate.");a=L("Mescola il caffè nel bricco prima di versare: la prima e l'ultima parte sono molto diverse.","Stir the coffee in the top chamber before pouring: the first and last parts are very different.");}
+ else if(g==="piatto"){m=fresh;a=L("Mescola il caffè nel bricco prima di versare.","Stir the coffee in the top chamber before pouring.");}
+}else if(f==="napo"){
+ if(g==="amaro"){m=grind(2)||L("Macinatura un passo più grossa.","Grind one step coarser.");a=L("Capovolgi appena l'acqua bolle e togli subito dal fuoco.","Flip it as soon as the water boils and take it straight off the heat.");}
+ else if(g==="aspro"){m=grind(-2)||L("Macinatura un passo più fine.","Grind one step finer.");a=L("Capovolgi solo quando l'acqua bolle davvero: con acqua tiepida il caffè resta aspro.","Flip only when the water is really boiling: lukewarm water leaves it sour.");}
+ else if(g==="amaroaspro"){m=L("Livella il caffè nel filtro e chiudi bene: l'acqua deve scendere in modo uniforme.","Level the coffee in the basket and close it well: the water must pass evenly.");a=grind(1);}
+ else if(g==="astringente"){m=grind(2)||L("Macinatura un passo più grossa.","Grind one step coarser.");a=L("Non scuotere la cuccumella mentre il caffè scende.","Don't shake the pot while the coffee drips.");}
+ else if(g==="acquoso"){m=more();a=L("Riempi bene il filtro: con poco caffè l'acqua scende troppo in fretta.","Fill the basket well: with too little coffee the water runs through too fast.");}
+ else if(g==="forte"){m=dil;a=less();}
+ else if(g==="piatto"){m=fresh;a=ifFresh(grind(-2));}
+}else if(f==="boil"){
+ if(g==="amaro"){m=L("Togli dal fuoco appena la schiuma sale, prima del bollore: se bolle diventa amaro.","Take it off the heat as soon as the foam rises, before it boils: boiling makes it bitter.");a=L("Fiamma più bassa, e non mescolare più dopo che è sul fuoco.","Lower the flame, and don't stir once it's on the heat.");}
+ else if(g==="aspro"){m=L("Scalda più lentamente, a fiamma bassa: serve più tempo di contatto.","Heat more slowly, on a low flame: it needs more contact time.");a=L("Fai salire la schiuma una seconda volta.","Let the foam rise a second time.");}
+ else if(g==="amaroaspro"){m=L("Mescola bene caffè e acqua fredda prima di accendere, poi non toccarlo più.","Stir coffee and cold water well before heating, then leave it alone.");a=L("Fiamma più bassa.","Lower the flame.");}
+ else if(g==="astringente"){m=L("Lascia riposare un minuto prima di versare, e versa piano: i fondi devono restare nel bricco.","Let it rest a minute before pouring, and pour slowly: the grounds should stay in the pot.");a=L("Non farlo bollire.","Don't let it boil.");}
+ else if(g==="acquoso"){m=more();a=L("Macinatura finissima, come farina.","Grind as fine as flour.");}
+ else if(g==="forte"){m=less();a=L("Oppure un po' meno caffè nel bricco.","Or a little less coffee in the pot.");}
+ else if(g==="piatto"){m=fresh;a=null;}
+}else if(f==="cold"){
+ if(g==="amaro"){m=L("Accorcia l'infusione di 3 ore.","Steep 3 hours less.");a=grind(3);}
+ else if(g==="aspro"){m=L("Allunga l'infusione di 3 ore.","Steep 3 hours longer.");a=grind(-3);}
+ else if(g==="amaroaspro"){m=L("Mescola bene all'inizio: tutto il caffè deve bagnarsi.","Stir well at the start: all the coffee must get wet.");a=grind(-2);}
+ else if(g==="astringente"){m=L("Filtra con la carta, non solo con la rete.","Filter through paper, not just a mesh.");a=grind(3);}
+ else if(g==="acquoso"){m=L("Diluisci meno il concentrato.","Dilute the concentrate less.");a=more();}
+ else if(g==="forte"){m=L("Diluisci di più: è un concentrato.","Dilute it more: it's a concentrate.");a=less();}
+ else if(g==="piatto"){m=fresh;a=L("Se il caffè è fresco: allunga l'infusione di 2 ore.","If the coffee is fresh: steep 2 hours longer.");}
+}
+// Tostatura: con le scure l'amaro si corregge prima con l'acqua più fresca, con le chiare l'aspro con l'acqua più calda.
+if(f==="perc"||f==="imm"){
+ if(roast==="scura"&&g==="amaro"){const t=temp(-3);if(t){a=m;m=t;}}
+ if(roast==="chiara"&&g==="aspro"){const t=temp(3);if(t){a=m;m=t;}}
+}
+if(!m){m=a;a=null;}
+return{m:m,a:a};
+};
+const GUSTO_KEY="caf-gusto";
+const gustoGet=id=>{const x=LS.get(GUSTO_KEY)||{};return x[id]||null;};
+const gustoSet=(id,v)=>{const x=LS.get(GUSTO_KEY)||{};if(v)x[id]=v;else delete x[id];LS.set(GUSTO_KEY,x);};
+const gustoNome=(k,en)=>{const x=GUSTI.find(y=>y[0]===k);return x?(en?x[2]:x[1]):k;};
+// place "done": a fine brew, «Com'è venuto?»; place "recipe": promemoria dell'ultima volta + «Non torna?».
+const GustoPanel=function(props){
+const sc=props.sc,en=props.lang==="en",place=props.place;
+const[saved,setSaved]=useState(()=>gustoGet(sc.id));
+const[open,setOpen]=useState(place==="done");
+const[g,setG]=useState(null);
+useEffect(()=>{setSaved(gustoGet(sc.id));setG(null);setOpen(place==="done");},[sc.id]);
+const pick=k=>{setG(k);if(k==="buono"){gustoSet(sc.id,null);setSaved(null);return;}const v={g:k,t:Date.now()};gustoSet(sc.id,v);setSaved(v);};
+const done=()=>{gustoSet(sc.id,null);setSaved(null);setG(null);};
+const chip=(k,on)=>e("button",{key:k,onClick:()=>pick(k),"aria-pressed":on?"true":"false",style:{padding:"9px 14px",borderRadius:20,border:"1px solid "+(on?T.accent:T.border),background:on?T.fill:T.surface,color:on?T.onFill:T.text,fontSize:16,fontWeight:on?700:500,cursor:"pointer",fontFamily:"inherit"}},gustoNome(k,en));
+const advice=(k,title)=>{const c=gustoConsiglio(sc,k,en,props.roast);return e("div",{style:{marginTop:12,padding:"14px 16px",borderRadius:12,background:T.surfaceHi,border:"2px solid "+T.accent}},
+title?e("div",{style:{fontSize:16,color:T.textSec,marginBottom:8}},title):null,
+e("div",{style:{fontSize:15,color:T.accent,fontWeight:700,letterSpacing:1,marginBottom:4}},en?"TRY THIS":"PROVA QUESTO"),
+e("div",{style:{fontSize:17,color:T.text,lineHeight:1.5}},c.m),
+c.a?e("div",{style:{fontSize:15,color:T.accent,fontWeight:700,letterSpacing:1,margin:"12px 0 4px"}},en?"OR":"OPPURE"):null,
+c.a?e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5}},c.a):null,
+e("div",{style:{fontSize:14,color:T.textDim,lineHeight:1.5,marginTop:12,fontStyle:"italic"}},en?"Change one thing at a time, so you know what worked.":"Cambia una cosa alla volta, così capisci cosa ha funzionato."));};
+const box={background:T.surface,borderRadius:12,padding:16,marginBottom:12,border:"1px solid "+T.border};
+if(place==="recipe"){
+ const remind=saved&&!g?e("div",{style:{...box,border:"2px solid "+T.accent}},
+  e("div",{style:{fontSize:17,color:T.text,fontWeight:700,marginBottom:2}},(en?"Last time it was: ":"L'ultima volta era: ")+gustoNome(saved.g,en).toLowerCase()),
+  advice(saved.g,null),
+  e("div",{style:{display:"flex",gap:10,marginTop:12}},
+   e("button",{onClick:done,style:{flex:1,padding:"11px 12px",borderRadius:10,border:"none",background:T.fill,color:T.onFill,fontWeight:700,fontSize:16,cursor:"pointer",fontFamily:"inherit"}},en?"Done, hide it":"Fatto, togli l'avviso"),
+   e("button",{onClick:()=>setOpen(true),style:{flex:1,padding:"11px 12px",borderRadius:10,border:"1px solid "+T.border,background:T.surface,color:T.text,fontWeight:600,fontSize:16,cursor:"pointer",fontFamily:"inherit"}},en?"It changed":"È cambiato"))):null;
+ return e("div",null,remind,
+  open?e("div",{style:box},
+   e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,marginBottom:10}},en?"HOW DID IT TASTE?":"COM'È VENUTO?"),
+   e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},GUSTI.map(x=>chip(x[0],g===x[0]))),
+   g==="buono"?e("div",{style:{marginTop:12,fontSize:17,color:T.text}},en?"Good: brew it the same way next time.":"Bene così: la prossima volta rifallo uguale."):null,
+   g&&g!=="buono"?advice(g,null):null,
+   e("button",{onClick:()=>{setOpen(false);setG(null);},style:{marginTop:10,background:"none",border:"none",color:T.textDim,fontSize:15,cursor:"pointer",padding:"6px 0",fontFamily:"inherit"}},en?"Close":"Chiudi"))
+  :(!remind?e("button",{onClick:()=>setOpen(true),style:{display:"block",width:"100%",textAlign:"left",background:"none",border:"none",color:T.accent,fontSize:17,fontWeight:700,cursor:"pointer",padding:"4px 2px 14px",fontFamily:"inherit"}},en?"Not quite right? Fix the taste ›":"Non torna? Correggi il gusto ›"):null));
+}
+return e("div",{style:{padding:"6px 0 4px"}},
+ e("div",{style:{fontSize:17,color:T.text,fontWeight:700,marginBottom:10}},en?"How did it taste?":"Com'è venuto?"),
+ e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},GUSTI.map(x=>chip(x[0],g===x[0]))),
+ g==="buono"?e("div",{style:{marginTop:12,fontSize:17,color:T.text}},en?"Good: brew it the same way next time.":"Bene così: la prossima volta rifallo uguale."):null,
+ g&&g!=="buono"?advice(g,en?"Next time, for this recipe:":"La prossima volta, per questa ricetta:"):null,
+ g&&g!=="buono"?e("div",{style:{fontSize:14,color:T.textDim,marginTop:8,lineHeight:1.5}},en?"I'll remind you when you open this recipe again.":"Te lo ricordo quando riapri questa ricetta."):null);
+};
 
 const MusicCard=function(props){
 const r=props.r,lang=props.lang;
@@ -984,6 +1117,8 @@ const wide=wsz.w>=640&&wsz.h>=520;
 // Rientrando dopo almeno 5 minuti (da un'altra app, dalla posta…) la guida riparte dalla home,
 // tranne durante un brew (timer o frase del sorso) e mentre si crea una ricetta.
 const viewNow=useRef(view);viewNow.current=view;const goHome=useRef(null);
+// Schermo acceso anche sulla pagina della ricetta (mentre pesi, macini, scaldi l'acqua); si spegne uscendo.
+useEffect(()=>{if(view==="recipe")wakeLockOn();else if(view!=="brew")wakeLockOff();},[view]);
 useEffect(()=>{let away=0;const on=()=>{if(document.visibilityState==="hidden"){away=Date.now();return;}if(!away)return;const t=Date.now()-away;away=0;const v=viewNow.current;if(t>=5*60*1000&&v!=="home"&&v!=="brew"&&v!=="addrecipe"&&goHome.current){goHome.current();try{window.scrollTo(0,0);}catch(x){}}};document.addEventListener("visibilitychange",on);return()=>document.removeEventListener("visibilitychange",on);},[]);
 const[selM,setSelM]=useState(null);
 const[selR,setSelR]=useState(null);
@@ -1347,6 +1482,7 @@ e("div",{style:S.hd},e("button",{onClick:()=>setView(fromAdv?"advisor":"method")
 e("div",{style:{padding:20,...(wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",columnGap:28,alignItems:"start"}:{})}},
 e("div",null,
 e("div",{style:{textAlign:"center",marginBottom:14}},e("div",{style:{fontSize:16,color:T.textSec,fontWeight:500,letterSpacing:0.5}},(lang==="en"?"by ":"di ")+sc.author)),
+!sc.rito&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"recipe"}),
 e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,background:T.surfaceHi,cursor:"default"}},
 e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,letterSpacing:2,marginBottom:12,textAlign:"center"}},lang==="en"?"PARAMETERS":"PARAMETRI"),
 e("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12}},
@@ -1403,6 +1539,7 @@ e("div",{style:{display:"flex",gap:4}},
 [1,2,3,4,5].map(function(s){return e("button",{key:s,onClick:function(){setRat(s);},style:{background:"none",border:"none",cursor:"pointer",padding:1}},ICO.star(20,s<=rat?T.accent:"transparent",s<=rat?T.accent:T.textDim));})
 )
 ),
+!sc.rito&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"done"}),
 e("div",{style:{marginTop:4}},
 e("button",{onClick:function(){setShowSorso(!showSorso);setSorsoTags([]);setSorsoFrase("");},style:{background:"none",border:"none",color:T.accent,fontSize:17,fontWeight:700,cursor:"pointer",padding:"8px 0",letterSpacing:0.5,display:"flex",alignItems:"center",gap:6}},showSorso?(lang==="en"?"\u25BE the sip":"\u25BE il sorso"):(lang==="en"?"\u25B8 the sip":"\u25B8 il sorso")),
 showSorso&&e("div",{style:{padding:"12px 0",animation:"fadeInstruction 0.4s ease-in"}},
@@ -1450,7 +1587,7 @@ e("span",{style:{fontSize:17,fontWeight:600,color:T.textSec,flex:1,textAlign:"ce
 rito?e("div",{style:{width:48}}):e("div",{style:{fontSize:26,fontWeight:600,color:T.accent,fontVariantNumeric:"tabular-nums"}},fmt(te)),
 ),
 e("div",{style:{flex:1,display:"flex",flexDirection:wide?"row":"column",gap:wide?24:0,alignItems:wide?"flex-start":"stretch",padding:wide?24:18,overflow:"auto"}},
-e("div",{style:{background:T.surfaceHi,borderRadius:18,padding:wide?"28px 24px 32px":"16px 16px 20px",marginBottom:wide?0:10,border:"2px solid "+T.accent,textAlign:"center",...(wide?{flex:"1 1 0",minWidth:0,marginTop:"auto",marginBottom:"auto"}:{})}},
+e("div",{key:"passo-"+cs,style:{animation:"stepFlash 1.1s ease-out",background:T.surfaceHi,borderRadius:18,padding:wide?"28px 24px 32px":"16px 16px 20px",marginBottom:wide?0:10,border:"2px solid "+T.accent,textAlign:"center",...(wide?{flex:"1 1 0",minWidth:0,marginTop:"auto",marginBottom:"auto"}:{})}},
 e("div",{style:{display:"flex",justifyContent:"center",gap:8,marginBottom:6}},
 e("span",{style:{fontSize:16,fontWeight:700,color:T.textDim,letterSpacing:1}},rito?((lang==="en"?"STAGE ":"FASE ")+(cs+1)+" / "+sc.steps.length):isDesc?"":("STEP "+(cs+1)+" / "+sc.steps.length)),
 cW>0&&e("span",{style:{fontSize:16,fontWeight:600,color:T.accent,letterSpacing:0.5}},Math.round(cW)+(lang==="en"?"ml total":"ml totali")),

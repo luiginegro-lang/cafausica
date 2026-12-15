@@ -55,6 +55,7 @@
 		CB0000000000000000000202 /* CafausicaLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CafausicaLiveActivity.swift; sourceTree = "<group>"; };
 		CB0000000000000000000203 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		CB0000000000000000000204 /* CafausicaLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CafausicaLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		CB0000000000000000000205 /* Cafausica.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Cafausica.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -89,6 +90,7 @@
 			children = (
 				CA0000000000000000000201 /* CafausicaApp.swift */,
 				CB0000000000000000000201 /* BrewActivity.swift */,
+				CB0000000000000000000205 /* Cafausica.entitlements */,
 				CA0000000000000000000202 /* Assets.xcassets */,
 				CA0000000000000000000203 /* web */,
 				CA0000000000000000000204 /* Info.plist */,
@@ -310,6 +312,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2;
+				CODE_SIGN_ENTITLEMENTS = Cafausica/Cafausica.entitlements;
 				DEVELOPMENT_TEAM = Q7R45HZ89Q;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -340,6 +343,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2;
+				CODE_SIGN_ENTITLEMENTS = Cafausica/Cafausica.entitlements;
 				DEVELOPMENT_TEAM = Q7R45HZ89Q;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;

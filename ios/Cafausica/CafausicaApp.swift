@@ -546,6 +546,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
                     content.title = (item["title"] as? String) ?? "Cafausica"
                     content.body = (item["body"] as? String) ?? ""
                     content.sound = .default
+                    // «Urgente»: arriva e vibra anche con Non disturbare o Sonno attivi (se l'utente lo consente)
+                    content.interruptionLevel = .timeSensitive
                     let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
                     let request = UNNotificationRequest(identifier: "caf-step-\(index)", content: content, trigger: trigger)
                     center.add(request)
