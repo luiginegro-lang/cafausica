@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261215h">
+<meta name="version" content="v20261215i">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -30,7 +30,7 @@ button,input,select,textarea{font-family:inherit}
 @keyframes fadeInstruction{0%{opacity:0}100%{opacity:1}}
 @keyframes stepFlash{0%{box-shadow:0 0 0 0 rgba(163,201,199,0)}18%{box-shadow:0 0 0 12px rgba(163,201,199,0.75)}100%{box-shadow:0 0 0 0 rgba(163,201,199,0)}}
 @keyframes sogliaSu{from{opacity:0}to{opacity:1}}
-@keyframes sogliaToc{from{opacity:0}to{opacity:.85}}
+@keyframes sogliaToc{from{opacity:0}to{opacity:1}}
 @keyframes venturaAppear{0%{opacity:0;transform:scale(0.95)}50%{opacity:0}100%{opacity:1;transform:scale(1)}}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("cafausica-theme")||"light")}catch(e){}</script>
@@ -1175,28 +1175,71 @@ const TAV_FS=[
 " c=mix(c,vec3(0.937,0.914,0.867),m*(0.10+0.28*h)*b);",
 " gl_FragColor=vec4(mix(tx(p),c,m),1.0);",
 "}"].join("\n");
+// Le tavole dell'ingresso: il viaggio del caffè, dall'Abissinia alla tazza. Ogni giorno si comincia da una tavola diversa.
+// a e b: punto inquadrato all'inizio e alla fine (x e y da 0 a 1 sull'immagine) e ingrandimento.
+const TAVOLE=[
+{f:"01-carbonifero",it:"Del tempo in cui il caffè non c'era.",en:"Of the time when there was no coffee.",a:[0.30,0.50,1.00],b:[0.72,0.55,1.10]},
+{f:"02-albero",it:"Delle capre, che ballarono per prime.",en:"Of the goats, who danced first.",a:[0.50,0.42,1.00],b:[0.50,0.52,1.14]},
+{f:"03-moka",it:"Del porto che diede il nome a una caffettiera.",en:"Of the port that gave its name to a coffee pot.",a:[0.45,0.68,1.05],b:[0.66,0.50,1.16]},
+{f:"04-istanbul",it:"Della bottega dove si perdeva tempo con metodo.",en:"Of the house where time was wasted with method.",a:[0.18,0.58,1.00],b:[0.62,0.55,1.08]},
+{f:"05-algeri",it:"Delle tazze appese, in attesa di qualcuno.",en:"Of the cups hung up, waiting for someone.",a:[0.56,0.33,1.18],b:[0.45,0.55,1.00]},
+{f:"06-venezia",it:"Della bottega, dove nessuno aveva una faccia.",en:"Of the coffee shop, where nobody had a face.",a:[0.50,0.55,1.00],b:[0.48,0.42,1.12]},
+{f:"07-vienna",it:"Dei sacchi lasciati dai Turchi.",en:"Of the sacks the Turks left behind.",a:[0.50,0.32,1.10],b:[0.28,0.80,1.22]},
+{f:"08-clieu",it:"Dell'acqua divisa con una pianta.",en:"Of the water shared with a plant.",a:[0.24,0.58,1.10],b:[0.42,0.36,1.22]},
+{f:"09-piantagione",it:"Delle mani che non lo berranno.",en:"Of the hands that will not drink it.",a:[0.38,0.55,1.00],b:[0.62,0.52,1.10]},
+{f:"10-tazza",cup:1,it:"Del vapore, che sale per conto suo.",en:"Of the steam, which rises of its own accord."}];
+const TAV_CREDITI=["I. É. Riou, Palude del Carbonifero, da L. Figuier, La Terre avant le déluge, 1863 (Biblioteca dell'Università di Siviglia).","II. H. Burgh, L'albero del caffè disegnato in Arabia, 1726 circa (Wellcome Collection, CC BY 4.0).","III. O. Dapper, La città di Moka, 1680.","IV. Una bottega del caffè a Costantinopoli, da A.-I. Melling, Voyage pittoresque de Constantinople, 1819.","V. Caffè moresco ad Algeri, fotocromia, 1890–1900 circa (Library of Congress).","VI. P. Longhi, La bottega del caffè, XVIII secolo.","VII. R. de Hooghe, L'assedio di Vienna, 1683 (Koninklijke Bibliotheek).","VIII. Gabriel de Clieu divide la sua acqua con la pianta del caffè, incisione del XIX secolo.","IX. P. Frenzeny, La raccolta del caffè, incisione del XIX secolo.","X. La tazza, disegno per Cafausica.","Le tavole I–VII vengono da Wikimedia Commons."];
+const TAV_CREDITI_EN=["I. É. Riou, Swamp of the Carboniferous, from L. Figuier, La Terre avant le déluge, 1863 (University of Seville Library).","II. H. Burgh, The coffee tree drawn in Arabia, c. 1726 (Wellcome Collection, CC BY 4.0).","III. O. Dapper, The city of Mocha, 1680.","IV. A coffee house in Constantinople, from A.-I. Melling, Voyage pittoresque de Constantinople, 1819.","V. Moorish coffee house, Algiers, photochrom, c. 1890–1900 (Library of Congress).","VI. P. Longhi, The coffee shop, 18th century.","VII. R. de Hooghe, The siege of Vienna, 1683 (Koninklijke Bibliotheek).","VIII. Gabriel de Clieu shares his water with the coffee plant, 19th-century engraving.","IX. P. Frenzeny, The coffee harvest, 19th-century engraving.","X. The cup, drawing for Cafausica.","Plates I–VII come from Wikimedia Commons."];
+const ROMANI=["I","II","III","IV","V","VI","VII","VIII","IX","X"];
+const TAV_DUR=6500,TAV_CUP=10000,TAV_FADE=1800;
+const tavDidascalia=(k,en)=>(en?"Plate ":"Tav. ")+ROMANI[k]+". "+(en?TAVOLE[k].en:TAVOLE[k].it);
 function Soglia({via,entra}){
 const c=window.__caf||{};const en=c.lang==="en";const dark=!!c.dark;
-const box=useRef(null),cv=useRef(null),im=useRef(null),tit=useRef(null),toc=useRef(null);
-const[pronta,setPronta]=useState(false);
+const box=useRef(null),cv=useRef(null),im=useRef(null),tit=useRef(null),toc=useRef(null),area=useRef(null),cap=useRef(null),imgs=useRef([]);
+const N=TAVOLE.length,CUP=TAVOLE.findIndex(t=>t.cup);
+const d0=new Date();const giorno=Math.floor((d0.getTime()-d0.getTimezoneOffset()*60000)/864e5);
+const primo=useRef(((giorno%N)+N)%N);
 useEffect(()=>{
-let gl=null,uT=null,run=false,raf=0,t0=0,alive=true;
+let gl=null,uT=null,run=false,raf=0,t0=0,alive=true,timer=0,cur=-1,cupOn=false,capT=0;
 const still=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const R=TAV_H/TAV_W;
 const draw=t=>{if(!gl)return;gl.uniform1f(uT,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);};
 const loop=now=>{if(!run)return;draw((now-t0)/1000);raf=requestAnimationFrame(loop);};
-const start=()=>{if(!gl||still||run||document.hidden)return;run=true;t0=performance.now();raf=requestAnimationFrame(loop);};
+const start=()=>{if(!gl||still||run||!cupOn||document.hidden)return;run=true;t0=performance.now();raf=requestAnimationFrame(loop);};
 const stop=()=>{run=false;cancelAnimationFrame(raf);};
-const layout=()=>{const C=cv.current,I=im.current,H=tit.current,O=toc.current;if(!C||!H)return;
- const vw=window.innerWidth,vh=window.innerHeight;let w,h,x,y;
- if(vw/vh>0.8){h=vh*1.12;w=h/R;x=Math.max(vw*0.42,vw-w*0.98);y=-vh*0.02;
-  H.style.left="6vw";H.style.top="50%";H.style.transform="translateY(-50%)";H.style.maxWidth=Math.max(200,x-vw*0.06-16)+"px";}
+const cupEl=()=>gl?cv.current:im.current;
+const areaSize=()=>{const A=area.current;return {w:A.clientWidth,h:A.clientHeight};};
+// inquadratura: l'immagine copre la cornice, il punto scelto sta al centro senza lasciare vuoti ai bordi
+const kb=(I,p,ar)=>{const iw=I.naturalWidth,ih=I.naturalHeight,cs=Math.max(ar.w/iw,ar.h/ih),W0=iw*cs,H0=ih*cs,W=W0*p[2],H=H0*p[2];
+ const tx=Math.min(0,Math.max(ar.w-W,ar.w/2-p[0]*W)),ty=Math.min(0,Math.max(ar.h-H,ar.h/2-p[1]*H));
+ return {W0,H0,t:"translate3d("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px,0) scale("+p[2]+")"};};
+const layout=()=>{const C=cv.current,I=im.current,H=tit.current,O=toc.current,A=area.current;if(!C||!H||!A)return;
+ const vw=window.innerWidth,vh=window.innerHeight;let w,h,x,y,al,at;
+ if(vw/vh>0.8){h=vh*1.12;w=h/R;x=Math.max(vw*0.44,vw-w*0.98);y=-vh*0.02;al=Math.round(vw*0.44);at=0;
+  H.style.left="6vw";H.style.top="50%";H.style.transform="translateY(-50%)";H.style.maxWidth=Math.max(200,al-vw*0.06-20)+"px";}
  else{H.style.left="28px";H.style.top="calc(env(safe-area-inset-top) + 30px)";H.style.transform="none";H.style.maxWidth=(vw-56)+"px";
-  const tb=H.getBoundingClientRect().bottom||170;h=Math.min(vw*1.18*R,(vh-tb-8)/0.86);w=h/R;x=Math.max(vw/2-0.43*w,-w*0.08);y=vh-h*0.86;}
+  const tb=H.getBoundingClientRect().bottom||170;h=Math.min(vw*1.18*R,(vh-tb-8)/0.86);w=h/R;x=Math.max(vw/2-0.43*w,-w*0.08);y=vh-h*0.86;al=0;at=Math.round(tb+10);}
  [C,I].forEach(el=>{el.style.left=x+"px";el.style.top=y+"px";el.style.width=w+"px";el.style.height=h+"px";});
- if(O)O.style.left=(x+w*0.41)+"px";
+ A.style.left=al+"px";A.style.top=at+"px";
+ if(O)O.style.left=(al+(vw-al)/2)+"px";
  const d=Math.min(window.devicePixelRatio||1,2);C.width=Math.round(w*d);C.height=Math.round(h*d);
- if(gl){gl.viewport(0,0,C.width,C.height);if(!run)draw(0);}};
+ if(gl){gl.viewport(0,0,C.width,C.height);if(!run)draw(0);}
+ if(cur>=0&&!TAVOLE[cur].cup){const T_=TAVOLE[cur],J=imgs.current[cur];if(J&&J.naturalWidth){const s=kb(J,still?T_.a:T_.b,areaSize());J.style.transition="opacity "+TAV_FADE+"ms ease";J.style.width=s.W0+"px";J.style.height=s.H0+"px";J.style.transform=s.t;}}};
+const didascalia=(k,subito)=>{const P=cap.current;if(!P)return;clearTimeout(capT);
+ if(subito){P.textContent=tavDidascalia(k,en);P.style.opacity="1";return;}
+ P.style.opacity="0";capT=setTimeout(()=>{if(!alive)return;P.textContent=tavDidascalia(k,en);P.style.opacity="1";},450);};
+const carica=k=>{const T_=TAVOLE[k];if(T_.cup)return;const J=imgs.current[k];if(J&&!J.getAttribute("src"))J.src="tavole/"+T_.f+".jpg";};
+const prossima=k=>{clearTimeout(timer);timer=setTimeout(()=>show((k+1)%N),TAVOLE[k].cup?TAV_CUP:TAV_DUR);};
+const show=(k,subito)=>{if(!alive)return;const prev=cur;cur=k;const T_=TAVOLE[k];didascalia(k,subito);
+ if(prev>=0&&prev!==k){if(TAVOLE[prev].cup){const C=cupEl();if(C)C.style.opacity="0";setTimeout(()=>{if(cur!==CUP){cupOn=false;stop();}},TAV_FADE+50);}
+  else{const J=imgs.current[prev];if(J)J.style.opacity="0";}}
+ if(T_.cup){cupOn=true;const C=cupEl();if(C)C.style.opacity="1";start();prossima(k);}
+ else{const J=imgs.current[k];
+  const entra2=()=>{if(!alive||cur!==k)return;const ar=areaSize(),s=kb(J,T_.a,ar),f=kb(J,still?T_.a:T_.b,ar);
+   J.style.transition="none";J.style.width=s.W0+"px";J.style.height=s.H0+"px";J.style.transform=s.t;J.style.opacity="0";void J.offsetWidth;
+   J.style.transition="opacity "+TAV_FADE+"ms ease, transform "+(TAV_DUR+TAV_FADE*2)+"ms linear";J.style.opacity="1";J.style.transform=f.t;prossima(k);};
+  if(J.complete&&J.naturalWidth)entra2();else{J.onload=entra2;J.onerror=()=>{if(alive&&cur===k)prossima(k);};carica(k);}}
+ carica((k+1)%N);};
 const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error("shader");return o;};
 const initGL=()=>{const C=cv.current;try{
  gl=C.getContext("webgl",{alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw new Error("webgl");
@@ -1208,29 +1251,34 @@ const initGL=()=>{const C=cv.current;try{
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im.current);
- uT=gl.getUniformLocation(pr,"u_t");
+ uT=gl.getUniformLocation(pr,"u_t");im.current.style.display="none";C.style.display="block";
 }catch(x){gl=null;C.style.display="none";im.current.style.display="block";}};
-const go=()=>{if(!alive)return;initGL();layout();if(gl){draw(0);start();}setPronta(true);};
+const tazzaPronta=()=>{if(!alive)return;initGL();layout();if(gl)draw(0);const C=cupEl();if(C)C.style.opacity=cur===CUP?"1":"0";if(cur===CUP)start();};
 try{box.current.focus({preventScroll:true});}catch(x){}
-const I=im.current;if(I.complete&&I.naturalWidth)go();else{I.onload=go;I.onerror=()=>{if(alive){cv.current.style.display="none";setPronta(true);}};}
-layout();
-const vis=()=>{if(document.hidden)stop();else start();};
+const I=im.current;if(I.complete&&I.naturalWidth)tazzaPronta();else I.onload=tazzaPronta;
+layout();show(primo.current,true);
+const vis=()=>{if(document.hidden){stop();clearTimeout(timer);}else{start();if(cur>=0)prossima(cur);}};
 window.addEventListener("resize",layout);window.addEventListener("orientationchange",layout);document.addEventListener("visibilitychange",vis);
 window.__tavola=t=>{stop();draw(t);};
-return()=>{alive=false;stop();window.removeEventListener("resize",layout);window.removeEventListener("orientationchange",layout);document.removeEventListener("visibilitychange",vis);
+window.__tavolaVai=k=>{clearTimeout(timer);show(k);};
+window.__tavolaFerma=()=>{clearTimeout(timer);};
+return()=>{alive=false;stop();clearTimeout(timer);clearTimeout(capT);window.removeEventListener("resize",layout);window.removeEventListener("orientationchange",layout);document.removeEventListener("visibilitychange",vis);
  try{const x=gl&&gl.getExtension("WEBGL_lose_context");if(x)x.loseContext();}catch(x){}};
 },[]);
-const fT=en?"clamp(27px,3.9vw,52px)":"clamp(32px,4.4vw,58px)";
+const fT=en?"clamp(27px,3.1vw,46px)":"clamp(32px,4.2vw,56px)";
+const ink="#1E1A17";
 return e("div",{ref:box,role:"button",tabIndex:0,"aria-label":en?"Enter the guide":"Entra nella guida",onClick:entra,
  onKeyDown:ev=>{if(ev.key==="Enter"||ev.key===" "||ev.key==="Escape"){ev.preventDefault();entra();}},
  style:{position:"fixed",inset:0,zIndex:10000,background:TAV_PAPER,overflow:"hidden",cursor:"pointer",opacity:via?0:1,transition:"opacity .6s ease",filter:dark?"brightness(.9)":"none",WebkitTapHighlightColor:"transparent",outline:"none",WebkitUserSelect:"none",userSelect:"none"}},
- e("canvas",{ref:cv,"aria-hidden":true,style:{position:"absolute",display:"block",opacity:pronta?1:0,transition:"opacity 1.2s ease"}}),
- e("img",{ref:im,src:"tavola-1.jpg",alt:"",draggable:false,style:{position:"absolute",display:"none"}}),
- e("div",{ref:tit,style:{position:"absolute",left:28,top:"calc(env(safe-area-inset-top) + 30px)",color:"#1E1A17",animation:"sogliaSu 1.6s .2s ease both"}},
+ e("div",{ref:area,"aria-hidden":true,style:{position:"absolute",left:0,top:0,right:0,bottom:0,overflow:"hidden"}},
+  TAVOLE.map((T_,k)=>T_.cup?null:e("img",{key:T_.f,ref:el=>{imgs.current[k]=el;},alt:"",draggable:false,decoding:"async",style:{position:"absolute",left:0,top:0,maxWidth:"none",opacity:0,transformOrigin:"0 0",willChange:"opacity, transform"}}))),
+ e("canvas",{ref:cv,"aria-hidden":true,style:{position:"absolute",display:"block",opacity:0,transition:"opacity "+TAV_FADE+"ms ease"}}),
+ e("img",{ref:im,src:"tavole/10-tazza.jpg",alt:"",draggable:false,style:{position:"absolute",display:"none",opacity:0,transition:"opacity "+TAV_FADE+"ms ease"}}),
+ e("div",{ref:tit,style:{position:"absolute",left:28,top:"calc(env(safe-area-inset-top) + 30px)",color:ink,animation:"sogliaSu 1.6s .2s ease both"}},
   en?e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.12}},"A strange recipe book",e("br"),"for the use of the living")
     :e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.12}},"Strano ricettario",e("br"),"a uso dei vivi"),
-  e("p",{style:{margin:"14px 0 0",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:"clamp(14px,1.5vw,18px)",lineHeight:1.4,color:"#5C514B"}},en?"Plate I. Of steam, which rises of its own accord.":"Tav. I. Del vapore, che sale per conto suo.")),
- e("div",{ref:toc,"aria-hidden":true,style:{position:"absolute",bottom:"calc(env(safe-area-inset-bottom) + 26px)",transform:"translateX(-50%)",fontFamily:"'Atkinson Next',system-ui,sans-serif",fontSize:11,letterSpacing:"0.28em",color:TAV_PAPER,textShadow:"0 0 6px rgba(0,0,0,.55)",whiteSpace:"nowrap",animation:"sogliaToc 1.2s 1.4s ease both"}},en?"tap to enter":"tocca per entrare"));
+  e("p",{ref:cap,"aria-live":"off",style:{margin:"14px 0 0",minHeight:"2.8em",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:"clamp(14px,1.5vw,18px)",lineHeight:1.4,color:"#5C514B",transition:"opacity .45s ease"}},tavDidascalia(primo.current,en))),
+ e("div",{ref:toc,"aria-hidden":true,style:{position:"absolute",left:"50%",bottom:"calc(env(safe-area-inset-bottom) + 22px)",transform:"translateX(-50%)",fontFamily:"'Atkinson Next',system-ui,sans-serif",fontSize:11,letterSpacing:"0.24em",color:ink,background:"rgba(239,233,221,.86)",padding:"7px 13px 7px 15px",borderRadius:16,whiteSpace:"nowrap",animation:"sogliaToc 1.2s 1.4s ease both"}},en?"tap to enter":"tocca per entrare"));
 }
 function SogliaHost(){
 const[show,setShow]=useState(()=>sogliaDovuta());
@@ -1860,6 +1908,7 @@ e("a",{href:"afa-manifesto.pdf",onClick:function(ev){ev.preventDefault();var bas
 e("div",{style:{display:"flex",justifyContent:"center",gap:16}},
 e("a",{href:"https://lucafausu.wordpress.com/",target:"_blank",rel:"noopener",style:lk},"Lu Cafausu"),
 e("a",{href:"https://lacolemon.org/",target:"_blank",rel:"noopener",style:lk},"Lac O Le Mon")),
+e("div",{style:{fontSize:13,lineHeight:1.55,color:T.textDim,margin:"28px 0 0"}},e("div",{style:{fontWeight:700,marginBottom:6}},en?"Entrance plates":"Tavole dell'ingresso"),(en?TAV_CREDITI_EN:TAV_CREDITI).map((s,i)=>e("div",{key:i,style:{marginBottom:3}},s))),
 e("div",{style:{fontSize:14,color:T.textDim,textAlign:"center",margin:"26px 0 32px"}},en?"CAFAUSICA is a trademark filed in Italy.":"CAFAUSICA è un marchio depositato.")));}
 if(view==="roast"){const en=lang==="en";
 const R=en?[
