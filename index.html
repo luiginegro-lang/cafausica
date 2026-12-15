@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261215d">
+<meta name="version" content="v20261215e">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -678,6 +678,45 @@ return {dT:realT,dC:dC,newT:newT,clicks:Math.max(1,(r.clicks||0)+dC),microns:Mat
 const MUSIC_KEY="cafausica_music";
 const getUserMusic=()=>LS.get(MUSIC_KEY)||{};
 const setUserMusic=(id,m)=>{const u=getUserMusic();if(m){u[id]=m;}else{delete u[id];}LS.set(MUSIC_KEY,u);};
+// Nomi delle ricette in inglese (solo quelli che in italiano non si capirebbero).
+const NAME_EN={"origami-wave-classic":"Origami Wave Classic","origami-cone-bright":"Origami Bright Cone","lucafausu-ap-inv":"Lu Cafausu AP Inverted","chemex-classic":"Classic Chemex 6 Cups","chemex-1cup":"Chemex 1 Cup","lucafausu-chemex-3inf":"Lu Cafausu Chemex 3 Infusions","classic-fp":"Classic French Press","cucc-trad":"Traditional Cuccumella","balcone-eduardo":"Coffee on the Balcony","cucc-gesha":"Cuccumella Gesha, Dual Grind","moka-trad":"Traditional Moka","moka-carta":"Moka with Paper Filter","moka-chiara":"Moka for Light Roasts","ibrik-trad":"Traditional Turkish Ibrik","ibrik-sabbia":"Ibrik on Sand","jebena-quotidiana":"Everyday Jebena","jebena-trad":"Jebena Buna — Ethiopian Ceremony","jebena-spec":"Modern Specialty Jebena","coldbrew-classico":"☾ Cold Brew · Jar · Classic 1:8","coldbrew-bluebottle":"☾ Cold Brew · Jar · Blue Bottle","coldbrew-speziato":"☾ Cold Brew · French Press · Spiced","caffe-ghiaccio":"✦ Drink · Coffee on Ice · Lecce Style","coffee-tonic":"✦ Drink · Coffee Tonic · Moka or Cold Brew","coldbrew-rescue":"☾ Cold Brew · French Press · Rescue","coldbrew-arancia":"☾ Cold Brew · French Press · Orange","coldbrew-arancia-nuda":"☾ Cold Brew · French Press · Bare","flash-universale":"☀ Flash Brew · Any Dripper","afa-base":"AFA — Base Recipe","afa-brillante":"AFA — Bright Cup","afa-rotonda":"aFA Round Cup"};
+const rName=(r,lang)=>(r&&lang==="en"&&NAME_EN[r.id])||(r&&r.name)||"";
+// Chi firma la ricetta. Le tradizioni e i metodi si scrivono senza «di».
+const AUTHOR_LBL={"Tradizionale":["Tradizione","Tradition"],"Tradizionale Italiana":["Tradizione italiana","Italian tradition"],"Tradizione Napoletana":["Tradizione napoletana","Neapolitan tradition"],"Tradizione Turca":["Tradizione turca","Turkish tradition"],"Tradizione Ottomana":["Tradizione ottomana","Ottoman tradition"],"Tradizione Etiope (Buna)":["Tradizione etiope (buna)","Ethiopian tradition (buna)"],"Uso quotidiano etiope":["Uso quotidiano etiope","Everyday Ethiopian use"],"Tradizione salentina":["Tradizione salentina","Salento tradition"],"Specialty Contemporaneo":["Specialty contemporaneo","Contemporary specialty"],"Specialty Singola":["Specialty, tazza singola","Specialty, single cup"],"Tecnica Specialty":["Tecnica specialty","Specialty technique"],"Specialty":["Specialty","Specialty"],"Metodo Specialty":["Metodo specialty","Specialty method"],"Specialty Etiope":["Specialty etiope","Ethiopian specialty"],"Classico":["Classico","Classic"],"Ricetta classica":["Ricetta classica","Classic recipe"],"Specialty standard":["Specialty standard","Specialty standard"],"Progetto aFA":["Progetto aFA","aFA project"]};
+const AUTHOR_EN={"Lu Cafausu (Sperimentale)":"Lu Cafausu (experimental)","Koppi (Svezia, ~2007)":"Koppi (Sweden, ~2007)"};
+const authorLine=(a,lang)=>{if(!a)return"";const en=lang==="en";const l=AUTHOR_LBL[a];if(l)return en?l[1]:l[0];if(!en&&a==="Lu Cafausu (Sperimentale)")return"di Lu Cafausu (sperimentale)";return(en?"by ":"di ")+(en&&AUTHOR_EN[a]?AUTHOR_EN[a]:a);};
+// Le note sulle musiche, in inglese.
+const MUSIC_WHY_EN={
+"M:aeropress":"A lone voice over a piano that can't make up its mind. The method of the single press.",
+"M:origami":"Processional brass over a private confession. The cone's ribs hold the same contrast.",
+"M:v60":"From Hejira: a metre that slides beneath the speaking voice. The spiral that never returns to the same point.",
+"M:moka":"Stratos opens in Arabic, then sets everything on fire. The Mediterranean boiler under pressure.",
+"M:ibrik":"Ethio-jazz on a pentatonic scale, three rises and three falls. The foam you have to catch every time it climbs.",
+"M:chemex":"The opening of Disintegration: the note held before the voice comes in. The glass's long drawdown.",
+"M:switch":"Two layers opening and closing over each other. The valve turned into sound.",
+"M:gina":"Seven minutes built by the slowest accumulation. The instrument that measures the flow drop by drop.",
+"M:afa":"Time speeds up and slows down with the body, no metronome. A threshold in the shape of a heartbeat.",
+"M:coldbrew":"Eight minutes of erosion. The cold night in which coffee dissolves by itself.",
+"M:frenchpress":"Dying of thirst: twelve minutes in three voices, one of which fades while it speaks. Immersion.",
+"M:cuccumella":"Water has no enemy. Afrobeat that turns on itself for as long as the flip lasts.",
+"M:jebena":"Forty-six minutes in nine movements without a break, on seven returning notes. Ceremony.",
+"R:lucafausu-v60":"High tide sung in a language of passage. Lu Cafausu.",
+"R:lucafausu-cucc":"It ends with a conversation with a dead man. A coffee for this world and the other.",
+"R:cucc-trad":"Seventeen minutes recorded live, and nobody knows when it will end. The traditional cuccumella.",
+"R:afa-base":"The song with which Orpheus wins his passage. Here music stops accompanying and becomes the medium.",
+"R:lucafausu-chemex-std":"It rises a semitone at a time until you notice you are somewhere else.",
+"R:lucafausu-ap-inv":"Words are violence: the inverted chamber works closed, in the dark.",
+"R:hoffmann-1cup":"Stay woke. The single morning cup, with the bass arriving before consciousness does.",
+"R:kasuya-46":"Spoken word that speeds up without changing step. The 40/60 is the same split applied to taste.",
+"R:nas-wbrc2026":"Tremolo strings and a claim to the crown. The world champion's recipe.",
+"R:japanese-iced":"A waltz that keeps turning while everything collapses. Coffee falling onto ice.",
+"R:jebena-quotidiana":"Organ and horns from the band that played the hotels and nightclubs of Addis Ababa. Everyday coffee.",
+"R:caffe-ghiaccio":"The celesta, the fogged-up glass, the Sunday that comes anyway.",
+"R:coffee-tonic":"Two suspended minutes of summer. The shortest drink in the deck.",
+"R:flash-brew-v60":"Harp and modular synth, jazz cooling down in real time. Flash brew.",
+"R:flash-aeropress":"A cut-up voice and the reverb of a wet city. Fast extraction over ice.",
+"R:caffe-assente":"No track starts. What remains is the water, the room and whoever is missing."};
+const musicWhy=(r,m,lang)=>{if(!m||!m.why)return"";if(lang!=="en"||!r)return m.why;if(MUSIC_RECIPE[r.id]===m&&MUSIC_WHY_EN["R:"+r.id])return MUSIC_WHY_EN["R:"+r.id];if(MUSIC_METHOD[r.method]===m&&MUSIC_WHY_EN["M:"+r.method])return MUSIC_WHY_EN["M:"+r.method];return m.why;};
 const musicBase=r=>r?(r.music||MUSIC_RECIPE[r.id]||MUSIC_METHOD[r.method]||null):null;
 const musicFor=r=>{if(!r||r.rito)return null;const u=getUserMusic();return u[r.id]||musicBase(r);};
 const isUserMusic=r=>!!(r&&getUserMusic()[r.id]);
@@ -838,7 +877,7 @@ e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,margin
 e("div",{style:{paddingLeft:10,borderLeft:"2px solid "+T.accentDim}},
 e("div",{style:{fontSize:19,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",color:T.text,lineHeight:1.35}},m.title),
 e("div",{style:{fontSize:16,color:T.textSec,marginTop:2}},[m.artist,m.year].filter(Boolean).join(" \u00b7 ")),
-m.why?e("div",{style:{fontSize:15,color:T.textDim,marginTop:8,lineHeight:1.55}},m.why):null),
+m.why?e("div",{style:{fontSize:15,color:T.textDim,marginTop:8,lineHeight:1.55}},musicWhy(r,m,lang)):null),
 e("div",{style:{marginTop:12,paddingTop:10,borderTop:"1px solid "+T.border,display:"flex",gap:14,alignItems:"baseline",flexWrap:"wrap"}},
 (!m.silent&&m.dur)?e("div",{style:{fontSize:17,fontWeight:600,color:T.accentLight,fontVariantNumeric:"tabular-nums"}},fmtDur(m.dur)):null,
 brew?e("div",{style:{fontSize:15,color:T.textDim,fontVariantNumeric:"tabular-nums"}},(lang==="en"?"brew ":"estrazione ")+fmtDur(brew)):null,
@@ -1246,7 +1285,7 @@ if(!run){tk.current.on=false;return;}
 const now0=Date.now(),K=tk.current;
 if(!K.on){K.on=true;K.cs=cs;K.s0=now0-se*1000;K.t0=now0-te*1000;}
 else if(K.cs!==cs){K.cs=cs;K.s0=now0-se*1000;}
-if(NATIVE){const L=[];let at=K.s0,c=K.cs;while(c<r.steps.length){const d=r.steps[c].duration||0;if(d===0)break;at+=d*1000;const last=c>=r.steps.length-1;const nx=r.steps[c+1];L.push({at:at,title:last?(lang==="en"?"Brew ready":"Brew pronto"):(lang==="en"?"Next step":"Passo successivo"),body:last?r.name:scaleText((lang==="en"&&selR)?enStep(selR,c+1):nx.text,r.mult)});if(last||nx.duration===0)break;c++;}const txt=i=>scaleText((lang==="en"&&selR)?enStep(selR,i):r.steps[i].text,r.mult);NB({t:"notify",list:L,live:L.length?{name:r.name,step:txt(K.cs),next:K.cs<r.steps.length-1?txt(K.cs+1):"",i:K.cs,n:r.steps.length,s0:K.s0,t0:K.t0,en:lang==="en"}:null});}
+if(NATIVE){const L=[];let at=K.s0,c=K.cs;while(c<r.steps.length){const d=r.steps[c].duration||0;if(d===0)break;at+=d*1000;const last=c>=r.steps.length-1;const nx=r.steps[c+1];L.push({at:at,title:last?(lang==="en"?"Brew ready":"Brew pronto"):(lang==="en"?"Next step":"Passo successivo"),body:last?rName(r,lang):scaleText((lang==="en"&&selR)?enStep(selR,c+1):nx.text,r.mult)});if(last||nx.duration===0)break;c++;}const txt=i=>scaleText((lang==="en"&&selR)?enStep(selR,i):r.steps[i].text,r.mult);NB({t:"notify",list:L,live:L.length?{name:rName(r,lang),step:txt(K.cs),next:K.cs<r.steps.length-1?txt(K.cs+1):"",i:K.cs,n:r.steps.length,s0:K.s0,t0:K.t0,en:lang==="en"}:null});}
 const tick=()=>{
 const r=gS();if(!r||!K.on)return;
 const now=Date.now();let c=K.cs,el=(now-K.s0)/1000,moved=false;
@@ -1299,8 +1338,8 @@ var c40Hi=Math.round((microns+60)/30);
 var zpLo=Math.max(1,Math.round((microns-60)/25));
 var zpHi=Math.round((microns+60)/25);
 return [
-["Comandante C40",c40Lo+"\u2013"+c40Hi+" cl"],
-["1Zpresso",zpLo+"\u2013"+zpHi+" cl"],
+["Comandante C40",c40Lo+"\u2013"+c40Hi+" click"],
+["1Zpresso",zpLo+"\u2013"+zpHi+" click"],
 ];
 };
 
@@ -1358,7 +1397,7 @@ e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
 )),
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{onClick:()=>{initForm(null);setView("addrecipe");},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer",border:"1px dashed "+T.accent}},
 ICO.plus(20),
-e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},(lang==="en"?"Create Your Recipe":"Crea la tua Ricetta")),e("div",{style:{fontSize:16,color:T.textSec}},customR.length>0?customR.length+(customR.length===1?(lang==="en"?" custom recipe":" ricetta personale"):(lang==="en"?" custom recipes":" ricette personali")):(lang==="en"?"Add custom recipes":"Aggiungi ricette personalizzate"))),
+e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},(lang==="en"?"Create Your Recipe":"Crea la tua ricetta")),e("div",{style:{fontSize:16,color:T.textSec}},customR.length>0?customR.length+(customR.length===1?(lang==="en"?" custom recipe":" ricetta personale"):(lang==="en"?" custom recipes":" ricette personali")):(lang==="en"?"Add custom recipes":"Aggiungi ricette personalizzate"))),
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
 )),
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default"}},
@@ -1459,7 +1498,7 @@ ad1.note.length>0&&e("div",{style:{marginTop:10,display:"flex",flexDirection:"co
 e("button",{onClick:()=>apri(primo),style:{...S.bt(T.fill,T.onFill),marginTop:14}},en?"Open the adapted recipe":"Apri la ricetta adattata")),
 lista.length>1&&e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,margin:"20px 0 10px"}},en?"Also suited":"Adatte anche queste"),
 lista.slice(1).map(r=>{const ad=cafAggiusta(caf,r,lang);return e("div",{key:r.id,onClick:()=>apri(r),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,marginBottom:8}},
-Ic(mObj(r.method)?.icon,36),e("div",{style:{flex:1}},e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},r.name),e("div",{style:{fontSize:16,color:T.textSec}},r.baseCoffee+"g, "+r.baseWater+"ml"+(ad.newT>0?", "+ad.newT+"°C":"")+", "+ad.clicks+" click")),e("div",{style:{marginLeft:"auto"}},ICO.right(16)));}),
+Ic(mObj(r.method)?.icon,36),e("div",{style:{flex:1}},e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},rName(r,lang)),e("div",{style:{fontSize:16,color:T.textSec}},r.baseCoffee+"g, "+r.baseWater+"ml"+(ad.newT>0?", "+ad.newT+"°C":"")+", "+ad.clicks+" click")),e("div",{style:{marginLeft:"auto"}},ICO.right(16)));}),
 e("button",{onClick:()=>{setCaf({testo:"",origine:"",processo:"",tostatura:"",data:"",obiettivo:"",varieta:""});setCafMsg(null);},style:{...S.bt(T.surface,T.textSec),marginTop:12,border:"1px solid "+T.border,fontSize:16}},en?"Start over":"Ricomincia")
 ))));
 }
@@ -1468,7 +1507,7 @@ e("button",{onClick:()=>{setCaf({testo:"",origine:"",processo:"",tostatura:"",da
 if(view==="method"){const isRiti=selM==="__riti";const mo=isRiti?{name:(lang==="en"?"Rituals":"Rituali"),icon:null}:mObj(selM);const recs=isRiti?ALL_R.filter(r=>r.rito):ALL_R.filter(r=>r.method===selM&&!r.rito);return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},recs.length+(recs.length===1?(lang==="en"?" recipe":" ricetta"):(lang==="en"?" recipes":" ricette")))),
 e("div",{style:{padding:20,...(wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",columnGap:14,alignItems:"start"}:{})}},recs.map(r=>e("div",{key:r.id,onClick:()=>{setSelR(r);setCc(r.baseCoffee);setFromAdv(false);setView("recipe");},style:S.cd},
-e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start",marginBottom:6}},e("h3",{style:{fontWeight:700,fontSize:TF.md(),fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",flex:1,paddingRight:8,lineHeight:1.25}},r.name),r.custom&&e("span",{style:{fontSize:16,background:T.accent+"33",color:T.accent,padding:"2px 8px",borderRadius:8,fontWeight:700,marginRight:6}},"TUA"),e("span",{style:S.pl},r.clicks+" click")),
+e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start",marginBottom:6}},e("h3",{style:{fontWeight:700,fontSize:TF.md(),fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",flex:1,paddingRight:8,lineHeight:1.25}},rName(r,lang)),r.custom&&e("span",{style:{fontSize:16,background:T.accent+"33",color:T.accent,padding:"2px 8px",borderRadius:8,fontWeight:700,marginRight:6}},"TUA"),e("span",{style:S.pl},r.clicks+" click")),
 isRiti&&e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,marginBottom:4}},mObj(r.method)?.name),e("div",{style:{fontSize:TF.bMd(),color:T.textSec,marginBottom:8,lineHeight:1.5}},(lang==="en"?enDesc(r):r.description)),
 e("div",{style:{display:"flex",gap:14,flexWrap:"wrap",fontSize:16,color:T.textDim,alignItems:"center"}},e("span",null,r.baseCoffee+"g"),e("span",null,r.baseWater+"ml"),e("span",null,"1:"+(r.baseWater/r.baseCoffee).toFixed(1)),e("span",null,r.temperature>0?r.temperature+"°C":(lang==="en"?"Cold":"Fredda")),e("span",null,r.rito?(lang==="en"?"no timer":"senza timer"):"~"+fmt(tTime(r))),
 r.custom&&e("button",{onClick:ev=>{ev.stopPropagation();setSelR(r);initForm(r);setView("editrecipe");},style:{marginLeft:"auto",fontSize:16,color:T.accent,fontWeight:700,background:"none",border:"1px solid "+T.accent+"66",padding:"4px 12px",borderRadius:8,cursor:"pointer"}},(lang==="en"?"\u270E Edit":"\u270E Modifica"))),
@@ -1476,12 +1515,12 @@ r.custom&&e("button",{onClick:ev=>{ev.stopPropagation();setSelR(r);initForm(r);s
 );}
 
 // RECIPE
-if(view==="recipe"&&selR){const sc=gS();if(!sc)return null;const mo=mObj(sc.method);let cW=0;const sbtn=e("button",{onClick:start,style:{...S.bt(T.green,T.onGreen),boxShadow:"0 4px 20px "+T.green+"33",letterSpacing:0.5,width:"100%"}},e("span",{style:{display:"flex",alignItems:"center",justifyContent:"center",gap:10}},ICO.play(16,T.onGreen),(lang==="en"?" Start Brew":" Inizia il Brew")));return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:()=>setView(fromAdv?"advisor":"method"),style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md(),flex:1}},sc.name)),
+if(view==="recipe"&&selR){const sc=gS();if(!sc)return null;const mo=mObj(sc.method);let cW=0;const sbtn=e("button",{onClick:start,style:{...S.bt(T.green,T.onGreen),boxShadow:"0 4px 20px "+T.green+"33",letterSpacing:0.5,width:"100%"}},e("span",{style:{display:"flex",alignItems:"center",justifyContent:"center",gap:10}},ICO.play(16,T.onGreen),(lang==="en"?" Start Brew":" Inizia il brew")));return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
+e("div",{style:S.hd},e("button",{onClick:()=>setView(fromAdv?"advisor":"method"),style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md(),flex:1}},rName(sc,lang))),
 !wide&&e("div",{style:{padding:"12px 20px 0"}},sbtn),
 e("div",{style:{padding:20,...(wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",columnGap:28,alignItems:"start"}:{})}},
 e("div",null,
-e("div",{style:{textAlign:"center",marginBottom:14}},e("div",{style:{fontSize:16,color:T.textSec,fontWeight:500,letterSpacing:0.5}},(lang==="en"?"by ":"di ")+sc.author)),
+e("div",{style:{textAlign:"center",marginBottom:14}},e("div",{style:{fontSize:16,color:T.textSec,fontWeight:500,letterSpacing:0.5}},authorLine(sc.author,lang))),
 !sc.rito&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"recipe"}),
 e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,background:T.surfaceHi,cursor:"default"}},
 e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,letterSpacing:2,marginBottom:12,textAlign:"center"}},lang==="en"?"PARAMETERS":"PARAMETRI"),
@@ -1505,7 +1544,7 @@ sc.beans.map((b,i)=>e("div",{key:i,style:{fontSize:17,color:T.textSec,lineHeight
 e(MusicCard,{r:sc,lang:lang})),
 e("div",null,wide&&e("div",{style:{marginBottom:18}},sbtn),
 e("div",{style:{marginBottom:14}},
-e("div",{style:{fontSize:16,color:T.textDim,fontWeight:600,letterSpacing:1,marginBottom:12}},sc.rito?(sc.steps.length+(lang==="en"?" stages · no timer":" fasi · senza timer")):(sc.steps.length+" step · ~"+fmt(tTime(sc)))),
+e("div",{style:{fontSize:16,color:T.textDim,fontWeight:600,letterSpacing:1,marginBottom:12}},sc.rito?(sc.steps.length+(lang==="en"?" stages · no timer":" fasi · senza timer")):(sc.steps.length+(lang==="en"?(sc.steps.length===1?" step":" steps"):(sc.steps.length===1?" passo":" passi"))+" · ~"+fmt(tTime(sc)))),
 sc.steps.map((st,i)=>{cW+=st.waterAdd;return e("div",{key:i,style:{display:"flex",gap:10,marginBottom:8}},
 e("div",{style:{width:30,height:30,borderRadius:15,background:T.surfaceHi,border:"2px solid "+T.accentDim,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,fontWeight:700,color:T.accent,flexShrink:0,marginTop:2}},i+1),
 e("div",{style:{flex:1}},
@@ -1534,7 +1573,7 @@ e(CupDone,{dark:dm==="dark",lang:lang})
 e("div",{style:{padding:"0 24px 24px",display:"flex",flexDirection:"column",gap:10,maxWidth:400,width:"100%",margin:"0 auto",boxSizing:"border-box"}},
 e("button",{onClick:function(){setShowVentura(true);},style:{width:"100%",padding:"16px",background:T.fill,border:"none",borderRadius:8,color:T.onFill,fontSize:16,cursor:"pointer",fontWeight:500,fontFamily:"'Literata',Georgia,serif",letterSpacing:1}},(lang==="en"?"messages of chance":"messaggi di ventura")),
 e("div",{style:{display:"flex",alignItems:"center",flexWrap:"wrap",gap:12,padding:"8px 0"}},
-e("div",{style:{fontSize:16,color:T.textDim,fontWeight:500,letterSpacing:1}},sc.name),
+e("div",{style:{fontSize:16,color:T.textDim,fontWeight:500,letterSpacing:1}},rName(sc,lang)),
 e("div",{style:{display:"flex",gap:4}},
 [1,2,3,4,5].map(function(s){return e("button",{key:s,onClick:function(){setRat(s);},style:{background:"none",border:"none",cursor:"pointer",padding:1}},ICO.star(20,s<=rat?T.accent:"transparent",s<=rat?T.accent:T.textDim));})
 )
@@ -1583,13 +1622,13 @@ e("button",{onClick:home,style:{flex:1,padding:"16px",borderRadius:8,border:"1px
 return e("div",{style:{...S.pgW,display:"flex",flexDirection:"column",height:"100dvh"}},
 e("div",{style:{...S.hd,justifyContent:"space-between"}},
 e("button",{onClick:()=>{setRun(false);setView("recipe");wakeLockOff();},style:{...S.ibBack,background:T.red+"18"}},ICO.x(24,T.red)),
-e("span",{style:{fontSize:17,fontWeight:600,color:T.textSec,flex:1,textAlign:"center",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},sc.name),
+e("span",{style:{fontSize:17,fontWeight:600,color:T.textSec,flex:1,textAlign:"center",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},rName(sc,lang)),
 rito?e("div",{style:{width:48}}):e("div",{style:{fontSize:26,fontWeight:600,color:T.accent,fontVariantNumeric:"tabular-nums"}},fmt(te)),
 ),
 e("div",{style:{flex:1,display:"flex",flexDirection:wide?"row":"column",gap:wide?24:0,alignItems:wide?"flex-start":"stretch",padding:wide?24:18,overflow:"auto"}},
 e("div",{key:"passo-"+cs,style:{animation:"stepFlash 1.1s ease-out",background:T.surfaceHi,borderRadius:18,padding:wide?"28px 24px 32px":"16px 16px 20px",marginBottom:wide?0:10,border:"2px solid "+T.accent,textAlign:"center",...(wide?{flex:"1 1 0",minWidth:0,marginTop:"auto",marginBottom:"auto"}:{})}},
 e("div",{style:{display:"flex",justifyContent:"center",gap:8,marginBottom:6}},
-e("span",{style:{fontSize:16,fontWeight:700,color:T.textDim,letterSpacing:1}},rito?((lang==="en"?"STAGE ":"FASE ")+(cs+1)+" / "+sc.steps.length):isDesc?"":("STEP "+(cs+1)+" / "+sc.steps.length)),
+e("span",{style:{fontSize:16,fontWeight:700,color:T.textDim,letterSpacing:1}},rito?((lang==="en"?"STAGE ":"FASE ")+(cs+1)+" / "+sc.steps.length):isDesc?"":((lang==="en"?"STEP ":"PASSO ")+(cs+1)+" / "+sc.steps.length)),
 cW>0&&e("span",{style:{fontSize:16,fontWeight:600,color:T.accent,letterSpacing:0.5}},Math.round(cW)+(lang==="en"?"ml total":"ml totali")),
 ),
 rito?null:(()=>{const act=st?.waterAdd>0?"VERSA":/swirl|mescol|stir|spin|rompi|scav|schiuma|capovolg|premi|press/i.test(st?.text||"")?"AGITA":"ATTENDI";const acCol=act==="VERSA"?T.accent:act==="AGITA"?T.warn:T.textDim;return e("div",{style:{display:"inline-block",padding:"3px 14px",borderRadius:8,background:acCol+"20",color:acCol,fontSize:16,fontWeight:600,letterSpacing:1.5,marginBottom:8}},lang==="en"?({VERSA:"POUR",AGITA:"STIR",ATTENDI:"WAIT"}[act]||act):act)})(),
@@ -1663,7 +1702,7 @@ home();
 };
 const delR=()=>{sC(customR.filter(r=>r.id!==selR?.id));home();};
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},isEdit?(lang==="en"?"Edit Recipe":"Modifica Ricetta"):(lang==="en"?"New Recipe":"Nuova Ricetta"))),
+e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},isEdit?(lang==="en"?"Edit Recipe":"Modifica ricetta"):(lang==="en"?"New Recipe":"Nuova ricetta"))),
 e("div",{style:{padding:20}},
 inp((lang==="en"?"Recipe name *":"Nome ricetta *"),fn,setFn,"Es: My V60 Morning"),
 inp((lang==="en"?"Author":"Autore"),fa,setFa,"Es: Il tuo nome"),
@@ -1680,14 +1719,14 @@ inp("Click C40",fk2,setFk2,"24","number"),
 ),
 e("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}},
 inp("Micron",fmu2,setFmu2,"720","number"),
-inp((lang==="en"?"Grind desc":"Descrizione grind"),fgd2,setFgd2,"Medium-fine"),
+inp((lang==="en"?"Grind desc":"Descrizione macinatura"),fgd2,setFgd2,"Medium-fine"),
 ),
 e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,marginTop:16,marginBottom:10}},"Step"),
 fst.map((s,i)=>e("div",{key:i,style:{background:T.surface,borderRadius:14,padding:14,marginBottom:10,border:"1px solid "+T.border}},
 e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}},
-e("span",{style:{fontSize:16,fontWeight:700,color:T.accent}},"Step "+(i+1)),
+e("span",{style:{fontSize:16,fontWeight:700,color:T.accent}},(lang==="en"?"Step ":"Passo ")+(i+1)),
 fst.length>1&&e("button",{onClick:()=>rmStep(i),style:{...S.ibSm,width:28,height:28,borderRadius:14}},ICO.x(12))),
-e("input",{value:s.text,onChange:ev=>upStep(i,"text",ev.target.value),placeholder:(lang==="en"?"Step description":"Descrizione step"),
+e("input",{value:s.text,onChange:ev=>upStep(i,"text",ev.target.value),placeholder:(lang==="en"?"Step description":"Descrizione del passo"),
 style:{width:"100%",padding:"10px 12px",borderRadius:10,border:"1px solid "+T.border,background:T.bg,color:T.text,fontSize:16,marginBottom:8,boxSizing:"border-box"}}),
 e("div",{style:{display:"flex",gap:8}},
 e("div",{style:{flex:1}},e("label",{style:{fontSize:16,color:T.textDim}},(lang==="en"?"Water (ml)":"Acqua (ml)")),
@@ -1698,8 +1737,8 @@ e("input",{value:s.duration,onChange:ev=>upStep(i,"duration",ev.target.value),ty
 style:{width:"100%",padding:"8px 10px",borderRadius:8,border:"1px solid "+T.border,background:T.bg,color:T.text,fontSize:16,boxSizing:"border-box"}})),
 ),
 )),
-e("button",{onClick:addStep,style:{...S.bt(T.surface,T.accent),width:"100%",marginBottom:16,border:"1px dashed "+T.accent}},(lang==="en"?"+ Add Step":"+ Aggiungi Step")),
-e("button",{onClick:saveR,style:{...S.bt(T.green,T.onGreen),width:"100%",marginBottom:10,fontSize:18,fontWeight:600}},isEdit?(lang==="en"?"\u2713 Save Changes":"\u2713 Salva Modifiche"):(lang==="en"?"\u2713 Save Recipe":"\u2713 Salva Ricetta")),
+e("button",{onClick:addStep,style:{...S.bt(T.surface,T.accent),width:"100%",marginBottom:16,border:"1px dashed "+T.accent}},(lang==="en"?"+ Add Step":"+ Aggiungi passo")),
+e("button",{onClick:saveR,style:{...S.bt(T.green,T.onGreen),width:"100%",marginBottom:10,fontSize:18,fontWeight:600}},isEdit?(lang==="en"?"\u2713 Save Changes":"\u2713 Salva modifiche"):(lang==="en"?"\u2713 Save Recipe":"\u2713 Salva ricetta")),
 isEdit&&e("button",{onClick:delR,style:{...S.bt(T.surface,T.red),width:"100%",border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",gap:8}},ICO.trash(16),(lang==="en"?" Delete Recipe":" Elimina Ricetta")),
 ));
 }
