@@ -894,8 +894,9 @@ const sc=props.sc,en=props.lang==="en",place=props.place;
 const[saved,setSaved]=useState(()=>gustoGet(sc.id));
 const[open,setOpen]=useState(place==="done");
 const[g,setG]=useState(null);
-useEffect(()=>{setSaved(gustoGet(sc.id));setG(null);setOpen(place==="done");},[sc.id]);
-const pick=k=>{setG(k);if(k==="buono"){gustoSet(sc.id,null);setSaved(null);return;}const v={g:k,t:Date.now()};gustoSet(sc.id,v);setSaved(v);};
+const[leva,setLeva]=useState(null);
+useEffect(()=>{setSaved(gustoGet(sc.id));setG(null);setLeva(null);setOpen(place==="done");},[sc.id]);
+const pick=k=>{setG(k);setLeva(null);if(k==="buono"){gustoSet(sc.id,null);setSaved(null);return;}const v={g:k,t:Date.now()};gustoSet(sc.id,v);setSaved(v);};
 const done=()=>{gustoSet(sc.id,null);setSaved(null);setG(null);};
 const chip=(k,on)=>e("button",{key:k,onClick:()=>pick(k),"aria-pressed":on?"true":"false",style:{padding:"9px 14px",borderRadius:20,border:"1px solid "+(on?T.accent:T.border),background:on?T.fill:T.surface,color:on?T.onFill:T.text,fontSize:16,fontWeight:on?700:500,cursor:"pointer",fontFamily:"inherit"}},gustoNome(k,en));
 const advice=(k,title)=>{const c=gustoConsiglio(sc,k,en,props.roast);return e("div",{style:{marginTop:12,padding:"14px 16px",borderRadius:12,background:T.surfaceHi,border:"2px solid "+T.accent}},
@@ -905,6 +906,12 @@ e("div",{style:{fontSize:17,color:T.text,lineHeight:1.5}},c.m),
 c.a?e("div",{style:{fontSize:15,color:T.accent,fontWeight:700,letterSpacing:1,margin:"12px 0 4px"}},en?"OR":"OPPURE"):null,
 c.a?e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5}},c.a):null,
 e("div",{style:{fontSize:14,color:T.textDim,lineHeight:1.5,marginTop:12,fontStyle:"italic"}},en?"Change one thing at a time, so you know what worked.":"Cambia una cosa alla volta, così capisci cosa ha funzionato."));};
+const dibattito=(k,dopo)=>{
+if(!leva)return e("div",{"data-dibattito":"1",style:{marginTop:12,padding:"14px 16px",borderRadius:12,background:T.surfaceHi,border:"1px solid "+T.border}},
+ e("div",{style:{fontSize:17,color:T.text,fontWeight:700,marginBottom:10}},(en?"Where do you think it comes from?":"Secondo te, da dove viene?")),
+ e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},LEVE.map(x=>e("button",{key:x[0],onClick:()=>setLeva(x[0]),"data-leva":x[0],style:{padding:"9px 14px",borderRadius:20,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:16,fontWeight:500,cursor:"pointer",fontFamily:"inherit"}},en?x[2]:x[1]))));
+const d=DIBATTITO[k];const r=(leva!=="boh"&&d)?(d[leva]||d.tutti||null):null;const lv=LEVE.find(x=>x[0]===leva);
+return e("div",null,lv&&leva!=="boh"?e("div",{style:{marginTop:12,fontSize:15,color:T.textDim}},(en?"You said: ":"Hai detto: ")+(en?lv[2]:lv[1]).toLowerCase()+"."):null,r?e("div",{"data-ragiona":"1",style:{marginTop:12,fontSize:17,lineHeight:1.55,color:T.text,fontFamily:"'Literata',Georgia,serif"}},en?r[1]:r[0]):null,dopo());};
 const box={background:T.surface,borderRadius:12,padding:16,marginBottom:12,border:"1px solid "+T.border};
 if(place==="recipe"){
  const remind=saved&&!g?e("div",{style:{...box,border:"2px solid "+T.accent}},
@@ -918,7 +925,7 @@ if(place==="recipe"){
    e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,marginBottom:10}},en?"HOW DID IT TASTE?":"COM'È VENUTO?"),
    e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},GUSTI.map(x=>chip(x[0],g===x[0]))),
    g==="buono"?e("div",{style:{marginTop:12,fontSize:17,color:T.text}},en?"Good: brew it the same way next time.":"Bene così: la prossima volta rifallo uguale."):null,
-   g&&g!=="buono"?advice(g,null):null,
+   g&&g!=="buono"?dibattito(g,()=>advice(g,null)):null,
    e("button",{onClick:()=>{setOpen(false);setG(null);},style:{marginTop:10,background:"none",border:"none",color:T.textDim,fontSize:15,cursor:"pointer",padding:"6px 0",fontFamily:"inherit"}},en?"Close":"Chiudi"))
   :(!remind?e("button",{onClick:()=>setOpen(true),style:{display:"block",width:"100%",textAlign:"left",background:"none",border:"none",color:T.accent,fontSize:17,fontWeight:700,cursor:"pointer",padding:"4px 2px 14px",fontFamily:"inherit"}},en?"Not quite right? Fix the taste ›":"Non torna? Correggi il gusto ›"):null));
 }
@@ -926,10 +933,77 @@ return e("div",{style:{padding:"6px 0 4px"}},
  e("div",{style:{fontSize:17,color:T.text,fontWeight:700,marginBottom:10}},en?"How did it taste?":"Com'è venuto?"),
  e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},GUSTI.map(x=>chip(x[0],g===x[0]))),
  g==="buono"?e("div",{style:{marginTop:12,fontSize:17,color:T.text}},en?"Good: brew it the same way next time.":"Bene così: la prossima volta rifallo uguale."):null,
- g&&g!=="buono"?advice(g,en?"Next time, for this recipe:":"La prossima volta, per questa ricetta:"):null,
- g&&g!=="buono"?e("div",{style:{fontSize:14,color:T.textDim,marginTop:8,lineHeight:1.5}},en?"I'll remind you when you open this recipe again.":"Te lo ricordo quando riapri questa ricetta."):null);
+ g&&g!=="buono"?dibattito(g,()=>advice(g,en?"Next time, for this recipe:":"La prossima volta, per questa ricetta:")):null,
+ g&&g!=="buono"&&leva?e("div",{style:{fontSize:14,color:T.textDim,marginTop:8,lineHeight:1.5}},en?"I'll remind you when you open this recipe again.":"Te lo ricordo quando riapri questa ricetta."):null);
 };
 
+// ===== LA DOMANDA PRIMA DELLA RISPOSTA =====
+// Prima di consigliare, l'app chiede da dove viene il difetto, poi ragiona con te: la logica dell'estrazione diventa tua.
+// Omaggio ai dibattiti dei monaci tibetani studiati da Kenneth Liberman, dove chi sfida domanda e chi risponde deve argomentare.
+const LEVE=[["macina","La macinatura","The grind"],["acqua","La temperatura dell'acqua","The water temperature"],["tempo","Il tempo, il modo di versare","The time, the way you pour"],["dose","La dose","The dose"],["boh","Non lo so","I don't know"]];
+const DIBATTITO={
+amaro:{macina:["Sì: più fine è la macinatura, più superficie trova l'acqua, e più porta via, anche l'amaro. Allora verso il grosso.","Yes: the finer the grind, the more surface the water finds, and the more it takes away, bitterness included. So: coarser."],
+acqua:["Sì: l'acqua più calda scioglie di più, anche quello che è amaro. Allora qualche grado in meno.","Yes: hotter water dissolves more, including what is bitter. So: a few degrees less."],
+tempo:["Sì: più a lungo l'acqua resta nel caffè, più ne estrae. Allora meno tempo, o una macinatura che la lasci passare prima.","Yes: the longer the water stays in the coffee, the more it extracts. So: less time, or a grind that lets it through sooner."],
+dose:["Ne sei sicuro? La dose cambia la forza della tazza; l'amaro di solito viene da un'estrazione spinta troppo. Guarda prima macinatura, acqua e tempo.","Are you sure? The dose changes the strength of the cup; bitterness usually comes from pushing the extraction too far. Look first at grind, water and time."]},
+aspro:{macina:["Sì: con una macinatura grossa l'acqua passa in fretta e porta via soprattutto gli acidi. Allora verso il fine.","Yes: with a coarse grind the water rushes through and takes mostly the acids. So: finer."],
+acqua:["Sì: l'acqua troppo fresca si ferma agli acidi e lascia indietro la dolcezza. Allora più calda.","Yes: water that is too cool stops at the acids and leaves the sweetness behind. So: hotter."],
+tempo:["Sì: il caffè ha avuto poco tempo per dare la sua dolcezza. Allora più tempo, o una macinatura più fine.","Yes: the coffee had little time to give its sweetness. So: more time, or a finer grind."],
+dose:["Ne sei sicuro? Più caffè rende la tazza più forte, e l'aspro resta. L'aspro dice che l'acqua ha preso troppo poco.","Are you sure? More coffee makes the cup stronger, and the sourness stays. Sourness says the water took too little."]},
+amaroaspro:{macina:["In parte: una macinatura irregolare, con molta polvere, fa passare l'acqua in modo diseguale. Guarda però prima come versi.","Partly: an uneven grind, with lots of dust, makes the water pass unevenly. Look first, though, at how you pour."],
+acqua:["Ne sei sicuro? La temperatura sposta tutto il caffè insieme, verso l'amaro o verso l'aspro. Qui convivono: l'acqua ha trovato strade facili.","Are you sure? Temperature moves all the coffee together, towards bitter or towards sour. Here they live side by side: the water found easy paths."],
+tempo:["Sì: amaro e aspro insieme dicono che una parte del caffè ha dato troppo e un'altra troppo poco. Conta come bagni il letto e come versi.","Yes: bitter and sour together say that part of the coffee gave too much and part too little. What counts is how you wet the bed and how you pour."],
+dose:["Ne sei sicuro? La dose cambia la forza; il miscuglio di amaro e aspro viene dall'acqua che passa in modo irregolare.","Are you sure? The dose changes the strength; the mix of bitter and sour comes from water passing unevenly."]},
+astringente:{macina:["Sì: le particelle finissime passano nella tazza e seccano la bocca. Un passo verso il grosso aiuta.","Yes: the finest particles end up in the cup and dry the mouth. One step coarser helps."],
+acqua:["In parte: acqua molto calda su un caffè scuro può seccare la bocca. Di solito però conta di più come muovi il caffè.","Partly: very hot water on a dark roast can dry the mouth. Usually, though, how you move the coffee counts more."],
+tempo:["Sì: versare forte e smuovere troppo, soprattutto alla fine, solleva i fini che seccano la bocca. Più delicatezza.","Yes: pouring hard and stirring too much, especially at the end, lifts the fines that dry the mouth. More gently."],
+dose:["Ne sei sicuro? La dose cambia la forza; la secchezza in bocca viene dai fini e dall'agitazione.","Are you sure? The dose changes the strength; dryness comes from fines and agitation."]},
+acquoso:{macina:["In parte: se è anche aspro, macinare più fine aiuta. Se è solo debole, manca caffè.","Partly: if it is also sour, a finer grind helps. If it is only weak, it lacks coffee."],
+acqua:["Ne sei sicuro? La temperatura cambia cosa estrai, molto meno quanto è piena la tazza. Qui conta la proporzione.","Are you sure? Temperature changes what you extract, much less how full the cup is. Here proportion matters."],
+tempo:["In parte: un tempo più lungo dà un po' più di corpo. Il debole però viene quasi sempre da troppa acqua per il caffè che hai messo.","Partly: a longer time gives a little more body. Weakness, though, almost always comes from too much water for the coffee you used."],
+dose:["Sì: acquoso vuol dire troppa acqua per quel caffè. Allora più caffè, con la stessa acqua.","Yes: watery means too much water for that coffee. So: more coffee, same water."]},
+forte:{macina:["Ne sei sicuro? La macinatura cambia l'estrazione; la forza viene dal rapporto tra caffè e acqua.","Are you sure? The grind changes the extraction; strength comes from the ratio of coffee to water."],
+acqua:["Ne sei sicuro? La temperatura cambia cosa estrai; per una tazza più leggera serve più acqua per quel caffè.","Are you sure? Temperature changes what you extract; a lighter cup needs more water for that coffee."],
+tempo:["Ne sei sicuro? Il tempo cambia cosa estrai; la forza dipende dalla proporzione.","Are you sure? Time changes what you extract; strength depends on proportion."],
+dose:["Sì: troppo caffè per quell'acqua. Allora più acqua, o un goccio d'acqua calda in tazza.","Yes: too much coffee for that water. So: more water, or a splash of hot water in the cup."]},
+piatto:{tutti:["Può darsi, ma un caffè piatto il più delle volte è un caffè vecchio: guarda prima la data di tostatura.","Maybe, but a flat coffee is most often an old coffee: check the roast date first."]}
+};
+// ===== LA PAROLA COME DOMANDA =====
+// Dalle ricerche di Kenneth Liberman: chi assaggia prova una parola e va a cercarla nella tazza con la lingua.
+// Le frasi vengono dal mondo cafausico; l'app propone, la lingua decide. Nessun punteggio.
+const PAROLE=[
+["il cassetto della nonna","grandmother's drawer"],["fantasma","ghost"],["la morte sottile","the subtle death"],["il pane postumo","posthumous bread"],
+["una ferita che sanguina oro","a wound that bleeds gold"],["quello che resta, e non doveva","what remains, and should not have"],["la barca spinta a secco","the boat pushed on dry land"],
+["una persiana a mezzogiorno","a shutter at noon"],["il muro caldo dietro la schiena","the warm wall behind your back"],["la tasca dove la morte si fa viva","the pocket where death shows up"],
+["tukdam","tukdam"],["il seme sepolto","the buried seed"],["la piuma e il cuore","the feather and the heart"],["un grillo nell'ombra","a cricket in the shade"],
+["il fiume dell'altrove","the river to elsewhere"],["la tazza dell'assente","the absent one's cup"],["la cuccumella capovolta","the upturned cuccumella"],["pietra leccese bagnata","wet Lecce stone"],
+["legno d'ulivo bruciato","burnt olive wood"],["fichi seccati sul tetto","figs drying on a roof"],["una chiesa chiusa da anni","a church closed for years"],["zucchero dimenticato sul fuoco","sugar forgotten on the stove"],
+["un vuoto che lavora","an emptiness at work"],["la deriva","drift"],["gelosia","gelosia, jealousy and shutter"],["le idee che di notte si urtano","ideas colliding at night"],
+["il gesto instabile","the unstable gesture"],["un vacuo","a void"],["se accadesse una sola volta","if it happened only once"],["vivere al gerundio","living in the gerund"],
+["Orfeo che si volta","Orpheus turning back"],["creta e seme","clay and seed"],["l'alba del due novembre","dawn on the second of November"],["crisantemi","chrysanthemums"],
+["la torcia dell'anziano","the old man's torch"],["un caffè per l'altro mondo","a coffee for the other world"],["la soglia","the threshold"],["sale sotto la terra","salt under the earth"],
+["la stanza quando tutti se ne sono andati","the room when everyone has gone"],["il cagnolino che aspetta lo zucchero","the little dog waiting for sugar"],["la vecchia che ride, e sa perché","the old woman who laughs, and knows why"],
+["qualcuno in ritardo","someone running late"],["la carta di un vecchio libro","the paper of an old book"],["terra rossa","red earth"],["il silenzio prima della parola","the silence before the word"],
+["un ritmo, più che una verità","a rhythm, more than a truth"],["la mano sbagliata","the wrong hand"]
+];
+const PAROLE_KEY="caf-parole";
+const parolaScegli=()=>{const v=LS.get(PAROLE_KEY)||[];const tutte=PAROLE.map((x,i)=>i);const libere=tutte.filter(i=>v.indexOf(i)<0);const pool=libere.length?libere:tutte;const i=pool[Math.floor(Math.random()*pool.length)];LS.set(PAROLE_KEY,[i].concat(v).slice(0,30));return i;};
+const ParolaPanel=function(props){
+const en=props.lang==="en";
+const[i]=useState(parolaScegli);
+const[r,setR]=useState(null);
+const[altro,setAltro]=useState("");
+const f=PAROLE[i]||PAROLE[0];const frase=en?f[1]:f[0];
+const scegli=x=>{setR(x);props.onChange({f:frase,r:x,a:x==="altro"?altro:""});};
+const scrivi=v=>{setAltro(v);props.onChange({f:frase,r:"altro",a:v});};
+const b=(x,l)=>e("button",{key:x,onClick:()=>scegli(x),"data-trovo":x,"aria-pressed":r===x?"true":"false",style:{padding:"9px 14px",borderRadius:20,border:"1px solid "+(r===x?T.accent:T.border),background:r===x?T.fill:T.surface,color:r===x?T.onFill:T.text,fontSize:16,fontWeight:r===x?700:500,cursor:"pointer",fontFamily:"inherit"}},l);
+return e("div",{"data-parola":"1",style:{padding:"14px 0 12px",borderTop:"1px solid "+T.border,borderBottom:"1px solid "+T.border,margin:"2px 0 8px"}},
+e("div",{style:{fontSize:14,color:T.accent,fontWeight:700,letterSpacing:1.5,marginBottom:8}},en?"LOOK FOR IT IN THE CUP":"CERCA NELLA TAZZA"),
+e("div",{"data-frase":"1",style:{fontSize:24,lineHeight:1.35,color:T.text,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",marginBottom:14}},frase),
+e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},b("si",en?"I find it":"lo trovo"),b("no",en?"I don't find it":"non lo trovo"),b("altro",en?"I find something else":"trovo altro")),
+r==="altro"&&e("input",{value:altro,onChange:ev=>scrivi(ev.target.value),placeholder:en?"what do you find?":"cosa trovi?","aria-label":en?"What do you find?":"Cosa trovi?","data-altro":"1",style:{marginTop:12,width:"100%",padding:"10px 2px",border:"none",borderBottom:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:18,fontFamily:"'Literata',Georgia,serif",outline:"none",boxSizing:"border-box"}}),
+r&&e("div",{style:{marginTop:10,fontSize:14,color:T.textDim}},en?"It stays in your diary when you save.":"Resta nel tuo diario quando salvi."));
+};
 const MusicCard=function(props){
 const r=props.r,lang=props.lang;
 const[m,setM]=useState(()=>musicFor(r));
@@ -1372,7 +1446,7 @@ var _sf=useState(""),sorsoFrase=_sf[0],setSorsoFrase=_sf[1];
 var _ss=useState(false),showSorso=_ss[0],setShowSorso=_ss[1];
 // Faccia in giù, ritiro del timer, pagina bianca
 const[giu,setGiu]=useState(false);const[giuSu,setGiuSu]=useState(true);const[giuNo,setGiuNo]=useState(false);const giuR=useRef({avviato:false,alzato:false});const giuCtx=useRef({});
-const[vedi,setVedi]=useState(false);const[vediTutto,setVediTutto]=useState(false);const[ricordi,setRicordi]=useState({});const[pagina,setPagina]=useState(false);
+const[parola,setParola]=useState(null);const[vedi,setVedi]=useState(false);const[vediTutto,setVediTutto]=useState(false);const[ricordi,setRicordi]=useState({});const[pagina,setPagina]=useState(false);
 // Custom recipe form state
 const[fn,setFn]=useState("");
 const[fa,setFa]=useState("");
@@ -1506,7 +1580,7 @@ useEffect(()=>{const on=()=>{scrollMem.current[scrollKeyRef.current]=window.scro
 React.useLayoutEffect(()=>{const k=view+"|"+(view==="method"?selM:"");scrollKeyRef.current=k;const keep=view==="home"||view==="method";window.scrollTo(0,keep?(scrollMem.current[k]||0):0);},[view,selM,selR&&selR.id]);
 useEffect(()=>{window.cafScanResult=function(t){t=String(t||"").trim();setView("advisor");if(!t){setCafMsg(lang==="en"?"I couldn't read any text: try again with more light, closer to the label.":"Non ho letto nessun testo: riprova con più luce e più vicino all'etichetta.");return;}setCaf({testo:t});cafApplica(t,lang==="en");};return()=>{window.cafScanResult=null;};},[lang]);
 
-const start=()=>{setCs(0);setSe(0);setTe(0);setRun(true);setDone(false);setRat(0);setNotes("");setPagina(false);setVedi(false);setVediTutto(false);setView("brew");if(!selR?.rito)beep(660,200);wakeLockOn();};
+const start=()=>{setCs(0);setSe(0);setTe(0);setRun(true);setDone(false);setRat(0);setNotes("");setParola(null);setPagina(false);setVedi(false);setVediTutto(false);setView("brew");if(!selR?.rito)beep(660,200);wakeLockOn();};
 const skip=()=>{const r=gS();if(!r)return;const q=!!r.rito;if(cs<r.steps.length-1){if(!q)dBeep();setCs(c=>c+1);setSe(0);const nextDur=r.steps[cs+1]?.duration;if(nextDur>0)setRun(true);}else{if(!q)tBeep();setRun(false);setDone(true);wakeLockOff();}};
 // FACCIA IN GIÙ: girare il telefono è il comando. Giù la ricetta procede, su si ferma.
 // Nei passi senza tempo: sollevarlo e rimetterlo giù porta al passo successivo.
@@ -1565,7 +1639,7 @@ return [
 const home=()=>{setView("home");setSelM(null);setSelR(null);setRun(false);setDone(false);setCc(null);setSorsoTags([]);setSorsoFrase("");setShowSorso(false);wakeLockOff();};
 goHome.current=home;
 const initForm=(r)=>{setFn(r?r.name:"");setFa(r?r.author:"");setFd(r?r.description:"");setFm(r?r.method:"v60");setFc2(r?String(r.baseCoffee):"15");setFw2(r?String(r.baseWater):"250");setFt2(r?String(r.temperature):"93");setFk2(r?String(r.clicks):"24");setFmu2(r?String(r.microns):"720");setFgd2(r?r.grindDesc:"Medium-fine");setFst(r?[...r.steps]:[{text:"",waterAdd:0,duration:30}]);};
-const save=()=>{const r=gS();if(!r)return;sH([{id:Date.now(),recipeName:r.name,method:r.method,coffee:r.coffee,water:r.water,clicks:r.clicks,temperature:r.temperature,rating:rat,notes,sorsoTags:sorsoTags,sorsoFrase:sorsoFrase,date:new Date().toLocaleDateString("it-IT"),time:new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},...hist].slice(0,200));home();};
+const save=()=>{const r=gS();if(!r)return;sH([{id:Date.now(),recipeName:r.name,method:r.method,coffee:r.coffee,water:r.water,clicks:r.clicks,temperature:r.temperature,rating:rat,notes,parola:parola,sorsoTags:sorsoTags,sorsoFrase:sorsoFrase,date:new Date().toLocaleDateString("it-IT"),time:new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},...hist].slice(0,200));home();};
 
 const S={
 pg:{minHeight:"100dvh",background:T.bg,color:T.text,fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",maxWidth:720,margin:"0 auto",padding:"0 env(safe-area-inset-right) 0 env(safe-area-inset-left)"},
@@ -1798,6 +1872,7 @@ e("div",{style:{display:"flex",gap:4}},
 [1,2,3,4,5].map(function(s){return e("button",{key:s,onClick:function(){setRat(s);},style:{background:"none",border:"none",cursor:"pointer",padding:1}},ICO.star(20,s<=rat?T.accent:"transparent",s<=rat?T.accent:T.textDim));})
 )
 ),
+e(ParolaPanel,{lang:lang,onChange:setParola}),
 !sc.rito&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"done"}),
 e("div",{style:{marginTop:4}},
 e("button",{onClick:function(){setShowSorso(!showSorso);setSorsoTags([]);setSorsoFrase("");},style:{background:"none",border:"none",color:T.accent,fontSize:17,fontWeight:700,cursor:"pointer",padding:"8px 0",letterSpacing:0.5,display:"flex",alignItems:"center",gap:6}},showSorso?(lang==="en"?"\u25BE the sip":"\u25BE il sorso"):(lang==="en"?"\u25B8 the sip":"\u25B8 il sorso")),
@@ -1918,6 +1993,7 @@ e("div",{style:{display:"flex",gap:2}},[1,2,3,4,5].map(s=>ICO.star(22,s<=h.ratin
 ),
 e("div",{style:{display:"flex",gap:8,marginTop:8,fontSize:16,color:T.textDim}},h.coffee+"g · "+h.water+"ml · "+h.clicks+" click"+(h.temperature>0?" · "+h.temperature+"°C":"")),
 h.notes&&e("div",{style:{marginTop:6,fontSize:16,color:T.textSec}},'"'+h.notes+'"'),
+h.parola&&h.parola.r&&e("div",{style:{marginTop:4,fontSize:15,color:T.textSec}},(lang==="en"?"Looked for: ":"Cercato: ")+"\u00AB"+h.parola.f+"\u00BB \u00B7 "+(h.parola.r==="si"?(lang==="en"?"found":"trovato"):h.parola.r==="no"?(lang==="en"?"not found":"non trovato"):((lang==="en"?"found: ":"trovato: ")+(h.parola.a||"\u2026")))),
 h.sorsoFrase&&e("div",{style:{marginTop:4,fontSize:16,color:T.accent,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif"}},h.sorsoFrase),
 h.sorsoTags&&h.sorsoTags.length>0&&e("div",{style:{display:"flex",flexWrap:"wrap",gap:4,marginTop:4}},h.sorsoTags.map(function(t){return e("span",{key:t,style:{fontSize:14,padding:"2px 8px",borderRadius:10,background:T.accent+"15",color:T.accent}},t);})),
 );}),
@@ -1998,6 +2074,7 @@ e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"B
 e("div",{style:{padding:"8px 22px 0"}},
 P.map((t,i)=>e("p",{key:i,style:{fontSize:19,lineHeight:1.65,color:i===0?T.text:T.textSec,fontFamily:"'Literata',Georgia,serif",margin:"0 0 18px"}},t)),
 e("div",{"data-righe":"1",style:{margin:"6px 0 22px",padding:"16px 0 4px",borderTop:"1px solid "+T.border}},(en?["It is for making coffee. The rest comes with practice.","It works offline and without an account: what you write stays on your phone, except the sip, if you choose to send it.","No notifications calling you back, no scores, no rankings.","Taste is found together: a word becomes everyone's when others find it in the cup.","Some parts serve no purpose. That is deliberate."]:["Serve a fare il caffè. Il resto arriva con la pratica.","Funziona senza rete e senza account: quello che scrivi resta sul tuo telefono, tranne il sorso, se scegli di inviarlo.","Niente notifiche che richiamano, punteggi o classifiche.","Il gusto si trova insieme: una parola diventa di tutti quando altri la ritrovano nella tazza.","Alcune parti non servono a niente. È voluto."]).map((r,i)=>e("div",{key:i,style:{fontSize:17,lineHeight:1.55,color:T.text,margin:"0 0 10px"}},r))),
+e("div",{"data-dedica":"1",style:{fontSize:16,lineHeight:1.6,color:T.textSec,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",margin:"0 0 22px"}},en?"The word to look for in the cup, and the question that comes before the answer, grow out of Kenneth Liberman's research on coffee tasters and on the debates of Tibetan monks. To Kenneth, a friend to whom the whole coffee community owes a great deal.":"La parola da cercare nella tazza e la domanda che viene prima della risposta nascono dalle ricerche di Kenneth Liberman su chi assaggia il caffè e sui dibattiti dei monaci tibetani. A Kenneth, amico a cui tutta la comunità del caffè deve molto."),
 e("a",{href:"afa-manifesto.pdf",onClick:function(ev){ev.preventDefault();var base=window.location.href.replace(/\/[^\/]*$/,"/");window.open(base+"afa-manifesto.pdf","_blank");},rel:"noopener",style:{display:"block",padding:"13px 10px",borderRadius:10,border:"1px solid "+T.red+"55",color:T.accent,fontWeight:600,fontSize:16,textAlign:"center",textDecoration:"none",margin:"8px 0 22px"}},en?"The aFA manifesto (PDF, in Italian)":"Il manifesto della aFA (PDF)"),
 e("div",{style:{display:"flex",justifyContent:"center",gap:16}},
 e("a",{href:"https://lucafausu.wordpress.com/",target:"_blank",rel:"noopener",style:lk},"Lu Cafausu"),
