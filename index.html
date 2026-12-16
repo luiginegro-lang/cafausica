@@ -515,7 +515,7 @@ const beep=(f=880,d=120)=>{if(NATIVE){NB({t:"tone",f:f,d:d});return;}const c=acG
 // FACCIA IN GIÙ — il telefono sul tavolo a faccia in giù: la ricetta procede a voce, con il legno e il gong.
 // A faccia in su si ferma; rimesso giù riprende. Tutto senza rete: voce del telefono, suoni dentro l'app.
 let GIU=false;
-const SUONI_F={legno1:"suoni/legno1.m4a",legno2:"suoni/legno2.m4a",legno3:"suoni/legno3.m4a",colpo:"suoni/colpo.m4a",gong:"suoni/gong.m4a"};
+const SUONI_F={legno1:"suoni/legno1.m4a",legno2:"suoni/legno2.m4a",legno3:"suoni/legno3.m4a",colpo:"suoni/colpo.m4a",avviso:"suoni/avviso.m4a",gong:"suoni/gong.m4a"};
 const _buf={};
 const suonoCarica=()=>{if(NATIVE)return;const c=acGet();if(!c)return;Object.keys(SUONI_F).forEach(k=>{if(_buf[k])return;_buf[k]="attesa";fetch(SUONI_F[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ko)=>c.decodeAudioData(a,ok,ko))).then(b=>{_buf[k]=b;}).catch(()=>{delete _buf[k];});});};
 const suono=(k,v)=>{if(NATIVE){NB({t:"sound",n:k,v:v||0.8});return;}const c=acGet();const b=_buf[k];if(!c||!b||b==="attesa")return;try{const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=v||0.8;s.connect(g);g.connect(c.destination);s.start();}catch(x){}};
@@ -533,6 +533,57 @@ if(FACCIA.h)window.removeEventListener("deviceorientation",FACCIA.h);
 FACCIA.vivo=false;FACCIA.h=ev=>{if(ev.beta==null)return;FACCIA.vivo=true;const b=Math.abs(ev.beta),g=Math.abs(ev.gamma||0);if(b>150&&g<35)facciaSegnala(true);else if(b<115)facciaSegnala(false);};
 window.addEventListener("deviceorientation",FACCIA.h);return true;};
 const facciaFerma=()=>{FACCIA.cb=null;FACCIA.stato=null;clearTimeout(FACCIA.t);if(NATIVE){NB({t:"face",on:false});return;}if(FACCIA.h){window.removeEventListener("deviceorientation",FACCIA.h);FACCIA.h=null;}};
+// LA VOCE DI FACCIA IN GIÙ — frasi scritte per l'orecchio: cosa fare, quanto, per quanto.
+// [n] = grammi o millilitri che seguono la dose scelta; {d} = durata del passo detta a voce.
+// Il secondo elemento vale 1 nei passi di attesa: lì, e solo lì, il legno batte i secondi.
+const VOCE={
+"hoffmann-v60":{it:[
+["Versa [60] grammi d'acqua, il doppio del caffè, bagnando tutto il letto. Hai {d}.",0],
+["Prendi il filtro e fallo ruotare tre volte, piano, perché l'acqua bagni tutto il caffè.",0],
+["Ora aspetta {d}. Il caffè si gonfia e lascia andare l'aria.",1],
+["Versa a spirale, con decisione, fino a [300] grammi sulla bilancia. Hai {d}.",0],
+["Continua più piano, sempre a spirale, fino a [500] grammi. Hai {d}.",0],
+["Con un cucchiaio, un giro in senso orario e uno in senso antiorario. Poi fai ruotare il filtro, piano.",0],
+["Lascia scendere l'acqua, ci vuole circa {d}. Alla fine il letto di caffè resta piatto.",1]],
+en:[
+["Pour [60] grams of water, twice the coffee, wetting the whole bed. You have {d}.",0],
+["Pick up the dripper and swirl it three times, gently, so the water reaches all the coffee.",0],
+["Now wait {d}. The coffee swells and lets the air out.",1],
+["Pour in a spiral, firmly, up to [300] grams on the scale. You have {d}.",0],
+["Carry on more slowly, still in a spiral, up to [500] grams. You have {d}.",0],
+["With a spoon, stir once clockwise and once anticlockwise. Then swirl the dripper, gently.",0],
+["Let the water drain, it takes about {d}. At the end the coffee bed lies flat.",1]]},
+"hoffmann-ap":{it:[
+["Versa [200] grammi d'acqua, bagnando tutto il caffè. Hai {d}.",0],
+["Appoggia il pistone, appena dentro di un centimetro, e lascia tutto fermo per {d}.",1],
+["Prendi l'AeroPress e falla ruotare piano, tre giri.",0],
+["Aspetta {d}: i fondi scendono sul filtro.",1],
+["Premi il pistone, piano, per circa {d}. Fermati quando senti il sibilo.",0]],
+en:[
+["Pour [200] grams of water, wetting all the coffee. You have {d}.",0],
+["Rest the plunger on top, just a centimetre in, and leave everything still for {d}.",1],
+["Pick up the AeroPress and swirl it gently, three times.",0],
+["Wait {d}: the grounds settle on the filter.",1],
+["Press the plunger slowly, for about {d}. Stop when you hear the hiss.",0]]},
+"cucc-spec":{it:[
+["Metti il caffè nel filtro e livellalo. Hai {d}.",0],
+["Porta l'acqua a 94 gradi. Hai {d}.",0],
+["Versa [230] millilitri d'acqua calda nella caldaia e rimonta la cuccumella, in fretta. Hai {d}.",0],
+["Capovolgi la cuccumella. Ora l'acqua scende attraverso il caffè: aspetta {d}.",1],
+["Servi subito, finché è caldo.",0]],
+en:[
+["Put the coffee in the filter and level it. You have {d}.",0],
+["Bring the water to 94 degrees. You have {d}.",0],
+["Pour [230] millilitres of hot water into the boiler and put the cuccumella back together, quickly. You have {d}.",0],
+["Turn the cuccumella over. Now the water runs down through the coffee: wait {d}.",1],
+["Serve it straight away, while it is hot.",0]]}
+};
+const voceDurata=(s,lang)=>{s=Math.round(s||0);const m=Math.floor(s/60),r=s%60;if(lang==="en"){const sec=n=>n+(n===1?" second":" seconds");if(!m)return sec(r);return(m===1?"one minute":m+" minutes")+(r?" and "+sec(r):"");}const sec=n=>n+(n===1?" secondo":" secondi");if(!m)return sec(r);return(m===1?"un minuto":m+" minuti")+(r?" e "+sec(r):"");};
+// Per le ricette che non hanno ancora la loro voce: il testo scritto, ripulito dai simboli.
+const vocePulisci=(s,lang)=>{const en=lang==="en";return String(s||"").replace(/~\s*/g,en?"about ":"circa ").replace(/(\d+)\s*°C?/g,en?"$1 degrees":"$1 gradi").replace(/(\d+)\s*×/g,en?"$1 times":"$1 volte").replace(/×/g,en?" times":" per").replace(/(\d+(?:\.\d+)?)\s*g\b/g,en?"$1 grams":"$1 grammi").replace(/(\d+(?:\.\d+)?)\s*ml\b/g,en?"$1 millilitres":"$1 millilitri").replace(/(\d+)\s*cm\b/g,en?"$1 centimetres":"$1 centimetri").replace(/(\d+)\s*%/g,en?"$1 percent":"$1 per cento").replace(/\+/g,en?" and ":" e ").replace(/[()]/g,", ").replace(/\s+/g," ").trim();};
+const voceFrase=(r,i,lang,mult)=>{const st=r&&r.steps&&r.steps[i];if(!st)return{t:"",a:0};const V=VOCE[r.id];const L=lang==="en"?"en":"it";const v=V&&V[L]&&V[L][i];
+if(v){const t=v[0].replace(/\[(\d+(?:\.\d+)?)\]/g,(m,n)=>String(Math.round(parseFloat(n)*(mult||1)))).replace(/\{d\}/g,voceDurata(st.duration,lang));return{t:t,a:v[1]};}
+const testo=(lang==="en")?enStep(r,i):st.text;return{t:vocePulisci(scaleText(testo,mult),lang),a:(st.waterAdd>0?0:1)};};
 // RITIRO — il timer si ritira man mano che il corpo impara la ricetta; un tocco lo fa tornare.
 const RITIRO_KEY="caf-ritiro";
 const ritiroConta=id=>{const m=LS.get(RITIRO_KEY)||{};return m[id]||0;};
@@ -1459,7 +1510,8 @@ const skip=()=>{const r=gS();if(!r)return;const q=!!r.rito;if(cs<r.steps.length-
 // Nei passi senza tempo: sollevarlo e rimetterlo giù porta al passo successivo.
 giuCtx.current={cs:cs,gS:gS,skip:skip,lang:lang,selR:selR,done:done};
 const giuTesto=i=>{const C=giuCtx.current;const r=C.gS();if(!r||!r.steps[i])return"";return scaleText((C.lang==="en"&&C.selR)?enStep(C.selR,i):r.steps[i].text,r.mult);};
-const giuLeggi=(i,dopo)=>{const tx=giuTesto(i);setTimeout(()=>voce(tx,giuCtx.current.lang),dopo||0);};
+const giuVoce=i=>{const C=giuCtx.current;const r=C.gS();if(!r||!C.selR)return{t:"",a:0};return voceFrase({...r,id:C.selR.id},i,C.lang,r.mult);};
+const giuLeggi=(i,dopo)=>{const tx=giuVoce(i).t;setTimeout(()=>voce(tx,giuCtx.current.lang),dopo||0);};
 const onFaccia=down=>{const C=giuCtx.current;const r=C.gS();if(!r||C.done)return;const st=r.steps[C.cs];const timed=!!(st&&st.duration>0);const R=giuR.current;setGiuSu(!down);
 if(down){if(!R.avviato){R.avviato=true;R.alzato=false;suono("colpo",0.9);giuLeggi(C.cs,650);if(timed)setRun(true);return;}
 if(timed){R.alzato=false;setRun(true);return;}
@@ -1470,7 +1522,8 @@ const giuEntra=async()=>{audioUnlock();suonoCarica();setGiuNo(false);setRun(fals
 const giuEsci=()=>{GIU=false;facciaFerma();voceZitta();NB({t:"prox",on:false});setGiu(false);setGiuSu(true);};
 const giuPasso=d=>{giuR.current.alzato=false;if(d<0){setCs(c=>Math.max(0,c-1));setSe(0);}else skip();};
 useEffect(()=>{if(!giu||!giuR.current.avviato||done)return;giuLeggi(cs,700);},[cs]);
-useEffect(()=>{if(!giu||!run||done)return;const iv=setInterval(legno,1000);return()=>clearInterval(iv);},[giu,run,done]);
+// Il legno segue il timer: batte i secondi solo nelle attese; cinque secondi prima del cambio, un colpo più grave.
+useEffect(()=>{if(!giu||!run||done||se<1)return;const r=gS();const st=r&&r.steps[cs];if(!st||!(st.duration>0)||se>=st.duration)return;if(st.duration>=15&&st.duration-se===5){suono("avviso",0.95);return;}if(giuVoce(cs).a)legno();},[se]);
 useEffect(()=>{if(!done)return;if(selR&&!selR.rito)ritiroAggiungi(selR.id);if(giu){if(selR&&selR.rito)suono("gong",1);GIU=false;facciaFerma();NB({t:"prox",on:false});setGiu(false);setGiuSu(true);}},[done]);
 useEffect(()=>{setVedi(false);},[cs]);
 useEffect(()=>{setRicordi({});},[selR&&selR.id]);
