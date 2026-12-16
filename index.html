@@ -515,6 +515,8 @@ const beep=(f=880,d=120)=>{if(NATIVE){NB({t:"tone",f:f,d:d});return;}const c=acG
 // FACCIA IN GIÙ — il telefono sul tavolo a faccia in giù: la ricetta procede a voce, con il legno e il gong.
 // A faccia in su si ferma; rimesso giù riprende. Tutto senza rete: voce del telefono, suoni dentro l'app.
 let GIU=false;
+// Sospesa il 16/12/2026: nella pratica il telefono girato non veniva riconosciuto e il timer restava fermo. Il codice resta, il pulsante no.
+const GIU_ATTIVO=false;
 const SUONI_F={legno1:"suoni/legno1.m4a",legno2:"suoni/legno2.m4a",legno3:"suoni/legno3.m4a",colpo:"suoni/colpo.m4a",avviso:"suoni/avviso.m4a",gong:"suoni/gong.m4a"};
 const _buf={};
 const suonoCarica=()=>{if(NATIVE)return;const c=acGet();if(!c)return;Object.keys(SUONI_F).forEach(k=>{if(_buf[k])return;_buf[k]="attesa";fetch(SUONI_F[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ko)=>c.decodeAudioData(a,ok,ko))).then(b=>{_buf[k]=b;}).catch(()=>{delete _buf[k];});});};
@@ -1877,7 +1879,7 @@ cs>0&&e("button",{onClick:()=>{setCs(c=>Math.max(0,c-1));setSe(0);if(!sc.rito)be
 isDesc?e("button",{onClick:skip,style:{...S.bt(T.fill,T.onFill),flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:8}},ICO.skip(18,T.onFill),(lang==="en"?" Next":" Avanti")):e("button",{onClick:()=>setRun(!run),style:{...S.bt(run?T.surface:T.fill,run?T.text:T.onFill),flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:8,border:run?"1px solid "+T.border:"none"}},
 run?[ICO.pause(18,run?T.text:T.onFill),(lang==="en"?" Pause":" Pausa")]:[ICO.play(18,T.onFill),(lang==="en"?" Resume":" Riprendi")]),
 !isDesc&&e("button",{onClick:skip,style:{...S.ibSm,width:48,height:48,borderRadius:14}},ICO.skip(18,T.accentLight)),
-!done&&e("button",{onClick:giuEntra,"aria-label":(en?"Face down":"Faccia in giù"),title:(en?"Face down":"Faccia in giù"),"data-giu":"1",style:{...S.ibSm,width:48,height:48,borderRadius:14}},ICO.giu(21,T.accent)),
+GIU_ATTIVO&&!done&&e("button",{onClick:giuEntra,"aria-label":(en?"Face down":"Faccia in giù"),title:(en?"Face down":"Faccia in giù"),"data-giu":"1",style:{...S.ibSm,width:48,height:48,borderRadius:14}},ICO.giu(21,T.accent)),
 ),
 giuNo&&e("div",{style:{position:"fixed",left:16,right:16,bottom:96,zIndex:40,padding:"12px 16px",borderRadius:12,background:T.surfaceHi,border:"1px solid "+T.border,color:T.text,fontSize:15,lineHeight:1.45,textAlign:"center"},onClick:()=>setGiuNo(false)},giuNo==="sensore"?(en?"Face down needs a phone: this device cannot tell when it is turned over.":"Faccia in giù funziona su un telefono: questo dispositivo non sa quando è girato."):(en?"Face down needs the motion sensors: allow them when the phone asks.":"Faccia in giù usa i sensori di movimento: consentili quando il telefono lo chiede.")),
 giu&&!done&&e("div",{"data-giu-schermo":giuSu?"su":"giu",style:{position:"fixed",inset:0,zIndex:60,background:giuSu?T.bg:"#000",color:T.text,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"28px 26px",textAlign:"center",boxSizing:"border-box",overflowY:"auto"}},
