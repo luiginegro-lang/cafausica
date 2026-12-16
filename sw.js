@@ -2,7 +2,7 @@
    La pagina arriva sempre dalla rete quando c'è; la copia salvata serve solo offline.
    React, caratteri e icone restano salvati sul telefono.
    A ogni aggiornamento dell'app cambia VERSION: le copie vecchie vengono cancellate. */
-var VERSION = "cafausica-v20261215l";
+var VERSION = "cafausica-v20261216a";
 var CORE = [
   "./",
   "./index.html",
@@ -43,7 +43,13 @@ var CORE = [
   "./icons/coldbrew-dark.png",
   "./icons/afa-dark.png",
   "./icons/gina-dark.png",
-  "./icons/rituali-dark.png"
+  "./icons/rituali-dark.png",
+  "./suoni/legno1.m4a",
+  "./suoni/legno2.m4a",
+  "./suoni/legno3.m4a",
+  "./suoni/colpo.m4a",
+  "./suoni/gong.m4a",
+  "./afa-manifesto.pdf"
 ];
 
 var ROOT = new URL("./", self.location).pathname; // es. /cafausica/
