@@ -1,14 +1,17 @@
 {
+  "id": "./",
   "name": "The Cafausica Brew Guide",
   "short_name": "Cafausica",
-  "description": "Brew guide a gravità — ricette specialty, timer, click Comandante",
+  "description": "Strano ricettario a uso dei vivi. Più di ottanta ricette per tredici metodi, un timer che guida ogni passo, rituali senza orologio. Funziona senza rete e senza account.",
   "lang": "it",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#141312",
   "theme_color": "#E4E3E0",
   "orientation": "portrait",
+  "categories": ["food", "lifestyle"],
   "icons": [
     {
       "src": "icon-192.png",
@@ -27,6 +30,36 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "schermate/home.jpg",
+      "sizes": "603x1311",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "I metodi di estrazione"
+    },
+    {
+      "src": "schermate/ricetta.jpg",
+      "sizes": "603x1311",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Una ricetta"
+    },
+    {
+      "src": "schermate/brew.jpg",
+      "sizes": "603x1311",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Il timer che guida ogni passo"
+    },
+    {
+      "src": "schermate/rituali.jpg",
+      "sizes": "603x1311",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "I rituali senza orologio"
     }
   ]
 }

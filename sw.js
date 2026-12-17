@@ -2,7 +2,7 @@
    La pagina arriva sempre dalla rete quando c'è; la copia salvata serve solo offline.
    React, caratteri e icone restano salvati sul telefono.
    A ogni aggiornamento dell'app cambia VERSION: le copie vecchie vengono cancellate. */
-var VERSION = "cafausica-v20261216e";
+var VERSION = "cafausica-v20261217a";
 var CORE = [
   "./",
   "./index.html",
@@ -127,6 +127,17 @@ self.addEventListener("fetch", function (event) {
         }
         return res;
       });
+    })
+  );
+});
+
+// Toccando l'avviso di un passo si torna all'app aperta (o la si riapre).
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) { if ("focus" in list[i]) return list[i].focus(); }
+      if (self.clients.openWindow) return self.clients.openWindow(ROOT);
     })
   );
 });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="v20261215l">
+<meta name="version" content="v20261217a">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -46,6 +46,19 @@ const NB=m=>{try{if(NATIVE)window.webkit.messageHandlers.caf.postMessage(m);}cat
 if(NATIVE){try{const _sh=async(d)=>{let file=null;const f=d&&d.files&&d.files[0];if(f){const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(f);});if(data)file={name:f.name||"file",type:f.type||"",data:data};}NB({t:"share",text:[d&&d.text,d&&d.url].filter(Boolean).join("\n"),file:file});};Object.defineProperty(navigator,"share",{value:_sh,configurable:true});Object.defineProperty(navigator,"canShare",{value:()=>true,configurable:true});}catch(x){}}
 if(NATIVE){try{var _st=document.createElement("style");_st.textContent="*{-webkit-tap-highlight-color:transparent}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}";document.head.appendChild(_st);var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content","width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no");}catch(x){}}
 window.cafBack=function(){try{var bs=[].slice.call(document.querySelectorAll("button[data-back]"));for(var k=0;k<bs.length;k++){{var r=bs[k].getBoundingClientRect();if(r.width>0&&r.height>0){bs[k].click();return true;}}}}catch(x){}return false;};
+// Web app (Android, computer, Safari): installazione, tasto Indietro, avvisi a schermo spento.
+var INST={ev:null,sub:[]};const instAvvisa=()=>{INST.sub.slice().forEach(f=>{try{f()}catch(x){}});};
+window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault();INST.ev=ev;instAvvisa();});
+window.addEventListener("appinstalled",function(){INST.ev=null;try{localStorage.setItem("caf-installata","1")}catch(x){}instAvvisa();});
+const STANDALONE=(function(){try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true}catch(x){return false}})();
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const ANDROID=/Android/i.test(navigator.userAgent);
+const APPSTORE="https://apps.apple.com/app/id6847098707";
+// Avvisi del timer quando lo schermo è spento o si è in un'altra app (solo web; su iPhone li manda l'app nativa).
+const webAvvisiOk=()=>{try{return !NATIVE&&!IOS&&("Notification" in window)&&("serviceWorker" in navigator)}catch(x){return false}};
+const webAvvisiChiedi=()=>{try{if(webAvvisiOk()&&(ANDROID||STANDALONE)&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});}catch(x){}};
+const webAvviso=(title,body,fine)=>{try{if(!webAvvisiOk()||Notification.permission!=="granted"||document.visibilityState!=="hidden")return;navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body:String(body||""),tag:"caf-brew",renotify:true,icon:"icon-192.png",badge:"icon-192.png",vibrate:fine?[200,100,200,100,400]:[300,120,300],requireInteraction:!!fine})).catch(()=>{});}catch(x){}};
+const webAvvisiVia=()=>{try{if(!webAvvisiOk())return;navigator.serviceWorker.ready.then(reg=>reg.getNotifications({tag:"caf-brew"})).then(l=>{(l||[]).forEach(n=>n.close());}).catch(()=>{});}catch(x){}};
 const e=React.createElement,{useState,useEffect,useRef,useCallback}=React;
 
 // ===== SVG ICONS (plain JS) =====
@@ -1408,6 +1421,28 @@ const entra=()=>{if(via)return;LS.set(SOGLIA_KEY,sogliaOggi());setVia(true);setT
 return e(Soglia,{via,entra});
 }
 
+// Installare la web app: su Android il pulsante apre la finestra di Chrome; su iPhone rimanda all'App Store.
+function InstallaCard({lang,place}){
+const en=lang==="en";const[,tick]=useState(0);
+useEffect(()=>{const f=()=>tick(x=>x+1);INST.sub.push(f);return()=>{INST.sub=INST.sub.filter(g=>g!==f);};},[]);
+const[no,setNo]=useState(()=>{try{return localStorage.getItem("caf-inst-no")==="1"}catch(x){return false}});
+if(NATIVE||STANDALONE)return null;
+let fatta=false;try{fatta=localStorage.getItem("caf-installata")==="1"}catch(x){}
+const ev=INST.ev;
+let tit,sub,az=null,lab=null;
+if(IOS){tit=en?"On iPhone and iPad there is the app":"Su iPhone e iPad c'è l'app";sub=en?"Download it free from the App Store: the timer stays on the lock screen and the step alerts arrive even with the screen off.":"Scaricala gratis dall'App Store: il timer resta sulla schermata bloccata e gli avvisi dei passi arrivano anche a schermo spento.";lab="App Store";az=()=>{window.open(APPSTORE,"_blank","noopener");};}
+else if(ev){tit=en?"Install Cafausica":"Installa Cafausica";sub=en?"An icon on the home screen, full screen, and it works offline.":"Un'icona sulla schermata Home, a tutto schermo, e funziona anche senza rete.";lab=en?"Install":"Installa";az=async()=>{try{ev.prompt();const r=await ev.userChoice;INST.ev=null;if(r&&r.outcome==="accepted"){try{localStorage.setItem("caf-installata","1")}catch(x){}}}catch(x){}tick(x=>x+1);};}
+else if(place==="cafausica"&&!fatta){tit=en?"Install it on the phone":"Installala sul telefono";sub=ANDROID?(en?"In Chrome: menu ⋮ → Add to Home screen (or Install app). Then open it from the icon: full screen, and it works offline.":"In Chrome: menu ⋮ → Aggiungi a schermata Home (o Installa app). Poi aprila dall'icona: a tutto schermo, e funziona anche senza rete."):(en?"On Android, in Chrome: menu ⋮ → Add to Home screen. On iPhone and iPad: download it from the App Store.":"Su Android, in Chrome: menu ⋮ → Aggiungi a schermata Home. Su iPhone e iPad: scaricala dall'App Store.");if(!ANDROID){lab="App Store";az=()=>{window.open(APPSTORE,"_blank","noopener");};}}
+else return null;
+if(place==="home"&&no)return null;
+const chiudi=()=>{try{localStorage.setItem("caf-inst-no","1")}catch(x){}setNo(true);};
+return e("div",{"data-installa":place,style:place==="home"?{padding:"8px 16px 4px"}:{margin:"0 0 22px"}},e("div",{style:{background:T.surface,borderRadius:12,padding:20,border:"1px solid "+T.border,boxShadow:"0 1px 3px rgba(0,0,0,0.08)",overflow:"hidden",position:"relative",marginBottom:0}},
+place==="home"&&e("button",{onClick:chiudi,"aria-label":en?"Close":"Chiudi",style:{position:"absolute",top:6,right:6,width:36,height:36,border:"none",background:"none",color:T.textDim,fontSize:20,cursor:"pointer",padding:0}},"\u00D7"),
+e("div",{style:{fontWeight:700,fontSize:TF.bLg(),paddingRight:place==="home"?30:0}},tit),
+e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5,marginTop:2,marginBottom:az?12:0}},sub),
+az&&e("button",{onClick:az,style:{width:"100%",padding:"12px 10px",borderRadius:10,border:"1px solid "+T.fill,background:T.fill,color:T.onFill,fontWeight:700,fontSize:16,cursor:"pointer"}},lab)));
+}
+
 function App(){
 const[dm,setDm]=useState(()=>{try{return localStorage.getItem("cafausica-theme")||"light"}catch(e){return"light"}});
 const togTh=()=>{const n=dm==="dark"?"light":"dark";setDm(n);T=THEMES[n];try{localStorage.setItem("cafausica-theme",n)}catch(e){};document.documentElement.setAttribute("data-theme",n);document.documentElement.style.background=T.bg;document.body.style.background=T.bg;try{var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribute("content",T.bg);}catch(e){}};
@@ -1424,6 +1459,17 @@ const wide=wsz.w>=640&&wsz.h>=520;
 // tranne durante un brew (timer o frase del sorso) e mentre si crea una ricetta.
 const viewNow=useRef(view);viewNow.current=view;const goHome=useRef(null);
 window.__caf={lang,dark:dm==="dark",view};
+// Tasto Indietro di Android (e del browser): fa quello che fa la freccia in alto a sinistra.
+// Sulla home il tasto esce dall'app; durante il brew non ferma niente.
+const storia=useRef({su:false,salta:false});
+useEffect(()=>{if(NATIVE)return;const H=storia.current;
+const pop=()=>{if(H.salta){H.salta=false;return;}H.su=false;if(viewNow.current==="home")return;
+try{window.cafBack&&window.cafBack();}catch(x){}setTimeout(()=>{try{if(!H.su&&viewNow.current!=="home"){history.pushState({caf:1},"");H.su=true;}}catch(x){}},60);};
+window.addEventListener("popstate",pop);return()=>window.removeEventListener("popstate",pop);},[]);
+useEffect(()=>{if(NATIVE)return;const H=storia.current;
+try{if(view!=="home"&&!H.su){history.pushState({caf:1},"");H.su=true;}
+else if(view==="home"&&H.su){H.su=false;H.salta=true;history.back();}}catch(x){}},[view]);
+
 // Schermo acceso anche sulla pagina della ricetta (mentre pesi, macini, scaldi l'acqua); si spegne uscendo.
 useEffect(()=>{if(view==="recipe")wakeLockOn();else if(view!=="brew")wakeLockOff();},[view]);
 useEffect(()=>{let away=0;const on=()=>{if(document.visibilityState==="hidden"){away=Date.now();return;}if(!away)return;const t=Date.now()-away;away=0;const v=viewNow.current;if(t>=5*60*1000&&v!=="home"&&v!=="brew"&&v!=="addrecipe"&&goHome.current){goHome.current();try{window.scrollTo(0,0);}catch(x){}}};document.addEventListener("visibilitychange",on);return()=>document.removeEventListener("visibilitychange",on);},[]);
@@ -1564,13 +1610,13 @@ while(true){
 const d=r.steps[c]?.duration||0;
 if(d===0||el<d)break;
 if(c<r.steps.length-1){c++;K.s0+=d*1000;el-=d;moved=true;if(r.steps[c].duration===0){el=0;break;}}
-else{K.on=false;NB({t:"liveDone"});tBeep();setSe(d);setTe(Math.floor((now-K.t0)/1000));setRun(false);setDone(true);wakeLockOff();return;}
+else{K.on=false;NB({t:"liveDone"});tBeep();webAvviso(lang==="en"?"Brew ready":"Brew pronto",rName(r,lang),true);setSe(d);setTe(Math.floor((now-K.t0)/1000));setRun(false);setDone(true);wakeLockOff();return;}
 }
-if(moved){dBeep();K.cs=c;setCs(c);}
+if(moved){dBeep();K.cs=c;setCs(c);webAvviso(lang==="en"?"Next step":"Passo successivo",scaleText((lang==="en"&&selR)?enStep(selR,c):r.steps[c].text,r.mult));}
 setSe(Math.max(0,Math.floor(el)));setTe(Math.max(0,Math.floor((now-K.t0)/1000)));
 };
 ir.current=setInterval(tick,250);
-const onVis=()=>{if(document.visibilityState==="visible")tick();};
+const onVis=()=>{if(document.visibilityState==="visible"){webAvvisiVia();tick();}};
 document.addEventListener("visibilitychange",onVis);
 return()=>{clearInterval(ir.current);document.removeEventListener("visibilitychange",onVis);NB({t:"cancel"});};
 },[run,cs,gS]);
@@ -1580,7 +1626,7 @@ useEffect(()=>{const on=()=>{scrollMem.current[scrollKeyRef.current]=window.scro
 React.useLayoutEffect(()=>{const k=view+"|"+(view==="method"?selM:"");scrollKeyRef.current=k;const keep=view==="home"||view==="method";window.scrollTo(0,keep?(scrollMem.current[k]||0):0);},[view,selM,selR&&selR.id]);
 useEffect(()=>{window.cafScanResult=function(t){t=String(t||"").trim();setView("advisor");if(!t){setCafMsg(lang==="en"?"I couldn't read any text: try again with more light, closer to the label.":"Non ho letto nessun testo: riprova con più luce e più vicino all'etichetta.");return;}setCaf({testo:t});cafApplica(t,lang==="en");};return()=>{window.cafScanResult=null;};},[lang]);
 
-const start=()=>{setCs(0);setSe(0);setTe(0);setRun(true);setDone(false);setRat(0);setNotes("");setParola(null);setPagina(false);setVedi(false);setVediTutto(false);setView("brew");if(!selR?.rito)beep(660,200);wakeLockOn();};
+const start=()=>{webAvvisiChiedi();setCs(0);setSe(0);setTe(0);setRun(true);setDone(false);setRat(0);setNotes("");setParola(null);setPagina(false);setVedi(false);setVediTutto(false);setView("brew");if(!selR?.rito)beep(660,200);wakeLockOn();};
 const skip=()=>{const r=gS();if(!r)return;const q=!!r.rito;if(cs<r.steps.length-1){if(!q)dBeep();setCs(c=>c+1);setSe(0);const nextDur=r.steps[cs+1]?.duration;if(nextDur>0)setRun(true);}else{if(!q)tBeep();setRun(false);setDone(true);wakeLockOff();}};
 // FACCIA IN GIÙ: girare il telefono è il comando. Giù la ricetta procede, su si ferma.
 // Nei passi senza tempo: sollevarlo e rimetterlo giù porta al passo successivo.
@@ -1674,6 +1720,7 @@ e("div",{style:{display:"grid",gridTemplateColumns:(wide&&wsz.w>=900)?"repeat(7,
 METHODS.map(m=>e("div",{key:m.id,onClick:()=>{setSelM(m.id);setView("method");},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,padding:14,display:"flex",flexDirection:"column",alignItems:"center",gap:8,textAlign:"center",marginBottom:0,cursor:"pointer"}},Ic(m.icon,ICS),e("div",{style:{fontWeight:700,fontSize:TF.bMd(),lineHeight:1.3}},m.name))),
 e("div",{key:"__riti",onClick:()=>{setSelM("__riti");setView("method");},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,padding:14,display:"flex",flexDirection:"column",alignItems:"center",gap:8,textAlign:"center",marginBottom:0,cursor:"pointer"}},Ic("rituali",ICS),e("div",{style:{fontWeight:700,fontSize:TF.bMd(),lineHeight:1.3}},lang==="en"?"Rituals":"Rituali"))),
 ),
+e(InstallaCard,{lang,place:"home"}),
 e("div",{style:wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",alignItems:"start",paddingTop:8}:null},
 e("div",{style:{padding:"8px 16px 4px"}},e("div",{onClick:()=>{setAdvRoast(null);setAdvProc(null);setAdvGoal(null);setView("advisor");},style:{...S.cd,background:T.surface,border:"1px dashed "+T.accent,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
 e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},(lang==="en"?"Your coffee":"Il tuo caffè")),e("div",{style:{fontSize:16,color:T.textSec}},((lang==="en"?"Photograph or type the label, get the right recipe":"Fotografa o scrivi l'etichetta, ti propongo la ricetta")))),
@@ -2075,6 +2122,7 @@ e("div",{style:{padding:"8px 22px 0"}},
 P.map((t,i)=>e("p",{key:i,style:{fontSize:19,lineHeight:1.65,color:i===0?T.text:T.textSec,fontFamily:"'Literata',Georgia,serif",margin:"0 0 18px"}},t)),
 e("div",{"data-righe":"1",style:{margin:"6px 0 22px",padding:"16px 0 4px",borderTop:"1px solid "+T.border}},(en?["It is for making coffee. The rest comes with practice.","It works offline and without an account: what you write stays on your phone, except the sip, if you choose to send it.","No notifications calling you back, no scores, no rankings.","Taste is found together: a word becomes everyone's when others find it in the cup.","Some parts serve no purpose. That is deliberate."]:["Serve a fare il caffè. Il resto arriva con la pratica.","Funziona senza rete e senza account: quello che scrivi resta sul tuo telefono, tranne il sorso, se scegli di inviarlo.","Niente notifiche che richiamano, punteggi o classifiche.","Il gusto si trova insieme: una parola diventa di tutti quando altri la ritrovano nella tazza.","Alcune parti non servono a niente. È voluto."]).map((r,i)=>e("div",{key:i,style:{fontSize:17,lineHeight:1.55,color:T.text,margin:"0 0 10px"}},r))),
 e("div",{"data-dedica":"1",style:{fontSize:16,lineHeight:1.6,color:T.textSec,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",margin:"0 0 22px"}},en?"The word to look for in the cup, and the question that comes before the answer, grow out of Kenneth Liberman's research on coffee tasters and on the debates of Tibetan monks. To Kenneth, a friend to whom the whole coffee community owes a great deal.":"La parola da cercare nella tazza e la domanda che viene prima della risposta nascono dalle ricerche di Kenneth Liberman su chi assaggia il caffè e sui dibattiti dei monaci tibetani. A Kenneth, amico a cui tutta la comunità del caffè deve molto."),
+e(InstallaCard,{lang,place:"cafausica"}),
 e("a",{href:"afa-manifesto.pdf",onClick:function(ev){ev.preventDefault();var base=window.location.href.replace(/\/[^\/]*$/,"/");window.open(base+"afa-manifesto.pdf","_blank");},rel:"noopener",style:{display:"block",padding:"13px 10px",borderRadius:10,border:"1px solid "+T.red+"55",color:T.accent,fontWeight:600,fontSize:16,textAlign:"center",textDecoration:"none",margin:"8px 0 22px"}},en?"The aFA manifesto (PDF, in Italian)":"Il manifesto della aFA (PDF)"),
 e("div",{style:{display:"flex",justifyContent:"center",gap:16}},
 e("a",{href:"https://lucafausu.wordpress.com/",target:"_blank",rel:"noopener",style:lk},"Lu Cafausu"),
