@@ -25,6 +25,7 @@ html,body{background:#E4E3E0;color:#2A1C16}
 [data-theme="light"],[data-theme="light"] body{background:#E4E3E0!important;color:#2A1C16!important}
 body{font-family:'Atkinson Next',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font-family:inherit}
+.caf-car,.caf-rul{scrollbar-width:none;-ms-overflow-style:none}.caf-car::-webkit-scrollbar,.caf-rul::-webkit-scrollbar{display:none}
 @keyframes smokeUp{0%{opacity:0.8;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(1.8)}}
 @keyframes cupAppear{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
 @keyframes fadeInstruction{0%{opacity:0}100%{opacity:1}}
@@ -1505,6 +1506,17 @@ const[wsz,setWsz]=useState(()=>({w:window.innerWidth,h:window.innerHeight}));
 useEffect(()=>{const on=()=>setWsz({w:window.innerWidth,h:window.innerHeight});window.addEventListener("resize",on);window.addEventListener("orientationchange",on);return()=>{window.removeEventListener("resize",on);window.removeEventListener("orientationchange",on);};},[]);
 // schermi larghi: iPad, iPhone Duo aperto, computer. Due colonne per ricetta e brew.
 const wide=wsz.w>=640&&wsz.h>=520;
+// Carosello dei metodi: un dipinto per schermo sul telefono, due o tre affiancati su iPad, telefono aperto o computer.
+const carPageW=Math.min(wsz.w,wide?1180:720);
+const carPer=carPageW>=1100?3:(carPageW>=700?2:1);
+// i dipinti restano verticali (4:5): se lo schermo è basso (telefono in orizzontale, iPhone piccoli) si stringono in larghezza e il successivo si affaccia
+const carCap=wsz.h*(carPer>1?0.62:0.68);let carSW=carPageW/carPer,carH=carSW*1.25;const carStretto=carH>carCap;if(carStretto){carH=carCap;carSW=carH/1.25;}
+const carVis=Math.max(1,Math.floor(carPageW/carSW+0.05));
+const carRef=useRef(null),rulRef=useRef(null);
+const[carI,setCarI]=useState(()=>{const v=LS.get("caf-car-i");return typeof v==="number"&&v>=0?v:0;});
+useEffect(()=>{LS.set("caf-car-i",carI);},[carI]);
+useEffect(()=>{if(view!=="home")return;const sc=carRef.current;if(!sc||!sc.firstChild)return;sc.scrollLeft=carI*sc.firstChild.getBoundingClientRect().width;},[view,wsz.w,wsz.h]);
+useEffect(()=>{const r=rulRef.current;if(!r)return;const c=r.children[carI+1];if(!c)return;try{r.scrollTo({left:c.offsetLeft-(r.clientWidth-c.offsetWidth)/2,behavior:"smooth"});}catch(x){r.scrollLeft=c.offsetLeft-(r.clientWidth-c.offsetWidth)/2;}},[carI,view,carPer]);
 // Rientrando dopo almeno 5 minuti (da un'altra app, dalla posta…) la guida riparte dalla home,
 // tranne durante un brew (timer o frase del sorso) e mentre si crea una ricetta.
 const viewNow=useRef(view);viewNow.current=view;const goHome=useRef(null);
@@ -1776,6 +1788,16 @@ setCafMsg("");if(window.cafScanResult)window.cafScanResult(txt);
 const scanWeb=()=>{const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.style.display="none";inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)ocrWeb(f);inp.remove();};document.body.appendChild(inp);inp.click();};
 const cafScan=()=>{setView("advisor");if(NATIVE)NB({t:"scanLabel",lang:lang});else scanWeb();};
 
+// ===== CAROSELLO DEI METODI =====
+const CAR_FX={ibrik:"88%"};
+const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length}]);
+const CAR_N=CAR.length;
+const nRic=n=>n+" "+(lang==="en"?(n===1?"recipe":"recipes"):(n===1?"ricetta":"ricette"));
+const carW=()=>{const sc=carRef.current;return sc&&sc.firstChild?(sc.firstChild.getBoundingClientRect().width||1):1;};
+const carScroll=()=>{const sc=carRef.current;if(!sc)return;const i=Math.max(0,Math.min(CAR_N-1,Math.round(sc.scrollLeft/carW())));if(i!==carI)setCarI(i);};
+const carGo=i=>{const sc=carRef.current;if(!sc)return;i=Math.max(0,Math.min(CAR_N-1,i));sc.scrollTo({left:i*carW(),behavior:"smooth"});setCarI(i);};
+const apriMetodo=id=>{setSelM(id);setView("method");try{window.scrollTo(0,0);}catch(x){}};
+
 // HOME
 if(view==="home")return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:{padding:"22px 20px 6px"}},
@@ -1783,20 +1805,32 @@ e("div",{style:{display:"flex",alignItems:"flex-start",justifyContent:"space-bet
 e("div",{style:{minWidth:0}},
 e("h1",{onClick:()=>{try{window.dispatchEvent(new Event("caf-soglia"));}catch(x){}},style:{margin:0,fontSize:36,lineHeight:1.1,fontWeight:600,letterSpacing:"-0.02em",fontFamily:"'Literata',Georgia,serif",color:T.text,cursor:"pointer"}},"Cafausica")),
 e("div",{style:{display:"flex",gap:8,paddingTop:6}},
+e("button",{onClick:cafScan,"aria-label":lang==="en"?"Photograph the label":"Fotografa l'etichetta","data-scatta-alto":"1",style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0}},e("svg",{width:20,height:20,viewBox:"0 0 24 24",fill:"none",stroke:T.accentLight,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5}))),
 e("button",{onClick:toggleLang,"aria-label":lang==="it"?"English":"Italiano",style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:13,fontWeight:700,color:T.textSec}},lang==="it"?"EN":"IT"),
 e("button",{onClick:togTh,"aria-label":dm==="dark"?(lang==="en"?"Light theme":"Tema chiaro"):(lang==="en"?"Dark theme":"Tema scuro"),style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:18,color:T.accentLight}},dm==="dark"?"\u2600":"\u263D"))),
 e("button",{onClick:()=>{setView("cafausica");},style:{background:"none",border:"none",padding:"4px 0",marginTop:2,fontSize:18,color:T.textSec,lineHeight:1.4,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",textDecoration:"underline",textDecorationColor:T.textSec+"66",textUnderlineOffset:5,cursor:"pointer",textAlign:"left"}},lang==="en"?"What is Cafausica?":"Che cos'è Cafausica?"),
 ),
+(()=>{const per=carPer;const H=Math.round(carH);const base=carStretto?Math.round(carSW)+"px":(100/per)+"%";
+const freccia=(dir)=>{const off=dir<0?carI<=0:carI>=CAR_N-carVis;if(off)return null;return e("button",{onClick:()=>carGo(carI+dir),"aria-label":dir<0?(lang==="en"?"Previous":"Precedente"):(lang==="en"?"Next":"Successivo"),"data-freccia":dir<0?"sx":"dx",style:{position:"absolute",top:H/2-30,[dir<0?"left":"right"]:2,width:52,height:60,border:"none",background:"none",cursor:"pointer",padding:0,display:"flex",alignItems:"center",justifyContent:"center",filter:"drop-shadow(0 1px 2px rgba(0,0,0,0.75)) drop-shadow(0 0 6px rgba(0,0,0,0.35))"}},
+e("svg",{width:30,height:44,viewBox:"0 0 30 44",fill:"none",stroke:"#FFFFFF",strokeWidth:3,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:dir<0?"M21 6 L8 22 L21 38":"M9 6 L22 22 L9 38"})));};
+return e("div",{"data-carosello":"1",style:{position:"relative",marginTop:10}},
+e("div",{ref:carRef,className:"caf-car",onScroll:carScroll,style:{display:"flex",overflowX:"auto",overflowY:"hidden",scrollSnapType:"x mandatory",WebkitOverflowScrolling:"touch",overscrollBehaviorX:"contain"}},
+CAR.map((c,i)=>e("div",{key:c.id,style:{flex:"0 0 "+base,minWidth:0,scrollSnapAlign:"start",scrollSnapStop:"always"}},
+e("button",{onClick:()=>apriMetodo(c.id),"aria-label":c.name+", "+nRic(c.n),"data-metodo":c.id,style:{display:"block",width:"100%",height:H,padding:0,margin:0,border:"none",cursor:"pointer",background:"#0B0B0B",position:"relative",overflow:"hidden"}},
+c.img?e("img",{src:c.img,alt:"",loading:Math.abs(i-carI)<=carVis?"eager":"lazy",decoding:"async",draggable:false,style:{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:c.fx+" 50%"}})
+:e("img",{src:"icons/rituali-dark.png",alt:"",draggable:false,style:{position:"absolute",left:"50%",top:"50%",transform:"translate(-50%,-50%)",width:"44%",maxWidth:220}})),
+per>1?e("div",{style:{padding:"12px 14px 4px"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:21,fontWeight:600,color:T.text,lineHeight:1.2}},c.name),e("div",{style:{fontSize:15,color:T.textSec,marginTop:2}},nRic(c.n))):null))),
+freccia(-1),freccia(1),
+per===1?e("div",{ref:rulRef,className:"caf-rul","data-righello":"1",style:{display:"flex",alignItems:"baseline",gap:24,overflowX:"auto",whiteSpace:"nowrap",padding:"14px 0 2px"}},
+e("span",{style:{flex:"0 0 40%"}}),
+CAR.map((c,i)=>e("button",{key:c.id,onClick:()=>{if(i===carI)apriMetodo(c.id);else carGo(i);},style:{flex:"0 0 auto",background:"none",border:"none",padding:"4px 0",cursor:"pointer",fontFamily:"'Literata',Georgia,serif",fontSize:i===carI?23:17,fontWeight:i===carI?600:400,color:i===carI?T.text:T.textDim,transition:"font-size .25s, color .25s"}},c.name)),
+e("span",{style:{flex:"0 0 40%"}})):null,
+per===1?e("div",{style:{textAlign:"center",fontSize:15,color:T.textSec,padding:"0 0 4px"}},CAR[carI]?nRic(CAR[carI].n):""):null);})(),
 e("div",{style:{padding:"10px 16px 2px"}},(()=>{const som=cafSommario(caf,lang);return e("div",{"data-tuo-caffe":"1",onClick:()=>setView("advisor"),style:{...S.cd,padding:16,border:"1.5px solid "+T.accent,display:"flex",alignItems:"center",gap:14,marginBottom:0}},
 e("button",{onClick:ev=>{ev.stopPropagation();cafScan();},"aria-label":lang==="en"?"Photograph the label":"Fotografa l'etichetta","data-scatta":"1",style:{width:54,height:54,borderRadius:"50%",border:"none",background:T.fill,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,cursor:"pointer",padding:0}},e("svg",{width:26,height:26,viewBox:"0 0 24 24",fill:"none",stroke:T.onFill,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5}))),
 e("div",{style:{minWidth:0,flex:1}},e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},lang==="en"?"Your coffee":"Il tuo caffè"),
 e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.4,marginTop:2}},som||(lang==="en"?"Photograph the label: what to expect, and how to brew it":"Fotografa l'etichetta: cosa aspettarti e come prepararlo"))),
 e("div",{style:{flexShrink:0}},ICO.right(16)));})()),
-e("div",{style:{padding:"8px 16px 0"}},
-e("div",{style:{display:"grid",gridTemplateColumns:(wide&&wsz.w>=900)?"repeat(7,minmax(0,1fr))":"repeat(auto-fill,minmax(140px,1fr))",gap:12}},
-METHODS.map(m=>e("div",{key:m.id,onClick:()=>{setSelM(m.id);setView("method");},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,padding:14,display:"flex",flexDirection:"column",alignItems:"center",gap:8,textAlign:"center",marginBottom:0,cursor:"pointer"}},Ic(m.icon,ICS),e("div",{style:{fontWeight:700,fontSize:TF.bMd(),lineHeight:1.3}},m.name))),
-e("div",{key:"__riti",onClick:()=>{setSelM("__riti");setView("method");},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,padding:14,display:"flex",flexDirection:"column",alignItems:"center",gap:8,textAlign:"center",marginBottom:0,cursor:"pointer"}},Ic("rituali",ICS),e("div",{style:{fontWeight:700,fontSize:TF.bMd(),lineHeight:1.3}},lang==="en"?"Rituals":"Rituali"))),
-),
 e(InstallaCard,{lang,place:"home"}),
 e("div",{style:wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",alignItems:"start",paddingTop:8}:null},
 hist.length>0&&e("div",{style:{padding:wide?"8px 16px 4px":"14px 16px 4px"}},e("div",{onClick:()=>setView("history"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12}},ICO.history(20),e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Your Brews":"I tuoi Brew")),e("div",{style:{fontSize:16,color:T.textSec}},hist.length+(lang==="en"?" saved":" salvati"))),e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
@@ -1904,6 +1938,7 @@ e("button",{onClick:()=>{setCaf({testo:"",origine:"",processo:"",tostatura:"",da
 // METHOD
 if(view==="method"){const isRiti=selM==="__riti";const mo=isRiti?{name:(lang==="en"?"Rituals":"Rituali"),icon:null}:mObj(selM);const recs=isRiti?ALL_R.filter(r=>r.rito):ALL_R.filter(r=>r.method===selM&&!r.rito);return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},recs.length+(recs.length===1?(lang==="en"?" recipe":" ricetta"):(lang==="en"?" recipes":" ricette")))),
+e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.style.display="none";},style:{display:"block",width:"min(100%, 62vh)",aspectRatio:"1 / 1",height:"auto",margin:"0 auto",objectFit:"cover"}}),
 e("div",{style:{padding:20,...(wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",columnGap:14,alignItems:"start"}:{})}},recs.map(r=>e("div",{key:r.id,onClick:()=>{setSelR(r);setCc(r.baseCoffee);setFromAdv(false);setView("recipe");},style:S.cd},
 e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start",marginBottom:6}},e("h3",{style:{fontWeight:700,fontSize:TF.md(),fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",flex:1,paddingRight:8,lineHeight:1.25}},rName(r,lang)),r.custom&&e("span",{style:{fontSize:16,background:T.accent+"33",color:T.accent,padding:"2px 8px",borderRadius:8,fontWeight:700,marginRight:6}},"TUA"),e("span",{style:S.pl},r.clicks+" click")),
 isRiti&&e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,marginBottom:4}},mObj(r.method)?.name),e("div",{style:{fontSize:TF.bMd(),color:T.textSec,marginBottom:8,lineHeight:1.5}},(lang==="en"?enDesc(r):r.description)),

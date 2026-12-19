@@ -3,5 +3,6 @@ Progetto Xcode dell'app iOS (The Cafausica Brew Guide).
 Prima di aprirlo in Xcode, la cartella ios/Cafausica/web deve contenere la copia aggiornata
 dei file dell'app web: index.html, privacy.html, react.production.min.js, react-dom.production.min.js,
 i caratteri (.woff2), font-licenze.txt, icon.svg, afa-manifesto.pdf, manifest.json, le icone png
-e la cartella icons con le icone dei metodi.
+la cartella icons con le icone dei metodi, la cartella metodi con i dipinti del carosello (dalla versione 1.3),
+la cartella tavole con le opere dell'ingresso e la cartella suoni.
 Lo zip consegnato a Lu la contiene già.

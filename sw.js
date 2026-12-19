@@ -2,7 +2,7 @@
    La pagina arriva sempre dalla rete quando c'è; la copia salvata serve solo offline.
    React, caratteri e icone restano salvati sul telefono.
    A ogni aggiornamento dell'app cambia VERSION: le copie vecchie vengono cancellate. */
-var VERSION = "cafausica-v20261219";
+var VERSION = "cafausica-v20261219e";
 var CORE = [
   "./",
   "./index.html",
@@ -50,6 +50,20 @@ var CORE = [
   "./suoni/colpo.m4a",
   "./suoni/avviso.m4a",
   "./suoni/gong.m4a",
+  "./metodi/v60.webp",
+  "./metodi/switch.webp",
+  "./metodi/origami.webp",
+  "./metodi/aeropress.webp",
+  "./metodi/chemex.webp",
+  "./metodi/frenchpress.webp",
+  "./metodi/cuccumella.webp",
+  "./metodi/moka.webp",
+  "./metodi/ibrik.webp",
+  "./metodi/jebena.webp",
+  "./metodi/coldbrew.webp",
+  "./metodi/afa.webp",
+  "./metodi/gina.webp",
+  "./metodi/rituali.webp",
   "./afa-manifesto.pdf"
 ];
 
