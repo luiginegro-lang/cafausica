@@ -820,6 +820,47 @@ const p=CAF_PROCESSI.find(y=>y[0]===caf.processo);if(p)x.push((en?p[2]:p[1]).toL
 const g=cafGiorni(caf.data);if(g!==null&&g>=0)x.push(g===0?(en?"roasted today":"tostato oggi"):(g+(en?(g===1?" day":" days"):(g===1?" giorno":" giorni"))));
 return x.join(" · ");};
 
+
+// ===== LE PAROLE DEL CAFFÈ: i termini tecnici delle ricette, toccabili =====
+const GLOSSARIO={
+bloom:["La prima piccola versata che bagna il caffè e lo fa gonfiare: libera il gas della tostatura prima che cominci l'estrazione.","The first small pour that wets the coffee and makes it swell: it releases the roasting gas before extraction begins."],
+swirl:["Far roteare il filtro o la caraffa con un movimento circolare, senza toccare il caffè: il letto si livella.","Rotating the dripper or the jug in a circular motion, without touching the coffee: the bed levels out."],
+stir:["Mescolare con un cucchiaio o una paletta.","Stirring with a spoon or a paddle."],
+drawdown:["L'ultima fase, quando l'acqua finisce di scendere attraverso il caffè.","The last phase, when the water finishes draining through the coffee."],
+bypass:["Acqua aggiunta dopo l'estrazione, direttamente nella caraffa: allunga il caffè senza estrarre di più.","Water added after extraction, straight into the jug: it dilutes the coffee without extracting more."],
+dripper:["Il filtro a cono o a fondo piatto in cui si versa l'acqua.","The cone or flat-bottomed holder you pour the water into."],
+server:["La caraffa che raccoglie il caffè sotto il filtro.","The jug that collects the coffee under the dripper."],
+"rao spin":["Il gesto di Scott Rao: dopo l'ultima versata si fa ruotare il dripper perché il letto di caffè resti piano.","Scott Rao's move: after the last pour you spin the dripper so the coffee bed stays flat."],
+crosta:["Lo strato di caffè che galleggia in superficie durante l'infusione; si rompe con un cucchiaio.","The layer of coffee floating on top while it steeps; you break it with a spoon."],
+ratio:["Il rapporto tra caffè e acqua: 1:16 vuol dire 16 g d'acqua per ogni grammo di caffè.","The coffee-to-water ratio: 1:16 means 16 g of water for every gram of coffee."]
+};
+const GLOSS_RE=new RegExp("\\b("+Object.keys(GLOSSARIO).sort((a,b)=>b.length-a.length).map(k=>k.replace(" ","\\s+")).join("|")+")\\b","gi");
+const glossa=(txt,onTap)=>{txt=String(txt||"");const out=[];let last=0,m;GLOSS_RE.lastIndex=0;
+while((m=GLOSS_RE.exec(txt))){if(m.index>last)out.push(txt.slice(last,m.index));const k=m[1].toLowerCase().replace(/\s+/g," ");
+out.push(e("button",{key:"g"+m.index,onClick:ev=>{ev.stopPropagation();onTap(k);},"data-glossa":k,style:{background:"none",border:"none",padding:0,margin:0,font:"inherit",color:"inherit",cursor:"pointer",textDecorationLine:"underline",textDecorationStyle:"dotted",textDecorationColor:T.accent,textUnderlineOffset:4}},m[0]));last=m.index+m[0].length;}
+if(last<txt.length)out.push(txt.slice(last));return out;};
+
+// ===== PER COMINCIARE: una ricetta semplice e indulgente per ogni metodo =====
+const STARTER={v60:"hoffmann-1cup",switch:"hoffmann-switch",origami:"origami-wave-classic",aeropress:"hoffmann-ap",chemex:"hoffmann-chemex",frenchpress:"hoffmann-fp",cuccumella:"cucc-trad",moka:"moka-hoff",ibrik:"ibrik-trad",jebena:"jebena-quotidiana",coldbrew:"coldbrew-classico",afa:"afa-base",gina:"gina-pourover"};
+
+// ===== L'ASSAGGIO LENTO =====
+// Dall'esercizio dell'uvetta di Jon Kabat-Zinn, portato sul caffè: qui il tempo lo dà la tazza che si raffredda.
+// Una frase per fase, poi lo schermo si fa scuro; nelle attese un colpo di legno chiama la fase successiva. Nessuna voce.
+const ASSAGGIO=[
+{k:"tocco",it:"Prendi una manciata di chicchi nel palmo. Guardali: il colore, la linea che li divide, quelli spezzati.",en:"Take a handful of beans in your palm. Look at them: the colour, the line that splits them, the broken ones."},
+{k:"tocco",it:"Chiudi la mano e scuotila vicino all'orecchio. Poi annusa il palmo, dove i chicchi sono stati.",en:"Close your hand and shake it near your ear. Then smell your palm, where the beans have been."},
+{k:"tocco",it:"Macina piano. Ascolta il suono che cambia, da sasso a sabbia. Annusa la polvere asciutta.",en:"Grind slowly. Listen to the sound change, from stone to sand. Smell the dry grounds."},
+{k:"tocco",it:"Prepara il caffè con la ricetta che conosci. Quando l'acqua tocca la polvere, avvicina il viso: l'aroma bagnato è già un altro caffè.",en:"Brew with the recipe you know. When the water touches the grounds, bring your face close: the wet aroma is already another coffee."},
+{k:"attesa",s:60,it:"La tazza è piena e bollente. Per un minuto, solo il naso.",en:"The cup is full and very hot. For one minute, only your nose."},
+{k:"tocco",it:"Primo sorso. Tienilo in bocca: dove si posa, quanto pesa, cosa lascia sulla lingua.",en:"First sip. Hold it in your mouth: where it settles, how heavy it is, what it leaves on your tongue."},
+{k:"attesa",s:180,it:"Adesso aspetta. Mentre si raffredda, la tazza cambia.",en:"Now wait. As it cools, the cup changes."},
+{k:"tocco",it:"Secondo sorso, tiepido. Cosa è comparso che prima mancava? Cosa è sparito?",en:"Second sip, warm. What has appeared that was missing before? What has gone?"},
+{k:"attesa",s:240,it:"Lascia che si raffreddi ancora.",en:"Let it cool further."},
+{k:"tocco",it:"Terzo sorso, quasi freddo. È ancora lo stesso caffè?",en:"Third sip, nearly cold. Is it still the same coffee?"},
+{k:"attesa",s:60,it:"Deglutisci e resta. Cosa rimane, e quando finisce.",en:"Swallow and stay. What remains, and when it ends."},
+{k:"parola",it:"Una parola sola, tua, per questa tazza.",en:"One word, yours, for this cup."}
+];
+
 // ===== MUSICA: risolutore + personalizzazione =====
 const MUSIC_KEY="cafausica_music";
 const getUserMusic=()=>LS.get(MUSIC_KEY)||{};
@@ -1366,7 +1407,7 @@ e("div",{style:{fontSize:15,color:T.textDim,marginTop:14,fontWeight:400}},author
 // o mentre si crea una ricetta. Con «Riduci movimento» attivo la tavola resta ferma.
 const SOGLIA_KEY="caf-soglia";
 const sogliaOggi=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
-const sogliaDovuta=()=>{const c=window.__caf||{};if(c.view==="brew"||c.view==="addrecipe"||c.view==="editrecipe")return false;return LS.get(SOGLIA_KEY)!==sogliaOggi();};
+const sogliaDovuta=()=>{const c=window.__caf||{};if(c.view==="brew"||c.view==="addrecipe"||c.view==="editrecipe"||c.view==="assaggio")return false;return LS.get(SOGLIA_KEY)!==sogliaOggi();};
 // Le tavole dell'ingresso: opere d'arte sul caffè a schermo pieno, con il titolo dentro l'immagine.
 // Passaggio dei messaggi di ventura: ogni opera scorre piano e si allarga, la successiva compare sopra mentre questa svanisce.
 // Ogni giorno si comincia da un'opera diversa.
@@ -1533,8 +1574,8 @@ try{if(view!=="home"&&!H.su){history.pushState({caf:1},"");H.su=true;}
 else if(view==="home"&&H.su){H.su=false;H.salta=true;history.back();}}catch(x){}},[view]);
 
 // Schermo acceso anche sulla pagina della ricetta (mentre pesi, macini, scaldi l'acqua); si spegne uscendo.
-useEffect(()=>{if(view==="recipe")wakeLockOn();else if(view!=="brew")wakeLockOff();},[view]);
-useEffect(()=>{let away=0;const on=()=>{if(document.visibilityState==="hidden"){away=Date.now();return;}if(!away)return;const t=Date.now()-away;away=0;const v=viewNow.current;if(t>=5*60*1000&&v!=="home"&&v!=="brew"&&v!=="addrecipe"&&goHome.current){goHome.current();try{window.scrollTo(0,0);}catch(x){}}};document.addEventListener("visibilitychange",on);return()=>document.removeEventListener("visibilitychange",on);},[]);
+useEffect(()=>{if(view==="recipe"||view==="assaggio")wakeLockOn();else if(view!=="brew")wakeLockOff();},[view]);
+useEffect(()=>{let away=0;const on=()=>{if(document.visibilityState==="hidden"){away=Date.now();return;}if(!away)return;const t=Date.now()-away;away=0;const v=viewNow.current;if(t>=5*60*1000&&v!=="home"&&v!=="brew"&&v!=="addrecipe"&&v!=="assaggio"&&goHome.current){goHome.current();try{window.scrollTo(0,0);}catch(x){}}};document.addEventListener("visibilitychange",on);return()=>document.removeEventListener("visibilitychange",on);},[]);
 const[selM,setSelM]=useState(null);
 const[selR,setSelR]=useState(null);
 const[cc,setCc]=useState(null);
@@ -1571,6 +1612,19 @@ const[advRoast,setAdvRoast]=useState(null);
 const[advProc,setAdvProc]=useState(null);
 const[advGoal,setAdvGoal]=useState(null);
 const[fromAdv,setFromAdv]=useState(false);
+const[glos,setGlos]=useState(null);
+const[gTop,setGTop]=useState(false);
+const[asI,setAsI]=useState(-1);
+const[asTesto,setAsTesto]=useState(true);
+const[asParola,setAsParola]=useState("");
+const asDim=useRef(null);
+useEffect(()=>{setGlos(null);if(view==="recipe"&&selR)setGTop(!!gustoGet(selR.id));},[view,selR&&selR.id]);
+// Assaggio lento: la frase resta leggibile per qualche secondo, poi si spegne; nelle attese il legno chiama la fase successiva
+useEffect(()=>{if(view!=="assaggio"||asI<0||asI>=ASSAGGIO.length)return;const f=ASSAGGIO[asI];setAsTesto(true);clearTimeout(asDim.current);
+let tA=null;if(f.k!=="parola")asDim.current=setTimeout(()=>setAsTesto(false),9000);
+if(f.k==="attesa")tA=setTimeout(()=>{try{legno();}catch(x){}NB({t:"haptic",k:"step"});try{navigator.vibrate&&navigator.vibrate(120);}catch(x){}setAsI(i=>i+1);},f.s*1000);
+return()=>{clearTimeout(asDim.current);clearTimeout(tA);};},[view,asI]);
+
 const[bkMsg,setBkMsg]=useState(null);
 const[caf,setCafRaw]=useState(()=>Object.assign({testo:"",origine:"",processo:"",tostatura:"",data:"",obiettivo:"",varieta:"",strumenti:[]},LS.get("il_mio_caffe")||{}));
 const setCaf=(patch)=>{setCafRaw(prev=>{const n=Object.assign({},prev,patch);LS.set("il_mio_caffe",n);return n;});};
@@ -1790,13 +1844,13 @@ const cafScan=()=>{setView("advisor");if(NATIVE)NB({t:"scanLabel",lang:lang});el
 
 // ===== CAROSELLO DEI METODI =====
 const CAR_FX={ibrik:"88%"};
-const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length}]);
+const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length},{id:"__assaggio",name:lang==="en"?"Slow tasting":"L'assaggio",img:null,n:null}]);
 const CAR_N=CAR.length;
-const nRic=n=>n+" "+(lang==="en"?(n===1?"recipe":"recipes"):(n===1?"ricetta":"ricette"));
+const nRic=n=>n===null?(lang==="en"?"a practice":"una pratica"):n+" "+(lang==="en"?(n===1?"recipe":"recipes"):(n===1?"ricetta":"ricette"));
 const carW=()=>{const sc=carRef.current;return sc&&sc.firstChild?(sc.firstChild.getBoundingClientRect().width||1):1;};
 const carScroll=()=>{const sc=carRef.current;if(!sc)return;const i=Math.max(0,Math.min(CAR_N-1,Math.round(sc.scrollLeft/carW())));if(i!==carI)setCarI(i);};
 const carGo=i=>{const sc=carRef.current;if(!sc)return;i=Math.max(0,Math.min(CAR_N-1,i));sc.scrollTo({left:i*carW(),behavior:"smooth"});setCarI(i);};
-const apriMetodo=id=>{setSelM(id);setView("method");try{window.scrollTo(0,0);}catch(x){}};
+const apriMetodo=id=>{if(id==="__assaggio"){setAsI(-1);setAsParola("");setView("assaggio");return;}setSelM(id);setView("method");try{window.scrollTo(0,0);}catch(x){}};
 
 // HOME
 if(view==="home")return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
@@ -1818,7 +1872,7 @@ e("div",{ref:carRef,className:"caf-car",onScroll:carScroll,style:{display:"flex"
 CAR.map((c,i)=>e("div",{key:c.id,style:{flex:"0 0 "+base,minWidth:0,scrollSnapAlign:"start",scrollSnapStop:"always"}},
 e("button",{onClick:()=>apriMetodo(c.id),"aria-label":c.name+", "+nRic(c.n),"data-metodo":c.id,style:{display:"block",width:"100%",height:H,padding:0,margin:0,border:"none",cursor:"pointer",background:"#0B0B0B",position:"relative",overflow:"hidden"}},
 c.img?e("img",{src:c.img,alt:"",loading:Math.abs(i-carI)<=carVis?"eager":"lazy",decoding:"async",draggable:false,style:{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:c.fx+" 50%"}})
-:e("img",{src:"icons/rituali-dark.png",alt:"",draggable:false,style:{position:"absolute",left:"50%",top:"50%",transform:"translate(-50%,-50%)",width:"44%",maxWidth:220}})),
+:e("div",{style:{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"0 10%"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:"clamp(30px,8vw,44px)",color:"#E4E3E0",lineHeight:1.15,textAlign:"center"}},lang==="en"?"Slow tasting":"L'assaggio lento"),e("div",{style:{width:36,height:1,background:"#6E6A66"}}),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:17,color:"#9A958F",textAlign:"center",lineHeight:1.5}},lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti"))),
 per>1?e("div",{style:{padding:"12px 14px 4px"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:21,fontWeight:600,color:T.text,lineHeight:1.2}},c.name),e("div",{style:{fontSize:15,color:T.textSec,marginTop:2}},nRic(c.n))):null))),
 freccia(-1),freccia(1),
 per===1?e("div",{ref:rulRef,className:"caf-rul","data-righello":"1",style:{display:"flex",alignItems:"baseline",gap:24,overflowX:"auto",whiteSpace:"nowrap",padding:"14px 0 2px"}},
@@ -1834,14 +1888,29 @@ e("div",{style:{flexShrink:0}},ICO.right(16)));})()),
 e(InstallaCard,{lang,place:"home"}),
 e("div",{style:wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",alignItems:"start",paddingTop:8}:null},
 hist.length>0&&e("div",{style:{padding:wide?"8px 16px 4px":"14px 16px 4px"}},e("div",{onClick:()=>setView("history"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12}},ICO.history(20),e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Your Brews":"I tuoi Brew")),e("div",{style:{fontSize:16,color:T.textSec}},hist.length+(lang==="en"?" saved":" salvati"))),e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
+e("div",{style:{padding:"4px 16px 6px"}},e("div",{onClick:()=>{setView("laboratorio");window.scrollTo(0,0);},"data-laboratorio":"1",style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
+e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},lang==="en"?"Workshop":"Laboratorio"),e("div",{style:{fontSize:16,color:T.textSec}},lang==="en"?"Grind · water · roasting · words · your recipes · backup":"Macinatura · acqua · tostatura · parole · ricette tue · backup")),
+e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
+),
+e("div",{style:{padding:"16px 20px 32px",textAlign:"center"}},e("div",{style:{fontSize:16,color:T.textDim+"99",marginTop:8,letterSpacing:2}},"Lu Cafausu")),
+);
+
+// LABORATORIO: gli strumenti per chi vuole andare a fondo
+if(view==="laboratorio"){const en=lang==="en";
+const voce=(titolo,sotto,go,k)=>e("div",{key:k,style:{padding:"4px 16px 6px"}},e("div",{onClick:go,"data-lab":k,style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},titolo),e("div",{style:{fontSize:16,color:T.textSec}},sotto)),e("div",{style:{marginLeft:"auto"}},ICO.right(16))));
+return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
+e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},en?"Workshop":"Laboratorio")),
+e("div",{style:{padding:"4px 0 28px"}},
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{onClick:()=>setView("grind"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
 e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Grind size":"Granulometria")),e("div",{style:{fontSize:16,color:T.textSec}},(lang==="en"?"Grinders · clicks · diagnostics":"Macinini · click · diagnostica"))),
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
 )),
+voce(en?"Water":"L'acqua",en?"What to look for on the bottle label":"Cosa leggere sull'etichetta della bottiglia",()=>{setView("acqua");window.scrollTo(0,0);},"acqua"),
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{onClick:()=>{setView("roast");window.scrollTo(0,0);},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
 e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Roasting at home":"Tostare in casa")),e("div",{style:{fontSize:16,color:T.textSec}},(lang==="en"?"In a pan · signs · rest":"In padella · segnali · riposo"))),
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
 )),
+voce(en?"The words of coffee":"Le parole del caffè",en?"Bloom, swirl, drawdown and the others":"Bloom, swirl, drawdown e le altre",()=>{setView("parole");window.scrollTo(0,0);},"parole"),
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{onClick:()=>{initForm(null);setView("addrecipe");},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer",border:"1px dashed "+T.accent}},
 ICO.plus(20),
 e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},(lang==="en"?"Create Your Recipe":"Crea la tua ricetta")),e("div",{style:{fontSize:16,color:T.textSec}},customR.length>0?customR.length+(customR.length===1?(lang==="en"?" custom recipe":" ricetta personale"):(lang==="en"?" custom recipes":" ricette personali")):(lang==="en"?"Add custom recipes":"Aggiungi ricette personalizzate"))),
@@ -1856,27 +1925,57 @@ e("label",{style:{flex:1,padding:"12px 10px",borderRadius:10,border:"1px solid "
 e("input",{type:"file",accept:".json,application/json,text/plain",onChange:importBackup,style:{display:"none"}}))
 ),
 bkMsg&&e("div",{style:{fontSize:16,color:bkMsg.ok?T.green:T.red,marginTop:10,lineHeight:1.5,fontWeight:600}},bkMsg.t)
-)),
-e("div",{style:{padding:"6px 16px"}},
-e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default",background:"linear-gradient(135deg,"+T.surface+" 0%,"+T.surfaceHi+" 100%)",border:"1px solid "+T.red+"44"}},
-e("div",{style:{fontSize:16,fontWeight:700,fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",color:T.accent,marginBottom:8,letterSpacing:0.5}},"Progetto aFA"),
-e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.6,marginBottom:10}},(lang==="en"?"No engine, no pressure. Just gravity. The aFA is a neo-cuccumella in ceramic: a manifesto-object that subtracts speed from coffee to return time to the word and the shared gesture.":"Nessun motore, nessuna pressione. Solo gravità. La aFA è una neo-cuccumella in ceramica: oggetto-manifesto che sottrae velocità al caffè per restituire tempo alla parola e al gesto condiviso.")),
-!NATIVE&&e("a",{href:"https://paypal.me/elleenne",target:"_blank",rel:"noopener",style:{display:"block",padding:"14px 20px",borderRadius:12,background:T.fill,color:T.onFill,fontWeight:700,fontSize:17,textAlign:"center",textDecoration:"none",marginBottom:8}},(lang==="en"?"Support the aFA project":"Sostieni il progetto aFA")),
-e("div",{style:{display:"flex",gap:8}},
-e("a",{href:"afa-manifesto.pdf",onClick:function(ev){ev.preventDefault();var base=window.location.href.replace(/\/[^\/]*$/,"/");window.open(base+"afa-manifesto.pdf","_blank");},rel:"noopener",style:{flex:1,display:"block",padding:"12px 10px",borderRadius:10,border:"1px solid "+T.red+"55",color:T.accent,fontWeight:600,fontSize:16,textAlign:"center",textDecoration:"none"}},(lang==="en"?"Read the Manifesto":"Leggi il Manifesto")),
-typeof navigator!=="undefined"&&navigator.share?e("button",{onClick:()=>{try{navigator.share({title:"The Cafausica Brew Guide",text:"Un gesto di sottrazione e cura.",url:NATIVE?"https://luiginegro-lang.github.io/cafausica/":window.location.href})}catch(x){}},style:{flex:1,padding:"12px 10px",borderRadius:10,border:"1px solid "+T.border,color:T.textSec,fontWeight:600,fontSize:16,background:"none",cursor:"pointer"}},(lang==="en"?"Share":"Condividi")):null,
-),
-),
-),
-),
-e("div",{style:{padding:"16px 20px 32px",textAlign:"center"}},e("div",{style:{fontSize:16,color:T.textDim+"99",marginTop:8,letterSpacing:2}},"Lu Cafausu"),
-e("div",{style:{display:"flex",justifyContent:"center",gap:16,marginTop:10}},
-e("a",{href:"https://lacolemon.org/",target:"_blank",rel:"noopener",style:{fontSize:16,color:T.textDim,textDecoration:"none",borderBottom:"1px solid "+T.textDim+"44"}},"Lac O Le Mon"),
-e("a",{href:"https://lucafausu.wordpress.com/",target:"_blank",rel:"noopener",style:{fontSize:16,color:T.textDim,textDecoration:"none",borderBottom:"1px solid "+T.textDim+"44"}},"Lu Cafausu"),
-),
-e("div",{style:{marginTop:14}},e("a",{href:"privacy.html",target:NATIVE?"_blank":undefined,rel:"noopener",style:{fontSize:16,color:T.textDim,textDecoration:"none",borderBottom:"1px solid "+T.textDim+"44"}},lang==="en"?"Privacy and contact":"Privacy e contatti")),
-),
-);
+))
+));}
+
+// L'ACQUA: valori dello standard SCA per l'acqua da caffè, tradotti nelle voci di un'etichetta italiana
+if(view==="acqua"){const en=lang==="en";
+const righe=en?[["Fixed residue at 180 °C","Between 75 and 250 mg/l, best near 150. This is roughly the total of dissolved minerals."],["Bicarbonates","Few, around 50 mg/l. Many bicarbonates switch off acidity and flatten the cup."],["Calcium","Roughly between 7 and 35 mg/l."],["pH","Between 6.5 and 7.5. No chlorine, no odour."]]:[["Residuo fisso a 180 °C","Tra 75 e 250 mg/l, meglio vicino a 150. È all'incirca la somma dei minerali disciolti."],["Bicarbonati","Pochi, intorno a 50 mg/l. Molti bicarbonati spengono l'acidità e appiattiscono la tazza."],["Calcio","Tra 7 e 35 mg/l circa."],["pH","Tra 6,5 e 7,5. Niente cloro, nessun odore."]];
+const p={fontSize:18,lineHeight:1.65,color:T.textSec,fontFamily:"'Literata',Georgia,serif",margin:"0 0 16px"};
+return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
+e("div",{style:S.hd},e("button",{onClick:()=>setView("laboratorio"),style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},en?"Water":"L'acqua")),
+e("div",{style:{padding:"6px 22px 32px"}},
+e("p",{style:{...p,color:T.text}},en?"A cup of coffee is almost all water: its minerals decide how much aroma and acidity reach the tongue.":"Una tazza di caffè è quasi tutta acqua: i suoi minerali decidono quanto aroma e quanta acidità arrivano alla lingua."),
+e("div",{style:{fontSize:15,color:T.accent,fontWeight:700,letterSpacing:1,margin:"8px 0 10px"}},en?"ON THE BOTTLE LABEL":"SULL'ETICHETTA DELLA BOTTIGLIA"),
+righe.map((r,i)=>e("div",{key:i,style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default",padding:16,marginBottom:10}},e("div",{style:{fontWeight:700,fontSize:17,marginBottom:4}},r[0]),e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55}},r[1]))),
+e("p",{style:{...p,marginTop:18}},en?"If the cup comes out flat and without acidity, change the water first: very often it is the water.":"Se la tazza esce piatta e senza acidità, prova prima a cambiare acqua: molto spesso è lei."),
+e("p",{style:p},en?"Water that is too poor, with a fixed residue under 50, gives sour and empty coffee; hard water gives dull coffee and scale in kettles and boilers.":"Un'acqua troppo povera, con residuo fisso sotto 50, dà caffè aspri e vuoti; un'acqua dura dà caffè opachi e il calcare nel bollitore."),
+e("div",{style:{fontSize:14,color:T.textDim,marginTop:10}},en?"Values from the SCA standard for coffee brewing water.":"Valori dello standard SCA per l'acqua da caffè.")));}
+
+// LE PAROLE DEL CAFFÈ
+if(view==="parole"){const en=lang==="en";const ks=Object.keys(GLOSSARIO).sort();
+return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
+e("div",{style:S.hd},e("button",{onClick:()=>setView("laboratorio"),style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},en?"The words of coffee":"Le parole del caffè")),
+e("div",{style:{padding:"6px 22px 32px"}},
+e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55,marginBottom:16}},en?"In the recipes these words are underlined with dots: tap them to read what they mean.":"Nelle ricette queste parole sono sottolineate a puntini: toccale per leggere cosa vogliono dire."),
+ks.map(k=>e("div",{key:k,style:{padding:"12px 0",borderBottom:"1px solid "+T.border}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:20,fontWeight:600,marginBottom:4}},k),e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55}},GLOSSARIO[k][en?1:0])))));}
+
+// L'ASSAGGIO LENTO
+if(view==="assaggio"){const en=lang==="en";const N=ASSAGGIO.length;const f=asI>=0&&asI<N?ASSAGGIO[asI]:null;
+const nero="#0B0B0B",chiaro="#E4E3E0",grigio="#9A958F";
+const esci=()=>{setAsI(-1);setAsParola("");home();};
+const avanti=()=>{if(!f)return;if(f.k==="tocco"){setAsI(asI+1);return;}if(f.k==="attesa"){setAsTesto(true);clearTimeout(asDim.current);asDim.current=setTimeout(()=>setAsTesto(false),6000);}};
+const conserva=()=>{const w=asParola.trim();if(w){const d=new Date();sH([{id:Date.now(),recipeName:en?"Slow tasting":"L'assaggio lento",method:"__assaggio",assaggio:true,parolaMia:w,rating:0,date:d.toLocaleDateString("it-IT"),time:d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},...hist].slice(0,200));}setAsI(N);};
+const frase={fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(24px,6.4vw,34px)",lineHeight:1.45,color:chiaro,textAlign:"center",maxWidth:560,margin:"0 auto",padding:"0 28px",transition:"opacity 1.6s ease"};
+const btn={padding:"14px 28px",borderRadius:30,border:"1px solid "+grigio,background:"none",color:chiaro,fontSize:17,fontFamily:"inherit",cursor:"pointer"};
+return e("div",{"data-assaggio":"1",onClick:avanti,style:{position:"fixed",inset:0,background:nero,color:chiaro,display:"flex",flexDirection:"column",justifyContent:"center",zIndex:40,userSelect:"none",WebkitUserSelect:"none"}},
+e("button",{onClick:ev=>{ev.stopPropagation();esci();},"aria-label":en?"Close":"Chiudi","data-back":"1",style:{position:"absolute",top:"calc(14px + env(safe-area-inset-top))",left:14,width:44,height:44,border:"none",background:"none",color:grigio,fontSize:28,cursor:"pointer"}},"\u00D7"),
+asI<0?e("div",{style:{textAlign:"center",padding:"0 28px"}},
+e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:"clamp(30px,8vw,44px)",marginBottom:22}},en?"Slow tasting":"L'assaggio lento"),
+e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:18,lineHeight:1.65,color:"#C9C6C1",maxWidth:520,margin:"0 auto 14px"}},en?"A cup, the time it takes to cool, the phone resting on the table. Each phase is a single sentence, then the screen goes dark. When you are ready, touch the screen; in the waits the coffee decides, and a knock of wood calls you.":"Una tazza, il tempo che impiega a raffreddarsi, il telefono appoggiato sul tavolo. Ogni fase è una frase sola, poi lo schermo si fa scuro. Quando sei pronto tocca lo schermo; nelle attese decide il caffè, e un colpo di legno ti chiama."),
+e("div",{style:{fontSize:15,lineHeight:1.6,color:grigio,maxWidth:520,margin:"0 auto 30px"}},en?"You need whole beans, your grinder, your brewer and about fifteen minutes. It comes from Jon Kabat-Zinn's raisin exercise; here the cup that cools keeps the time.":"Ti servono chicchi interi, il macinino, il tuo metodo e circa quindici minuti. Nasce dall'esercizio dell'uvetta di Jon Kabat-Zinn; qui a dare il tempo è la tazza che si raffredda."),
+e("button",{"data-comincia":"1",onClick:ev=>{ev.stopPropagation();try{audioUnlock();suonoCarica();}catch(x){}setAsParola("");setAsI(0);},style:btn},en?"Begin":"Comincia"))
+:f&&f.k!=="parola"?e("div",{key:asI,style:{...frase,opacity:asTesto?1:0.12}},en?f.en:f.it)
+:f?e("div",{style:{textAlign:"center"},onClick:ev=>ev.stopPropagation()},
+e("div",{style:{...frase,marginBottom:28}},en?f.en:f.it),
+e("input",{value:asParola,onChange:ev=>setAsParola(ev.target.value.slice(0,40)),autoFocus:true,"aria-label":en?"Your word":"La tua parola",style:{width:"min(80vw,360px)",padding:"12px 4px",border:"none",borderBottom:"1px solid "+grigio,background:"none",color:chiaro,fontSize:26,fontFamily:"'Literata',Georgia,serif",textAlign:"center",outline:"none"}}),
+e("div",{style:{marginTop:30,display:"flex",gap:12,justifyContent:"center"}},e("button",{onClick:conserva,"data-conserva":"1",style:btn},asParola.trim()?(en?"Keep it":"Conserva"):(en?"No word":"Nessuna parola"))))
+:e("div",{style:{textAlign:"center",padding:"0 28px"}},
+e("div",{style:{...frase,marginBottom:18}},en?"Only now, if you like, read the notes on the label.":"Solo adesso, se vuoi, leggi le note sull'etichetta."),
+asParola.trim()?e("div",{style:{fontSize:15,color:grigio,marginBottom:28}},en?"Your word stays in your diary.":"La tua parola resta nel tuo diario."):e("div",{style:{height:28}}),
+e("button",{onClick:ev=>{ev.stopPropagation();esci();},style:btn},en?"Done":"Fine")),
+f&&f.k==="attesa"?e("button",{onClick:ev=>{ev.stopPropagation();setAsI(asI+1);},"aria-label":en?"Skip the wait":"Salta l'attesa",style:{position:"absolute",right:14,bottom:"calc(18px + env(safe-area-inset-bottom))",width:44,height:44,border:"none",background:"none",color:"#4A4744",fontSize:26,cursor:"pointer"}},"\u203A"):null,
+f?e("div",{style:{position:"absolute",left:0,right:0,bottom:"calc(30px + env(safe-area-inset-bottom))",display:"flex",justifyContent:"center",gap:7}},ASSAGGIO.map((x,i)=>e("span",{key:i,style:{width:5,height:5,borderRadius:3,background:i<=asI?"#6E6A66":"#2A2826"}}))):null);}
 
 // IL TUO CAFFÈ (sostituisce "Trova la tua ricetta")
 if(view==="advisor"){
@@ -1936,10 +2035,11 @@ e("button",{onClick:()=>{setCaf({testo:"",origine:"",processo:"",tostatura:"",da
 }
 
 // METHOD
-if(view==="method"){const isRiti=selM==="__riti";const mo=isRiti?{name:(lang==="en"?"Rituals":"Rituali"),icon:null}:mObj(selM);const recs=isRiti?ALL_R.filter(r=>r.rito):ALL_R.filter(r=>r.method===selM&&!r.rito);return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
+if(view==="method"){const isRiti=selM==="__riti";const mo=isRiti?{name:(lang==="en"?"Rituals":"Rituali"),icon:null}:mObj(selM);const recs=isRiti?ALL_R.filter(r=>r.rito):ALL_R.filter(r=>r.method===selM&&!r.rito).sort((a,b)=>(b.id===STARTER[selM]?1:0)-(a.id===STARTER[selM]?1:0));return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},recs.length+(recs.length===1?(lang==="en"?" recipe":" ricetta"):(lang==="en"?" recipes":" ricette")))),
 e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.style.display="none";},style:{display:"block",width:"min(100%, 62vh)",aspectRatio:"1 / 1",height:"auto",margin:"0 auto",objectFit:"cover"}}),
 e("div",{style:{padding:20,...(wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",columnGap:14,alignItems:"start"}:{})}},recs.map(r=>e("div",{key:r.id,onClick:()=>{setSelR(r);setCc(r.baseCoffee);setFromAdv(false);setView("recipe");},style:S.cd},
+!isRiti&&r.id===STARTER[selM]&&e("div",{"data-comincia-qui":"1",style:{fontSize:14,color:T.accent,fontWeight:700,letterSpacing:1.5,marginBottom:6}},lang==="en"?"TO BEGIN":"PER COMINCIARE"),
 e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start",marginBottom:6}},e("h3",{style:{fontWeight:700,fontSize:TF.md(),fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",flex:1,paddingRight:8,lineHeight:1.25}},rName(r,lang)),r.custom&&e("span",{style:{fontSize:16,background:T.accent+"33",color:T.accent,padding:"2px 8px",borderRadius:8,fontWeight:700,marginRight:6}},"TUA"),e("span",{style:S.pl},r.clicks+" click")),
 isRiti&&e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,marginBottom:4}},mObj(r.method)?.name),e("div",{style:{fontSize:TF.bMd(),color:T.textSec,marginBottom:8,lineHeight:1.5}},(lang==="en"?enDesc(r):r.description)),
 e("div",{style:{display:"flex",gap:14,flexWrap:"wrap",fontSize:16,color:T.textDim,alignItems:"center"}},e("span",null,r.baseCoffee+"g"),e("span",null,r.baseWater+"ml"),e("span",null,"1:"+(r.baseWater/r.baseCoffee).toFixed(1)),e("span",null,r.temperature>0?r.temperature+"°C":(lang==="en"?"Cold":"Fredda")),e("span",null,r.rito?(lang==="en"?"no timer":"senza timer"):"~"+fmt(tTime(r))),
@@ -1954,7 +2054,7 @@ e("div",{style:S.hd},e("button",{onClick:()=>setView(fromAdv?"advisor":"method")
 e("div",{style:{padding:20,...(wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",columnGap:28,alignItems:"start"}:{})}},
 e("div",null,
 e("div",{style:{textAlign:"center",marginBottom:14}},e("div",{style:{fontSize:16,color:T.textSec,fontWeight:500,letterSpacing:0.5}},authorLine(sc.author,lang)),selR.vedi&&e("a",{href:selR.vedi.url,target:"_blank",rel:"noopener","data-vedi":"1",style:{display:"inline-block",marginTop:8,fontSize:16,color:T.accent,fontWeight:600,textDecoration:"none",borderBottom:"1px solid "+T.accent+"55"}},(ren?selR.vedi.en:selR.vedi.it)+" ↗")),
-!sc.rito&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"recipe"}),
+!sc.rito&&gTop&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"recipe"}),
 (rliv>=1&&!ricordi.p)&&e("button",{onClick:()=>setRicordi({...ricordi,p:true}),"data-ricordi":"p",style:ricBtn},ren?("You have made it "+rn+" times. Do you remember water, temperature and grind? Tap to see them."):("L'hai già fatta "+rn+" volte. Ricordi acqua, temperatura e macinatura? Tocca per vederli.")),
 !(rliv>=1&&!ricordi.p)&&e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,background:T.surfaceHi,cursor:"default"}},
 e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,letterSpacing:2,marginBottom:12,textAlign:"center"}},lang==="en"?"PARAMETERS":"PARAMETRI"),
@@ -1982,7 +2082,7 @@ e("div",{style:{fontSize:16,color:T.textDim,fontWeight:600,letterSpacing:1,margi
 (rliv>=2&&!ricordi.s)?e("button",{onClick:()=>setRicordi({...ricordi,s:true}),"data-ricordi":"s",style:ricBtn},ren?"Do you remember the steps? Tap to see them.":"Ricordi i passi? Tocca per vederli."):sc.steps.map((st,i)=>{cW+=st.waterAdd;return e("div",{key:i,style:{display:"flex",gap:10,marginBottom:8}},
 e("div",{style:{width:30,height:30,borderRadius:15,background:T.surfaceHi,border:"2px solid "+T.accentDim,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,fontWeight:700,color:T.accent,flexShrink:0,marginTop:2}},i+1),
 e("div",{style:{flex:1}},
-e("div",{style:{fontSize:TF.bLg(),lineHeight:1.5,marginBottom:3}},scaleText(lang==="en"&&selR?enStep(selR,i):st.text,sc.mult)),
+e("div",{style:{fontSize:TF.bLg(),lineHeight:1.5,marginBottom:3}},glossa(scaleText(lang==="en"&&selR?enStep(selR,i):st.text,sc.mult),k=>setGlos(k))),
 e("div",{style:{display:"flex",gap:10,flexWrap:"wrap"}},
 st.waterAdd>0&&e("span",{style:{fontSize:17,fontWeight:700,color:T.accent}},"+"+(st.waterAdd%1===0?st.waterAdd:st.waterAdd.toFixed(1))+"ml → "+(cW%1===0?cW:cW.toFixed(1))+"ml"),
 st.duration>0&&e("span",{style:{fontSize:17,color:T.textDim,fontWeight:600}},fmt(st.duration)),
@@ -1990,6 +2090,11 @@ st.duration>0&&e("span",{style:{fontSize:17,color:T.textDim,fontWeight:600}},fmt
 ),
 );})
 )),
+!sc.rito&&!gTop&&e("div",{style:{padding:"0 20px"}},e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"recipe"})),
+glos&&GLOSSARIO[glos]&&e("div",{onClick:()=>setGlos(null),"data-glossa-box":"1",style:{position:"fixed",left:12,right:12,bottom:"calc(16px + env(safe-area-inset-bottom))",zIndex:50,maxWidth:560,margin:"0 auto",background:T.surface,border:"2px solid "+T.accent,borderRadius:14,padding:"14px 18px",boxShadow:"0 10px 30px rgba(0,0,0,0.35)",cursor:"pointer"}},
+e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:20,fontWeight:600,marginBottom:4}},glos),
+e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55}},GLOSSARIO[glos][lang==="en"?1:0]),
+e("div",{style:{fontSize:13,color:T.textDim,marginTop:8}},lang==="en"?"Tap to close":"Tocca per chiudere")),
 e("div",{style:{height:28}}),
 ),
 );}
@@ -2129,9 +2234,9 @@ e("div",{style:{flex:1}},
 e("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:3}},mo&&Ic(mo.icon,22),e("span",{style:{fontWeight:700,fontSize:17}},h.recipeName)),
 e("div",{style:{fontSize:16,color:T.textSec}},h.date+" · "+h.time),
 ),
-e("div",{style:{display:"flex",gap:2}},[1,2,3,4,5].map(s=>ICO.star(22,s<=h.rating?T.accent:"transparent",s<=h.rating?T.accent:T.textDim))),
+!h.assaggio&&e("div",{style:{display:"flex",gap:2}},[1,2,3,4,5].map(s=>ICO.star(22,s<=h.rating?T.accent:"transparent",s<=h.rating?T.accent:T.textDim))),
 ),
-e("div",{style:{display:"flex",gap:8,marginTop:8,fontSize:16,color:T.textDim}},h.coffee+"g · "+h.water+"ml · "+h.clicks+" click"+(h.temperature>0?" · "+h.temperature+"°C":"")),
+h.assaggio?e("div",{style:{marginTop:8,fontSize:20,color:T.text,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic"}},"\u00AB"+h.parolaMia+"\u00BB"):e("div",{style:{display:"flex",gap:8,marginTop:8,fontSize:16,color:T.textDim}},h.coffee+"g · "+h.water+"ml · "+h.clicks+" click"+(h.temperature>0?" · "+h.temperature+"°C":"")),
 h.notes&&e("div",{style:{marginTop:6,fontSize:16,color:T.textSec}},'"'+h.notes+'"'),
 h.parola&&h.parola.r&&e("div",{style:{marginTop:4,fontSize:15,color:T.textSec}},(lang==="en"?"Looked for: ":"Cercato: ")+"\u00AB"+h.parola.f+"\u00BB \u00B7 "+(h.parola.r==="si"?(lang==="en"?"found":"trovato"):h.parola.r==="no"?(lang==="en"?"not found":"non trovato"):((lang==="en"?"found: ":"trovato: ")+(h.parola.a||"\u2026")))),
 h.sorsoFrase&&e("div",{style:{marginTop:4,fontSize:16,color:T.accent,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif"}},h.sorsoFrase),
@@ -2216,10 +2321,21 @@ P.map((t,i)=>e("p",{key:i,style:{fontSize:19,lineHeight:1.65,color:i===0?T.text:
 e("div",{"data-righe":"1",style:{margin:"6px 0 22px",padding:"16px 0 4px",borderTop:"1px solid "+T.border}},(en?["It is for making coffee. The rest comes with practice.","It works offline and without an account: what you write stays on your phone, except the sip, if you choose to send it.","No notifications calling you back, no scores, no rankings.","Taste is found together: a word becomes everyone's when others find it in the cup.","Some parts serve no purpose. That is deliberate."]:["Serve a fare il caffè. Il resto arriva con la pratica.","Funziona senza rete e senza account: quello che scrivi resta sul tuo telefono, tranne il sorso, se scegli di inviarlo.","Niente notifiche che richiamano, punteggi o classifiche.","Il gusto si trova insieme: una parola diventa di tutti quando altri la ritrovano nella tazza.","Alcune parti non servono a niente. È voluto."]).map((r,i)=>e("div",{key:i,style:{fontSize:17,lineHeight:1.55,color:T.text,margin:"0 0 10px"}},r))),
 e("div",{"data-dedica":"1",style:{fontSize:16,lineHeight:1.6,color:T.textSec,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",margin:"0 0 22px"}},en?"The word to look for in the cup, and the question that comes before the answer, grow out of Kenneth Liberman's research on coffee tasters and on the debates of Tibetan monks. To Kenneth, a friend to whom the whole coffee community owes a great deal.":"La parola da cercare nella tazza e la domanda che viene prima della risposta nascono dalle ricerche di Kenneth Liberman su chi assaggia il caffè e sui dibattiti dei monaci tibetani. A Kenneth, amico a cui tutta la comunità del caffè deve molto."),
 e(InstallaCard,{lang,place:"cafausica"}),
-e("a",{href:"afa-manifesto.pdf",onClick:function(ev){ev.preventDefault();var base=window.location.href.replace(/\/[^\/]*$/,"/");window.open(base+"afa-manifesto.pdf","_blank");},rel:"noopener",style:{display:"block",padding:"13px 10px",borderRadius:10,border:"1px solid "+T.red+"55",color:T.accent,fontWeight:600,fontSize:16,textAlign:"center",textDecoration:"none",margin:"8px 0 22px"}},en?"The aFA manifesto (PDF, in Italian)":"Il manifesto della aFA (PDF)"),
+e("div",{style:{margin:"8px 0 22px"}},
+e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default",background:"linear-gradient(135deg,"+T.surface+" 0%,"+T.surfaceHi+" 100%)",border:"1px solid "+T.red+"44"}},
+e("div",{style:{fontSize:16,fontWeight:700,fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",color:T.accent,marginBottom:8,letterSpacing:0.5}},"Progetto aFA"),
+e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.6,marginBottom:10}},(lang==="en"?"No engine, no pressure. Just gravity. The aFA is a neo-cuccumella in ceramic: a manifesto-object that subtracts speed from coffee to return time to the word and the shared gesture.":"Nessun motore, nessuna pressione. Solo gravità. La aFA è una neo-cuccumella in ceramica: oggetto-manifesto che sottrae velocità al caffè per restituire tempo alla parola e al gesto condiviso.")),
+!NATIVE&&e("a",{href:"https://paypal.me/elleenne",target:"_blank",rel:"noopener",style:{display:"block",padding:"14px 20px",borderRadius:12,background:T.fill,color:T.onFill,fontWeight:700,fontSize:17,textAlign:"center",textDecoration:"none",marginBottom:8}},(lang==="en"?"Support the aFA project":"Sostieni il progetto aFA")),
+e("div",{style:{display:"flex",gap:8}},
+e("a",{href:"afa-manifesto.pdf",onClick:function(ev){ev.preventDefault();var base=window.location.href.replace(/\/[^\/]*$/,"/");window.open(base+"afa-manifesto.pdf","_blank");},rel:"noopener",style:{flex:1,display:"block",padding:"12px 10px",borderRadius:10,border:"1px solid "+T.red+"55",color:T.accent,fontWeight:600,fontSize:16,textAlign:"center",textDecoration:"none"}},(lang==="en"?"Read the Manifesto":"Leggi il Manifesto")),
+typeof navigator!=="undefined"&&navigator.share?e("button",{onClick:()=>{try{navigator.share({title:"The Cafausica Brew Guide",text:"Un gesto di sottrazione e cura.",url:NATIVE?"https://luiginegro-lang.github.io/cafausica/":window.location.href})}catch(x){}},style:{flex:1,padding:"12px 10px",borderRadius:10,border:"1px solid "+T.border,color:T.textSec,fontWeight:600,fontSize:16,background:"none",cursor:"pointer"}},(lang==="en"?"Share":"Condividi")):null,
+),
+),
+),
 e("div",{style:{display:"flex",justifyContent:"center",gap:16}},
 e("a",{href:"https://lucafausu.wordpress.com/",target:"_blank",rel:"noopener",style:lk},"Lu Cafausu"),
 e("a",{href:"https://lacolemon.org/",target:"_blank",rel:"noopener",style:lk},"Lac O Le Mon")),
+e("div",{style:{textAlign:"center",marginTop:14}},e("a",{href:"privacy.html",target:NATIVE?"_blank":undefined,rel:"noopener",style:lk},en?"Privacy and contact":"Privacy e contatti")),
 e("div",{style:{fontSize:13,lineHeight:1.55,color:T.textDim,margin:"28px 0 0"}},e("div",{style:{fontWeight:700,marginBottom:6}},en?"Entrance plates":"Tavole dell'ingresso"),TAVOLE.map((T_,i)=>e("div",{key:i,style:{marginBottom:3}},ROMANI[i]+". "+(en?T_.le:T_.l)+".")),e("div",{style:{marginTop:6}},en?"All works are in the public domain.":"Tutte le opere sono di pubblico dominio.")),
 e("div",{style:{fontSize:14,color:T.textDim,textAlign:"center",margin:"26px 0 32px"}},en?"CAFAUSICA is a trademark filed in Italy.":"CAFAUSICA è un marchio depositato.")));}
 if(view==="roast"){const en=lang==="en";
@@ -2239,7 +2355,7 @@ const R=en?[
 ["Due idee del tempo","Nella cerimonia etiope il caffè si tosta, si macina e si beve subito, davanti agli ospiti: la freschezza fa parte del rito. Nello specialty si aspetta il riposo. Nessuna delle due è sbagliata: misurano cose diverse."]
 ];
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},(en?"Roasting at home":"Tostare in casa"))),
+e("div",{style:S.hd},e("button",{onClick:()=>setView("laboratorio"),style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},(en?"Roasting at home":"Tostare in casa"))),
 e("div",{style:{padding:20}},
 R.map(([h,t],i)=>e("div",{key:i,style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default"}},
 e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,marginBottom:8}},h),
@@ -2247,7 +2363,7 @@ e("div",{style:{fontSize:17,color:T.textSec,lineHeight:1.55}},t))),
 e("div",{style:{height:28}})));}
 
 if(view==="grind")return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},(lang==="en"?"Grind size":"Granulometria"))),
+e("div",{style:S.hd},e("button",{onClick:()=>setView("laboratorio"),style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},(lang==="en"?"Grind size":"Granulometria"))),
 e("div",{style:{padding:20}},
 e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default"}},
 e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,marginBottom:12}},(lang==="en"?"Grinder references":"Riferimenti macinini")),
