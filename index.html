@@ -657,12 +657,12 @@ const CAF_PROCESSI=[
 ["lavato","Lavato","Washed",["washed","lavato","lavata","wet process"]],
 ["honey","Honey","Honey",["honey","miele","pulped natural","semi-washed","semilavato","semi lavato"]],
 ["naturale","Naturale","Natural",["natural","naturale","dry process","sun dried","sun-dried"]],
-["anaerobico","Anaerobico o fermentato","Anaerobic or fermented",["anaerob","carbonic","carbonica","macerazione","maceration","fermentat","fermented","thermal shock","shock termico","yeast","lievit","lactic","lattic","koji"]],
+["anaerobico","Anaerobico o fermentato","Anaerobic or fermented",["anaerob","carbonic","carbonica","macerazione","maceration","thermal shock","shock termico","yeast","lievit","lactic","lattic","koji"]],
 ["cofermentato","Cofermentato o infuso","Co-fermented or infused",["coferment","co-ferment","co ferment","infus"]]
 ];
 const CAF_TOSTATURE=[["chiara","Chiara","Light"],["media","Media","Medium"],["scura","Scura","Dark"]];
 const CAF_OBIETTIVI=[["chiarezza","Chiarezza e acidità","Clarity and acidity"],["equilibrio","Equilibrio","Balance"],["corpo","Corpo","Body"],["freddo","Freddo","Cold"]];
-const CAF_VARIETA=["gesha","geisha","sidra","pink bourbon","wush wush","sl28","sl34","pacamara","laurina","eugenioides","maragogype","typica","bourbon","caturra","catuai","castillo","74110","74158","heirloom"];
+const CAF_VARIETA=["gesha","geisha","sidra","pink bourbon","wush wush","sl28","sl34","pacamara","laurina","java","chiroso","eugenioides","maragogype","typica","bourbon","caturra","catuai","castillo","74110","74158","heirloom"];
 const CAF_MESI={gen:1,jan:1,feb:2,mar:3,apr:4,mag:5,may:5,giu:6,jun:6,lug:7,jul:7,ago:8,aug:8,set:9,sep:9,ott:10,oct:10,nov:11,dic:12,dec:12};
 
 const cafGiorni=(iso)=>{if(!iso)return null;const d=new Date(iso+"T12:00:00");if(isNaN(d))return null;return Math.floor((Date.now()-d.getTime())/86400000);};
@@ -678,14 +678,14 @@ if(/\b(dark|scur[ao]|french roast|italian roast)\b/.test(t))out.tostatura="scura
 else if(/\b(light|chiar[ao]|nordic|filter roast)\b/.test(t))out.tostatura="chiara";
 else if(/\b(medium|medi[ao]|omni)\b/.test(t))out.tostatura="media";
 let data=null,m;
+const re2=/\b(\d{4})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\b/g;
+while(!data&&(m=re2.exec(t)))data=cafIso(+m[1],+m[2],+m[3]);
 const re1=/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/g;
 while(!data&&(m=re1.exec(t)))data=cafIso(+m[3],+m[2],+m[1]);
-const re2=/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g;
-while(!data&&(m=re2.exec(t)))data=cafIso(+m[1],+m[2],+m[3]);
 const re3=/\b(\d{1,2})\s*(gen|feb|mar|apr|mag|may|giu|jun|lug|jul|ago|aug|set|sep|ott|oct|nov|dic|dec)[a-z]*\.?\s*(\d{2,4})?\b/g;
 while(!data&&(m=re3.exec(t))){const now=new Date();data=cafIso(m[3]?+m[3]:now.getFullYear(),CAF_MESI[m[2]],+m[1]);}
 if(data)out.data=data;
-const v=CAF_VARIETA.find(k=>t.indexOf(k)>=0);if(v)out.varieta=v.charAt(0).toUpperCase()+v.slice(1);
+const v=CAF_VARIETA.find(k=>t.indexOf(k)>=0&&!(k==="java"&&out.origine==="indonesia"));if(v)out.varieta=/^sl\d/.test(v)?v.toUpperCase():v.replace(/\b[a-z]/g,c=>c.toUpperCase());
 return out;
 };
 
@@ -743,8 +743,8 @@ if(caf.tostatura==="chiara"){dT+=1;dC-=1;}
 if(caf.tostatura==="scura"){dT-=4;dC+=2;note.push(en?"Dark roasts turn bitter easily: cooler water and a coarser grind.":"Le tostature scure diventano amare facilmente: acqua più fresca e macinatura più grossa.");}
 const p=caf.processo;
 if(p==="honey")dT-=1;
-if(p==="naturale"){dT-=2;dC+=1;note.push(en?"Naturals extract fast: cooler water and a slightly coarser grind avoid heavy notes.":"I naturali estraggono in fretta: acqua più fresca e macinatura un po' più grossa evitano note pesanti.");}
-if(p==="anaerobico"){dT-=3;dC+=1;note.push(en?"Heavy fermentations turn boozy and bitter quickly: cooler water, gentle agitation.":"Le fermentazioni spinte diventano presto alcoliche e amare: acqua più fresca e mano leggera quando agiti.");}
+if(p==="naturale"){const ch=caf.tostatura==="chiara";dT-=(ch?1:2);dC+=1;note.push(ch?(en?"Naturals extract fast: a slightly coarser grind avoids heavy notes. On a light roast the water stays hot.":"I naturali estraggono in fretta: una macinatura un po' più grossa evita note pesanti. Su una tostatura chiara l'acqua resta calda."):(en?"Naturals extract fast: cooler water and a slightly coarser grind avoid heavy notes.":"I naturali estraggono in fretta: acqua più fresca e macinatura un po' più grossa evitano note pesanti."));}
+if(p==="anaerobico"){const ch=caf.tostatura==="chiara";dT-=(ch?2:3);dC+=1;note.push(ch?(en?"Heavy fermentations turn boozy quickly, so a gentle hand when you stir. On a light roast the water stays hot: if the cup comes out flat, raise it by 2 degrees.":"Le fermentazioni spinte diventano presto alcoliche: mano leggera quando agiti. Su una tostatura chiara l'acqua resta calda: se la tazza esce piatta, alzala di 2 gradi."):(en?"Heavy fermentations turn boozy and bitter quickly: cooler water, gentle agitation.":"Le fermentazioni spinte diventano presto alcoliche e amare: acqua più fresca e mano leggera quando agiti."));}
 if(p==="cofermentato"){dT-=4;dC+=1;note.push(en?"Co-fermented and infused coffees: cool water and little agitation keep the added aroma in check and let the coffee speak.":"Cofermentati e infusi: acqua fresca e poca agitazione tengono a bada l'aroma aggiunto e lasciano parlare il caffè.");}
 if(p==="lavato"&&caf.tostatura==="chiara")note.push(en?"A light washed coffee takes very hot water: that is where florals and citrus come out.":"Un lavato chiaro regge acqua molto calda: è lì che escono floreale e agrumi.");
 const o=cafOrig(caf.origine);
@@ -754,6 +754,7 @@ const g=cafGiorni(caf.data);
 if(g!==null&&g>=0){
 if(g<4)note.push(en?("Roasted "+g+" days ago: still full of gas. Lengthen the bloom by 15–20 seconds and pour more slowly."):("Tostato da "+g+" giorni: ancora pieno di gas. Allunga il bloom di 15–20 secondi e versa più piano."));
 else if(g<8)note.push(en?(g+" days from roast: nearly ready, the bloom will still foam a lot."):(g+" giorni dalla tostatura: quasi pronto, il bloom farà ancora molta schiuma."));
+else if(g<14&&caf.tostatura==="chiara")note.push(en?(g+" days from roast: young for a light roast, it may still taste closed. It usually opens between the second and the fourth week."):(g+" giorni dalla tostatura: per una tostatura chiara è ancora giovane e può sembrare chiuso. Di solito si apre tra la seconda e la quarta settimana."));
 else if(g<=35)note.push(en?(g+" days from roast: right in its best window."):(g+" giorni dalla tostatura: è nella sua finestra migliore."));
 else if(g<=60){dC-=1;note.push(en?(g+" days from roast: aroma is starting to fade; I made the grind a little finer."):(g+" giorni dalla tostatura: l'aroma comincia a calare; ho reso la macinatura un po' più fine."));}
 else{dC-=2;note.push(en?("More than two months from roast: expect a less fragrant cup; I made the grind finer to compensate."):("Più di due mesi dalla tostatura: aspettati una tazza meno profumata; ho reso la macinatura più fine per compensare."));}
@@ -768,6 +769,55 @@ if(dC!==0)head.push(en?("Grind "+Math.abs(dC)+" click"+(Math.abs(dC)>1?"s ":" ")
 return {dT:realT,dC:dC,newT:newT,clicks:Math.max(1,(r.clicks||0)+dC),microns:Math.max(100,(r.microns||0)+dC*30),note:head.concat(note)};
 };
 
+
+// ===== COSA ASPETTARTI IN TAZZA =====
+// Quello che lavorazione, origine, varietà e tostatura lasciano prevedere. Poi decide la tazza.
+const CAF_ASP_PROC={
+lavato:["Lavato: tazza pulita e trasparente, acidità netta, aromi che si distinguono uno per uno.","Washed: a clean, transparent cup, clear acidity, aromas you can tell apart one by one."],
+honey:["Honey: più dolcezza e corpo di un lavato, frutta matura, acidità più morbida.","Honey: more sweetness and body than a washed coffee, ripe fruit, softer acidity."],
+naturale:["Naturale: frutta matura o secca, dolcezza piena, corpo rotondo, a volte un'ombra di vino.","Natural: ripe or dried fruit, full sweetness, a round body, sometimes a shadow of wine."],
+anaerobico:["Fermentazione spinta: aromi intensi e insoliti, frutta fermentata, vino, spezie. Può essere sorprendente o eccessivo, e cambia molto con l'acqua e la macinatura.","Heavy fermentation: intense, unusual aromas, fermented fruit, wine, spice. It can be surprising or too much, and it changes a lot with water and grind."],
+cofermentato:["Cofermentato o infuso: arriva prima il profumo aggiunto, frutta, spezie o fiori; il caffè sotto va cercato con pazienza.","Co-fermented or infused: the added aroma comes first, fruit, spice or flowers; the coffee underneath takes patience to find."]
+};
+const CAF_ASP_FAM={
+floreale:["fiori bianchi, agrumi, una sensazione di tè","white flowers, citrus, a tea-like feel"],
+fruttato:["frutti rossi, agrumi, succosità","red fruit, citrus, juiciness"],
+cioccolato:["cioccolato, frutta secca, poca acidità","chocolate, nuts, little acidity"],
+equilibrato:["caramello, frutta, acidità media","caramel, fruit, medium acidity"]
+};
+const CAF_ASP_VAR={
+gesha:["gelsomino, bergamotto, tè","jasmine, bergamot, tea"],geisha:["gelsomino, bergamotto, tè","jasmine, bergamot, tea"],
+sidra:["molto aromatica, fiori e frutta","very aromatic, flowers and fruit"],
+"pink bourbon":["frutta a polpa gialla, agrumi dolci, a volte fiori","stone fruit, sweet citrus, sometimes flowers"],
+"wush wush":["frutta scura, spezie, corpo pieno","dark fruit, spice, full body"],
+sl28:["acidità viva, ribes nero, pompelmo","bright acidity, blackcurrant, grapefruit"],sl34:["acidità viva, ribes nero, pompelmo","bright acidity, blackcurrant, grapefruit"],
+pacamara:["complessa, a volte erbacea o speziata","complex, sometimes herbal or spicy"],
+laurina:["delicata e dolce, poca caffeina","delicate and sweet, low caffeine"],
+java:["elegante, a volte floreale, con un lato di tè","elegant, sometimes floral, with a tea-like side"],
+chiroso:["floreale, frutta gialla, molto dolce","floral, yellow fruit, very sweet"],
+eugenioides:["dolcissima, poca acidità","very sweet, little acidity"],
+maragogype:["leggera e delicata","light and delicate"],
+bourbon:["dolcezza, caramello, frutta rossa","sweetness, caramel, red fruit"],
+typica:["delicata, pulita, dolce","delicate, clean, sweet"]
+};
+const CAF_ASP_TOST={
+chiara:["Tostatura chiara: acidità e aromi in primo piano, corpo leggero. Vuole acqua calda.","Light roast: acidity and aromas up front, a light body. It wants hot water."],
+media:["Tostatura media: dolcezza e corpo, acidità più morbida.","Medium roast: sweetness and body, softer acidity."],
+scura:["Tostatura scura: cioccolato e amaro in primo piano, l'origine si sente meno.","Dark roast: chocolate and bitterness up front, the origin speaks more quietly."]
+};
+const cafAspetta=(caf,lang)=>{const en=lang==="en",i=en?1:0,out=[];
+const p=CAF_ASP_PROC[caf.processo];if(p)out.push(p[i]);
+const o=cafOrig(caf.origine),f=o?CAF_ASP_FAM[o[3]]:null,v=caf.varieta?CAF_ASP_VAR[caf.varieta.toLowerCase()]:null;
+if(o&&f)out.push((en?"Origin ":"Origine ")+(en?o[2]:o[1])+": "+f[i]+".");
+if(v)out.push((en?"Variety ":"Varietà ")+caf.varieta+": "+v[i]+".");
+const q=CAF_ASP_TOST[caf.tostatura];if(q)out.push(q[i]);
+return out;};
+const cafSommario=(caf,lang)=>{const en=lang==="en",x=[];
+const o=cafOrig(caf.origine);if(o)x.push(en?o[2]:o[1]);
+if(caf.varieta)x.push(caf.varieta);
+const p=CAF_PROCESSI.find(y=>y[0]===caf.processo);if(p)x.push((en?p[2]:p[1]).toLowerCase());
+const g=cafGiorni(caf.data);if(g!==null&&g>=0)x.push(g===0?(en?"roasted today":"tostato oggi"):(g+(en?(g===1?" day":" days"):(g===1?" giorno":" giorni"))));
+return x.join(" · ");};
 
 // ===== MUSICA: risolutore + personalizzazione =====
 const MUSIC_KEY="cafausica_music";
@@ -1517,7 +1567,7 @@ const[sorsoInvio,setSorsoInvioRaw]=useState(()=>{try{return localStorage.getItem
 const setSorsoInvio=(v)=>{setSorsoInvioRaw(v);try{localStorage.setItem("cafausica-sorso-invio",v?"1":"0");}catch(x){}};
 const cafApplica=(t,en)=>{const f=cafRiconosci(t);const k=Object.keys(f);
 if(!k.length){setCafMsg(en?"I couldn't recognise anything: choose below.":"Non ho riconosciuto nulla: scegli tu qui sotto.");return;}
-setCaf(f);const parti=[];
+setCaf(Object.assign({origine:"",processo:"",tostatura:"",data:"",varieta:""},f));const parti=[];
 if(f.origine){const o=cafOrig(f.origine);parti.push(en?o[2]:o[1]);}
 if(f.processo){const p=CAF_PROCESSI.find(x=>x[0]===f.processo);parti.push((en?p[2]:p[1]).toLowerCase());}
 if(f.tostatura){const q=CAF_TOSTATURE.find(x=>x[0]===f.tostatura);parti.push(en?(q[2].toLowerCase()+" roast"):("tostatura "+q[1].toLowerCase()));}
@@ -1704,6 +1754,28 @@ const ICS=84;
 const ICON_IMG={v60:1,switch:1,origami:1,aeropress:1,chemex:1,frenchpress:1,cuccumella:1,moka:1,ibrik:1,jebena:1,coldbrew:1,afa:1,gina:1,rituali:1};
 const Ic=(id,sz=64)=>{if(id&&ICON_IMG[id])return e("img",{src:"icons/"+id+(T.bg==="#000000"?"-dark":"")+".png",width:sz,height:sz,alt:"",draggable:false,style:{display:"block",width:sz,height:sz,flexShrink:0}});const fn=Illust[id];return fn?fn(sz):null;};
 
+// Versione web: la foto dell'etichetta viene letta nel browser con Tesseract (file ospitati in ocr/, caricati solo al primo uso).
+const ocrWeb=async(file)=>{const en=lang==="en";
+setCafMsg(en?"Reading the label…":"Leggo l'etichetta…");
+try{
+if(!window.Tesseract){await new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="ocr/tesseract.min.js";sc.onload=ok;sc.onerror=()=>ko(new Error("ocr"));document.head.appendChild(sc);});}
+const base=new URL("ocr/",location.href).href;
+const url=URL.createObjectURL(file);
+const img=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ko(new Error("img"));im.src=url;});
+const k=Math.min(1,1800/Math.max(img.naturalWidth||1,img.naturalHeight||1));
+const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.naturalWidth*k));cv.height=Math.max(1,Math.round(img.naturalHeight*k));
+cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+const w=await window.Tesseract.createWorker(["eng","ita"],1,{workerPath:base+"worker.min.js",corePath:base,langPath:base+"lang",workerBlobURL:false,
+logger:m=>{if(!m||typeof m.progress!=="number")return;const st=m.status||"";
+if(st.indexOf("recogniz")>=0)setCafMsg((en?"Reading the label… ":"Leggo l'etichetta… ")+Math.round(m.progress*100)+"%");
+else if(st.indexOf("loading")>=0)setCafMsg(en?"Preparing the reader (only the first time)…":"Preparo il lettore (solo la prima volta)…");}});
+let txt="";try{const r=await w.recognize(cv);txt=(r&&r.data&&r.data.text)||"";}finally{try{await w.terminate();}catch(x){}}
+setCafMsg("");if(window.cafScanResult)window.cafScanResult(txt);
+}catch(x){setCafMsg(en?"I couldn't read the photo here: type the text of the label.":"Qui non riesco a leggere la foto: scrivi il testo dell'etichetta.");}
+};
+const scanWeb=()=>{const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.style.display="none";inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)ocrWeb(f);inp.remove();};document.body.appendChild(inp);inp.click();};
+const cafScan=()=>{setView("advisor");if(NATIVE)NB({t:"scanLabel",lang:lang});else scanWeb();};
+
 // HOME
 if(view==="home")return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:{padding:"22px 20px 6px"}},
@@ -1715,6 +1787,11 @@ e("button",{onClick:toggleLang,"aria-label":lang==="it"?"English":"Italiano",sty
 e("button",{onClick:togTh,"aria-label":dm==="dark"?(lang==="en"?"Light theme":"Tema chiaro"):(lang==="en"?"Dark theme":"Tema scuro"),style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:18,color:T.accentLight}},dm==="dark"?"\u2600":"\u263D"))),
 e("button",{onClick:()=>{setView("cafausica");},style:{background:"none",border:"none",padding:"4px 0",marginTop:2,fontSize:18,color:T.textSec,lineHeight:1.4,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",textDecoration:"underline",textDecorationColor:T.textSec+"66",textUnderlineOffset:5,cursor:"pointer",textAlign:"left"}},lang==="en"?"What is Cafausica?":"Che cos'è Cafausica?"),
 ),
+e("div",{style:{padding:"10px 16px 2px"}},(()=>{const som=cafSommario(caf,lang);return e("div",{"data-tuo-caffe":"1",onClick:()=>setView("advisor"),style:{...S.cd,padding:16,border:"1.5px solid "+T.accent,display:"flex",alignItems:"center",gap:14,marginBottom:0}},
+e("button",{onClick:ev=>{ev.stopPropagation();cafScan();},"aria-label":lang==="en"?"Photograph the label":"Fotografa l'etichetta","data-scatta":"1",style:{width:54,height:54,borderRadius:"50%",border:"none",background:T.fill,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,cursor:"pointer",padding:0}},e("svg",{width:26,height:26,viewBox:"0 0 24 24",fill:"none",stroke:T.onFill,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5}))),
+e("div",{style:{minWidth:0,flex:1}},e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},lang==="en"?"Your coffee":"Il tuo caffè"),
+e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.4,marginTop:2}},som||(lang==="en"?"Photograph the label: what to expect, and how to brew it":"Fotografa l'etichetta: cosa aspettarti e come prepararlo"))),
+e("div",{style:{flexShrink:0}},ICO.right(16)));})()),
 e("div",{style:{padding:"8px 16px 0"}},
 e("div",{style:{display:"grid",gridTemplateColumns:(wide&&wsz.w>=900)?"repeat(7,minmax(0,1fr))":"repeat(auto-fill,minmax(140px,1fr))",gap:12}},
 METHODS.map(m=>e("div",{key:m.id,onClick:()=>{setSelM(m.id);setView("method");},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,padding:14,display:"flex",flexDirection:"column",alignItems:"center",gap:8,textAlign:"center",marginBottom:0,cursor:"pointer"}},Ic(m.icon,ICS),e("div",{style:{fontWeight:700,fontSize:TF.bMd(),lineHeight:1.3}},m.name))),
@@ -1722,10 +1799,6 @@ e("div",{key:"__riti",onClick:()=>{setSelM("__riti");setView("method");},style:{
 ),
 e(InstallaCard,{lang,place:"home"}),
 e("div",{style:wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",alignItems:"start",paddingTop:8}:null},
-e("div",{style:{padding:"8px 16px 4px"}},e("div",{onClick:()=>{setAdvRoast(null);setAdvProc(null);setAdvGoal(null);setView("advisor");},style:{...S.cd,background:T.surface,border:"1px dashed "+T.accent,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
-e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},(lang==="en"?"Your coffee":"Il tuo caffè")),e("div",{style:{fontSize:16,color:T.textSec}},((lang==="en"?"Photograph or type the label, get the right recipe":"Fotografa o scrivi l'etichetta, ti propongo la ricetta")))),
-e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
-)),
 hist.length>0&&e("div",{style:{padding:wide?"8px 16px 4px":"14px 16px 4px"}},e("div",{onClick:()=>setView("history"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12}},ICO.history(20),e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Your Brews":"I tuoi Brew")),e("div",{style:{fontSize:16,color:T.textSec}},hist.length+(lang==="en"?" saved":" salvati"))),e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{onClick:()=>setView("grind"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
 e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Grind size":"Granulometria")),e("div",{style:{fontSize:16,color:T.textSec}},(lang==="en"?"Grinders · clicks · diagnostics":"Macinini · click · diagnostica"))),
@@ -1779,26 +1852,6 @@ const chip=(active)=>({padding:"10px 14px",borderRadius:12,border:"2px solid "+(
 const etichetta=(it,eng)=>e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,marginBottom:8}},en?eng:it);
 const giorni=cafGiorni(caf.data);
 const riconosci=()=>cafApplica(caf.testo,en);
-// Versione web: la foto dell'etichetta viene letta nel browser con Tesseract (file ospitati in ocr/, caricati solo al primo uso).
-const ocrWeb=async(file)=>{
-setCafMsg(en?"Reading the label…":"Leggo l'etichetta…");
-try{
-if(!window.Tesseract){await new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="ocr/tesseract.min.js";sc.onload=ok;sc.onerror=()=>ko(new Error("ocr"));document.head.appendChild(sc);});}
-const base=new URL("ocr/",location.href).href;
-const url=URL.createObjectURL(file);
-const img=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ko(new Error("img"));im.src=url;});
-const k=Math.min(1,1800/Math.max(img.naturalWidth||1,img.naturalHeight||1));
-const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.naturalWidth*k));cv.height=Math.max(1,Math.round(img.naturalHeight*k));
-cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
-const w=await window.Tesseract.createWorker(["eng","ita"],1,{workerPath:base+"worker.min.js",corePath:base,langPath:base+"lang",workerBlobURL:false,
-logger:m=>{if(!m||typeof m.progress!=="number")return;const st=m.status||"";
-if(st.indexOf("recogniz")>=0)setCafMsg((en?"Reading the label… ":"Leggo l'etichetta… ")+Math.round(m.progress*100)+"%");
-else if(st.indexOf("loading")>=0)setCafMsg(en?"Preparing the reader (only the first time)…":"Preparo il lettore (solo la prima volta)…");}});
-let txt="";try{const r=await w.recognize(cv);txt=(r&&r.data&&r.data.text)||"";}finally{try{await w.terminate();}catch(x){}}
-setCafMsg("");if(window.cafScanResult)window.cafScanResult(txt);
-}catch(x){setCafMsg(en?"I couldn't read the photo here: type the text of the label.":"Qui non riesco a leggere la foto: scrivi il testo dell'etichetta.");}
-};
-const scanWeb=()=>{const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.style.display="none";inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)ocrWeb(f);inp.remove();};document.body.appendChild(inp);inp.click();};
 const apri=(r)=>{const ad=cafAggiusta(caf,r,lang);setSelR(Object.assign({},r,{temperature:ad.newT,clicks:ad.clicks,microns:ad.microns,adatta:ad}));setCc(r.baseCoffee);setFromAdv(true);setView("recipe");};
 const descr=[];
 if(caf.origine){const o=cafOrig(caf.origine);if(o)descr.push(en?o[2]:o[1]);}
@@ -1811,10 +1864,15 @@ return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},(en?"Your coffee":"Il tuo caffè"))),
 e("div",{style:{padding:20}},
 e("div",{style:{fontSize:17,color:T.textSec,lineHeight:1.5,marginBottom:12}},(en?"Photograph the label, or type the coffee you have at home: I'll recognise origin, process, roast and date.":"Fotografa l'etichetta, oppure scrivi il caffè che hai in casa: riconosco origine, lavorazione, tostatura e data.")),
-e("button",{onClick:()=>{if(NATIVE)NB({t:"scanLabel",lang:lang});else scanWeb();},style:{...S.bt(T.surface,T.accent),border:"2px solid "+T.accent,marginBottom:12,display:"flex",alignItems:"center",justifyContent:"center",gap:10}},e("svg",{width:24,height:24,viewBox:"0 0 24 24",fill:"none",stroke:T.accent,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5})),en?"Photograph the label":"Fotografa l'etichetta"),
+e("button",{onClick:cafScan,style:{...S.bt(T.surface,T.accent),border:"2px solid "+T.accent,marginBottom:12,display:"flex",alignItems:"center",justifyContent:"center",gap:10}},e("svg",{width:24,height:24,viewBox:"0 0 24 24",fill:"none",stroke:T.accent,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5})),en?"Photograph the label":"Fotografa l'etichetta"),
 e("textarea",{value:caf.testo,onChange:ev=>setCaf({testo:ev.target.value}),rows:3,placeholder:en?"e.g. Ethiopia Yirgacheffe washed, light roast, roasted 15/10/2026":"Es: Etiopia Yirgacheffe lavato, tostatura chiara, tostato il 15/10/2026",style:{width:"100%",boxSizing:"border-box",padding:"12px 14px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,lineHeight:1.4,fontFamily:"inherit",resize:"vertical"}}),
 e("button",{onClick:riconosci,style:{...S.bt(T.fill,T.onFill),marginTop:10}},en?"Recognise":"Riconosci"),
 cafMsg&&e("div",{style:{fontSize:16,color:T.text,marginTop:10,lineHeight:1.5,fontWeight:600}},cafMsg),
+(()=>{const asp=cafAspetta(caf,lang);if(!asp.length)return null;return e("div",{"data-aspetta":"1",style:{marginTop:14,padding:"16px 18px",borderRadius:12,background:T.surface,border:"1px solid "+T.border}},
+e("div",{style:{fontSize:15,color:T.accent,fontWeight:700,letterSpacing:1,marginBottom:10}},en?"WHAT TO EXPECT IN THE CUP":"COSA ASPETTARTI IN TAZZA"),
+asp.map((s,i)=>e("div",{key:i,style:{fontSize:17,color:T.text,lineHeight:1.55,marginBottom:8,fontFamily:"'Literata',Georgia,serif"}},s)),
+e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5,marginTop:6,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif"}},en?"That is what the label promises. Then taste: the cup may say something else, and what you find there is what counts.":"Questo è ciò che promette l'etichetta. Poi assaggia: la tazza può dire altro, e conta quello che ci trovi tu."),
+lista.length>0&&e("button",{onClick:()=>{const el=document.getElementById("caf-ricetta");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},style:{marginTop:12,background:"none",border:"none",padding:"6px 0",color:T.accent,fontWeight:700,fontSize:17,cursor:"pointer",fontFamily:"inherit"}},en?"The recipe I suggest ↓":"La ricetta che ti propongo ↓"));})(),
 e("div",{style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.5}},NATIVE?(en?"The photo is read on your phone: it is not saved and not sent anywhere.":"La foto viene letta sul telefono: non viene salvata né inviata."):(en?"The photo is read here, in your browser: it is not saved and not sent anywhere. The first time, the site downloads the reader (about 9 MB).":"La foto viene letta qui, nel tuo browser: non viene salvata né inviata. La prima volta il sito scarica il lettore (circa 9 MB).")),
 e("div",{style:{marginTop:24}},etichetta("Origine","Origin"),
 e("select",{value:caf.origine,onChange:ev=>setCaf({origine:ev.target.value}),style:{width:"100%",padding:"12px 14px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,fontFamily:"inherit",minHeight:48}},
@@ -1830,7 +1888,7 @@ e("div",{style:{marginTop:32}},
 !lista.length?e("div",{style:{color:T.textSec,fontSize:17,lineHeight:1.6,padding:"8px 0"}},(caf.origine||caf.processo||caf.tostatura||caf.obiettivo)?(en?"No recipe matches these choices: add a brewer or change what you want in the cup.":"Nessuna ricetta corrisponde a queste scelte: aggiungi uno strumento o cambia quello che cerchi in tazza."):(en?"Choose at least origin, process, roast or what you want in the cup.":"Scegli almeno origine, lavorazione, tostatura o quello che cerchi in tazza.")):
 e("div",null,
 descr.length>0&&e("div",{style:{fontSize:16,color:T.textSec,marginBottom:10}},(en?"For your coffee: ":"Per il tuo caffè: ")+descr.join(", ")),
-e("div",{style:{...S.cd,background:T.surface,border:"2px solid "+T.accent,cursor:"default"}},
+e("div",{id:"caf-ricetta",style:{...S.cd,background:T.surface,border:"2px solid "+T.accent,cursor:"default",scrollMarginTop:16}},
 e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,marginBottom:6}},en?"The recipe I suggest":"La ricetta che ti propongo"),
 e("div",{style:{display:"flex",alignItems:"center",gap:12}},Ic(mObj(primo.method)?.icon,44),e("div",{style:{flex:1}},e("div",{style:{fontWeight:700,fontSize:TF.md(),lineHeight:1.25}},primo.name),e("div",{style:{fontSize:16,color:T.textSec}},mObj(primo.method)?.name))),
 e("div",{style:{fontSize:16,color:T.text,lineHeight:1.5,marginTop:10}},cafPerche(primo.method,lang)),
