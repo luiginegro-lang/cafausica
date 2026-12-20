@@ -1975,9 +1975,9 @@ const cafScan=()=>{setView("advisor");if(NATIVE)NB({t:"scanLabel",lang:lang});el
 
 // ===== CAROSELLO DEI METODI =====
 const CAR_FX={ibrik:"88%"};
-const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length},{id:"__assaggio",name:lang==="en"?"Contemplate":"Contemplare",img:null,n:null}]);
+const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length},{id:"__assaggio",name:lang==="en"?"Contemplate":"Contemplare",img:"metodi/contemplare.webp",fx:"50%",n:null}]);
 const CAR_N=CAR.length;
-const nRic=n=>n===null?(lang==="en"?"a practice":"una pratica"):n+" "+(lang==="en"?(n===1?"recipe":"recipes"):(n===1?"ricetta":"ricette"));
+const nRic=n=>n===null?(lang==="en"?"(with coffee) · a practice":"(con il caffè) · una pratica"):n+" "+(lang==="en"?(n===1?"recipe":"recipes"):(n===1?"ricetta":"ricette"));
 const carW=()=>{const sc=carRef.current;return sc&&sc.firstChild?(sc.firstChild.getBoundingClientRect().width||1):1;};
 const carScroll=()=>{const sc=carRef.current;if(!sc)return;const i=Math.max(0,Math.min(CAR_N-1,Math.round(sc.scrollLeft/carW())));if(i!==carI)setCarI(i);};
 const carGo=i=>{const sc=carRef.current;if(!sc)return;i=Math.max(0,Math.min(CAR_N-1,i));sc.scrollTo({left:i*carW(),behavior:"smooth"});setCarI(i);};
