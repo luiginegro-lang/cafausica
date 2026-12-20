@@ -27,6 +27,14 @@ body{font-family:'Atkinson Next',system-ui,-apple-system,sans-serif;-webkit-text
 button,input,select,textarea{font-family:inherit}
 img[src*='metodi/']{image-rendering:crisp-edges;image-rendering:pixelated}
 .caf-car,.caf-rul{scrollbar-width:none;-ms-overflow-style:none}.caf-car::-webkit-scrollbar,.caf-rul::-webkit-scrollbar{display:none}
+.caf-lato{position:absolute;top:0;width:46px;border:none;background:none;padding:0;margin:0;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
+.caf-lato .riga{position:absolute;top:0;bottom:0;width:5px;background:#F2232B;transition:background .15s}
+.caf-lato.sx .riga{left:0}.caf-lato.dx .riga{right:0}
+.caf-lato svg{position:absolute;top:50%;margin-top:-22px;opacity:0;transition:opacity .2s;filter:drop-shadow(0 0 1px rgba(0,0,0,.9)) drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.caf-lato.sx svg{left:11px}.caf-lato.dx svg{right:11px}
+@media (hover:hover){.caf-lato:hover svg{opacity:1}.caf-quadro:hover .caf-velina{opacity:.42}}
+.caf-lato:active svg{opacity:1}.caf-lato:active .riga{background:#fff}
+.caf-velina{position:absolute;inset:0;background:#A3C9C7;mix-blend-mode:multiply;opacity:0;transition:opacity .35s;pointer-events:none}
 @keyframes smokeUp{0%{opacity:0.8;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(1.8)}}
 @keyframes cupAppear{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
 @keyframes fadeInstruction{0%{opacity:0}100%{opacity:1}}
@@ -1973,7 +1981,6 @@ const scanWeb=()=>{const inp=document.createElement("input");inp.type="file";inp
 const cafScan=()=>{setView("advisor");if(NATIVE)NB({t:"scanLabel",lang:lang});else scanWeb();};
 
 // ===== CAROSELLO DEI METODI =====
-const FRECCIA_ROSSA="#F2232B";
 const CAR_FX={ibrik:"88%"};
 const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length},{id:"__assaggio",name:lang==="en"?"Contemplate":"Contemplare",img:null,n:null}]);
 const CAR_N=CAR.length;
@@ -1996,14 +2003,15 @@ e("button",{onClick:togTh,"aria-label":dm==="dark"?(lang==="en"?"Light theme":"T
 e("button",{onClick:()=>setBenv(true),"data-che-cos-e":"1",style:{background:"none",border:"none",padding:"4px 0",marginTop:2,fontSize:18,color:T.textSec,lineHeight:1.4,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",textDecoration:"underline",textDecorationColor:T.textSec+"66",textUnderlineOffset:5,cursor:"pointer",textAlign:"left"}},lang==="en"?"What is Cafausica?":"Che cos'è Cafausica?"),
 ),
 (()=>{const per=carPer;const H=Math.round(carH);const base=carStretto?Math.round(carSW)+"px":(100/per)+"%";
-const freccia=(dir)=>{const off=dir<0?carI<=0:carI>=CAR_N-carVis;if(off)return null;return e("button",{onClick:()=>carGo(carI+dir),"aria-label":dir<0?(lang==="en"?"Previous":"Precedente"):(lang==="en"?"Next":"Successivo"),"data-freccia":dir<0?"sx":"dx",style:{position:"absolute",top:H/2-30,[dir<0?"left":"right"]:2,width:52,height:60,border:"none",background:"none",cursor:"pointer",padding:0,display:"flex",alignItems:"center",justifyContent:"center",filter:"drop-shadow(0 0 1px rgba(0,0,0,0.9)) drop-shadow(0 1px 2px rgba(0,0,0,0.45))"}},
-e("svg",{width:30,height:44,viewBox:"0 0 30 44",fill:"none",stroke:FRECCIA_ROSSA,strokeWidth:4.2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:dir<0?"M21 6 L8 22 L21 38":"M9 6 L22 22 L9 38"})));};
+const freccia=(dir)=>{const off=dir<0?carI<=0:carI>=CAR_N-carVis;if(off)return null;return e("button",{onClick:()=>carGo(carI+dir),className:"caf-lato "+(dir<0?"sx":"dx"),"aria-label":dir<0?(lang==="en"?"Previous":"Precedente"):(lang==="en"?"Next":"Successivo"),"data-freccia":dir<0?"sx":"dx",style:{height:H,[dir<0?"left":"right"]:0}},
+e("span",{className:"riga"}),
+e("svg",{width:26,height:44,viewBox:"0 0 26 44",fill:"none",stroke:"#FFFFFF",strokeWidth:4,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:dir<0?"M19 6 L7 22 L19 38":"M7 6 L19 22 L7 38"})));};
 return e("div",{"data-carosello":"1",style:{position:"relative",marginTop:10}},
 e("div",{ref:carRef,className:"caf-car",onScroll:carScroll,style:{display:"flex",overflowX:"auto",overflowY:"hidden",scrollSnapType:"x mandatory",WebkitOverflowScrolling:"touch",overscrollBehaviorX:"contain"}},
-CAR.map((c,i)=>e("div",{key:c.id,style:{flex:"0 0 "+base,minWidth:0,scrollSnapAlign:"start",scrollSnapStop:"always"}},
-e("button",{onClick:()=>apriMetodo(c.id),"aria-label":c.name+", "+nRic(c.n),"data-metodo":c.id,style:{display:"block",width:"100%",height:H,padding:0,margin:0,border:"none",cursor:"pointer",background:"#0B0B0B",position:"relative",overflow:"hidden"}},
+CAR.map((c,i)=>e("div",{key:c.id,style:{flex:"0 0 "+base,minWidth:0,scrollSnapAlign:"start",scrollSnapStop:"always",boxSizing:"border-box",borderLeft:i>0?"5px solid #F2232B":"none"}},
+e("button",{onClick:()=>apriMetodo(c.id),className:"caf-quadro","aria-label":c.name+", "+nRic(c.n),"data-metodo":c.id,style:{display:"block",width:"100%",height:H,padding:0,margin:0,border:"none",cursor:"pointer",background:"#0B0B0B",position:"relative",overflow:"hidden"}},
 c.img?e("img",{src:c.img,alt:"",loading:Math.abs(i-carI)<=carVis?"eager":"lazy",decoding:"async",draggable:false,style:{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:c.fx+" 50%"}})
-:e("div",{style:{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"0 10%"}},e("div",{style:{textAlign:"center"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(28px,7.6vw,42px)",letterSpacing:"0.16em",color:"#E4E3E0",lineHeight:1.1}},lang==="en"?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:17,color:"#9A958F",marginTop:8}},lang==="en"?"(with coffee)":"(con il caffè)")),e("div",{style:{width:36,height:1,background:"#6E6A66"}}),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:17,color:"#9A958F",textAlign:"center",lineHeight:1.5}},lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti"))),
+:e("div",{style:{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"0 10%"}},e("div",{style:{textAlign:"center"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(28px,7.6vw,42px)",letterSpacing:"0.16em",color:"#E4E3E0",lineHeight:1.1}},lang==="en"?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:17,color:"#9A958F",marginTop:8}},lang==="en"?"(with coffee)":"(con il caffè)")),e("div",{style:{width:36,height:1,background:"#6E6A66"}}),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:17,color:"#9A958F",textAlign:"center",lineHeight:1.5}},lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti")),e("span",{className:"caf-velina"})),
 per>1?e("div",{style:{padding:"12px 14px 4px"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:21,fontWeight:600,color:T.text,lineHeight:1.2}},c.name),e("div",{style:{fontSize:15,color:T.textSec,marginTop:2}},(c.id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0])+" · ":"")+nRic(c.n))):null))),
 freccia(-1),freccia(1),
 per===1?e("div",{ref:rulRef,className:"caf-rul","data-righello":"1",style:{display:"flex",alignItems:"baseline",gap:24,overflowX:"auto",whiteSpace:"nowrap",padding:"14px 0 2px"}},
