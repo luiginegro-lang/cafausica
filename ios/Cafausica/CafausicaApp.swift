@@ -266,6 +266,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
                     AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
                 }
             }
+        case "sound":
+            let name = (body["n"] as? String) ?? ""
+            let volume = (body["v"] as? NSNumber)?.floatValue ?? 0.8
+            playSound(named: name, volume: volume)
         case "tone":
             let frequency = (body["f"] as? NSNumber)?.doubleValue ?? 880
             let milliseconds = (body["d"] as? NSNumber)?.doubleValue ?? 120
@@ -476,6 +480,22 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     }
 
     // MARK: suoni del timer (si sentono anche con il silenzioso, senza fermare la musica)
+
+    // I suoni registrati dell'app (legni, gong, gong lungo di Contemplare), presi dalla cartella web/suoni.
+    private func playSound(named name: String, volume: Float) {
+        guard !name.isEmpty, name.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil else { return }
+        if !audioReady {
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try? AVAudioSession.sharedInstance().setActive(true)
+            audioReady = true
+        }
+        let url = webRoot.appendingPathComponent("suoni/\(name).m4a")
+        guard let player = try? AVAudioPlayer(contentsOf: url) else { return }
+        player.volume = max(0, min(1, volume))
+        players.removeAll { !$0.isPlaying }
+        players.append(player)
+        player.play()
+    }
 
     private func playTone(frequency: Double, milliseconds: Double) {
         if !audioReady {

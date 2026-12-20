@@ -543,7 +543,7 @@ const beep=(f=880,d=120)=>{if(NATIVE){NB({t:"tone",f:f,d:d});return;}const c=acG
 let GIU=false;
 // Sospesa il 16/12/2026: nella pratica il telefono girato non veniva riconosciuto e il timer restava fermo. Il codice resta, il pulsante no.
 const GIU_ATTIVO=false;
-const SUONI_F={legno1:"suoni/legno1.m4a",legno2:"suoni/legno2.m4a",legno3:"suoni/legno3.m4a",colpo:"suoni/colpo.m4a",avviso:"suoni/avviso.m4a",gong:"suoni/gong.m4a"};
+const SUONI_F={legno1:"suoni/legno1.m4a",legno2:"suoni/legno2.m4a",legno3:"suoni/legno3.m4a",colpo:"suoni/colpo.m4a",avviso:"suoni/avviso.m4a",gong:"suoni/gong.m4a",gonglungo:"suoni/gonglungo.m4a"};
 const _buf={};
 const suonoCarica=()=>{if(NATIVE)return;const c=acGet();if(!c)return;Object.keys(SUONI_F).forEach(k=>{if(_buf[k])return;_buf[k]="attesa";fetch(SUONI_F[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ko)=>c.decodeAudioData(a,ok,ko))).then(b=>{_buf[k]=b;}).catch(()=>{delete _buf[k];});});};
 const suono=(k,v)=>{if(NATIVE){NB({t:"sound",n:k,v:v||0.8});return;}const c=acGet();const b=_buf[k];if(!c||!b||b==="attesa")return;try{const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=v||0.8;s.connect(g);g.connect(c.destination);s.start();}catch(x){}};
@@ -947,23 +947,29 @@ const AFA_RIGA=["la caffettiera in ceramica di Lu Cafausu","Lu Cafausu's ceramic
 // ===== PER COMINCIARE: una ricetta semplice e indulgente per ogni metodo =====
 const STARTER={v60:"hoffmann-1cup",switch:"hoffmann-switch",origami:"origami-wave-classic",aeropress:"hoffmann-ap",chemex:"hoffmann-chemex",frenchpress:"hoffmann-fp",cuccumella:"cucc-trad",moka:"moka-hoff",ibrik:"ibrik-trad",jebena:"jebena-quotidiana",coldbrew:"coldbrew-classico",afa:"afa-base",gina:"gina-pourover"};
 
-// ===== L'ASSAGGIO LENTO =====
-// Dall'esercizio dell'uvetta di Jon Kabat-Zinn, portato sul caffè: qui il tempo lo dà la tazza che si raffredda.
-// Una frase per fase, poi lo schermo si fa scuro; nelle attese un colpo di legno chiama la fase successiva. Nessuna voce.
+// ===== CONTEMPLARE (CON IL CAFFÈ) =====
+// Dall'esercizio dell'uvetta di Jon Kabat-Zinn, portato sul caffè.
+// Il tempo ha due forme. Nei gesti (chicchi, macinatura, preparazione, sorsi) non c'è orologio: si tocca lo schermo quando si è pronti.
+// Nelle attese la tazza si raffredda e il tempo si conta in respiri, 5 secondi dentro e 5 fuori, guidati dal fiore del caffè;
+// nessun numero sullo schermo. Alla fine di ogni attesa un gong lungo chiama la fase successiva.
 const ASSAGGIO=[
+{k:"respiro",n:3,parole:true,it:"Tre respiri, prima di cominciare. Il fiore si apre: inspiri. Si chiude: espiri.",en:"Three breaths before you begin. The flower opens: breathe in. It closes: breathe out."},
 {k:"tocco",it:"Prendi una manciata di chicchi nel palmo. Guardali: il colore, la linea che li divide, quelli spezzati.",en:"Take a handful of beans in your palm. Look at them: the colour, the line that splits them, the broken ones."},
 {k:"tocco",it:"Chiudi la mano e scuotila vicino all'orecchio. Poi annusa il palmo, dove i chicchi sono stati.",en:"Close your hand and shake it near your ear. Then smell your palm, where the beans have been."},
 {k:"tocco",it:"Macina piano. Ascolta il suono che cambia, da sasso a sabbia. Annusa la polvere asciutta.",en:"Grind slowly. Listen to the sound change, from stone to sand. Smell the dry grounds."},
 {k:"tocco",it:"Prepara il caffè con la ricetta che conosci. Quando l'acqua tocca la polvere, avvicina il viso: l'aroma bagnato è già un altro caffè.",en:"Brew with the recipe you know. When the water touches the grounds, bring your face close: the wet aroma is already another coffee."},
-{k:"attesa",s:60,it:"La tazza è piena e bollente. Per un minuto, solo il naso.",en:"The cup is full and very hot. For one minute, only your nose."},
+{k:"respiro",n:6,it:"La tazza è piena e bollente. Per ora solo il naso, e il respiro.",en:"The cup is full and very hot. For now only your nose, and your breath."},
 {k:"tocco",it:"Primo sorso. Tienilo in bocca: dove si posa, quanto pesa, cosa lascia sulla lingua.",en:"First sip. Hold it in your mouth: where it settles, how heavy it is, what it leaves on your tongue."},
-{k:"attesa",s:180,it:"Adesso aspetta. Mentre si raffredda, la tazza cambia.",en:"Now wait. As it cools, the cup changes."},
+{k:"respiro",n:18,it:"Adesso aspetta. Mentre respiri, la tazza si raffredda e cambia.",en:"Now wait. While you breathe, the cup cools and changes."},
 {k:"tocco",it:"Secondo sorso, tiepido. Cosa è comparso che prima mancava? Cosa è sparito?",en:"Second sip, warm. What has appeared that was missing before? What has gone?"},
-{k:"attesa",s:240,it:"Lascia che si raffreddi ancora.",en:"Let it cool further."},
+{k:"respiro",n:24,it:"Lascia che si raffreddi ancora. Il gong ti chiamerà.",en:"Let it cool further. The gong will call you."},
 {k:"tocco",it:"Terzo sorso, quasi freddo. È ancora lo stesso caffè?",en:"Third sip, nearly cold. Is it still the same coffee?"},
-{k:"attesa",s:60,it:"Deglutisci e resta. Cosa rimane, e quando finisce.",en:"Swallow and stay. What remains, and when it ends."},
+{k:"respiro",n:6,it:"Deglutisci e resta. Cosa rimane, e quando finisce.",en:"Swallow and stay. What remains, and when it ends."},
 {k:"parola",it:"Una parola sola, tua, per questa tazza.",en:"One word, yours, for this cup."}
 ];
+const RESPIRO_S=10; // un respiro: 5 secondi dentro, 5 fuori
+// I colori della notte di Contemplare.
+const CT={bg:"#0A1328",testo:"#E3E9F3",sec:"#9FB0CB",dim:"#6E7E9C",linea:"#26355A"};
 
 // ===== MUSICA: risolutore + personalizzazione =====
 const MUSIC_KEY="cafausica_music";
@@ -1654,6 +1660,47 @@ const SCHEDE=[
 ["Per chi","Per chiunque: per chi non ha mai fatto un caffè filtro e per chi lo fa da anni. Si comincia dal semplice; il resto si apre con la pratica.","Who it is for","For anyone: for those who have never made a filter coffee and for those who have for years. You start simple; the rest opens up with practice."],
 ["Come si usa","Scegli un metodo nel carosello e apri la ricetta segnata «per cominciare». Premi Inizia e segui il tempo. Alla fine assaggia: l'app ti propone una parola da cercare nella tazza.","How to use it","Choose a method in the carousel and open the recipe marked «to begin». Press Start and follow the time. At the end, taste: the app offers you a word to look for in the cup."]
 ];
+// IL FIORE DEL CAFFÈ — cinque petali che si aprono con l'inspirazione e si chiudono con l'espirazione.
+// Tre giri di petali in sequenza (dal centro verso fuori) e un alone che si allarga: l'espansione del petto.
+const fiorePetalo=(ctx,L,w)=>{ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(w*0.8,-L*0.08,w*1.05,-L*0.42,w*0.72,-L*0.72);ctx.bezierCurveTo(w*0.45,-L*0.92,w*0.12,-L*0.99,0,-L);ctx.bezierCurveTo(-w*0.12,-L*0.99,-w*0.45,-L*0.92,-w*0.72,-L*0.72);ctx.bezierCurveTo(-w*1.05,-L*0.42,-w*0.8,-L*0.08,0,0);ctx.closePath();};
+const fioreDisegna=(cv,amp,tempo)=>{
+ const W=cv.width,ctx=cv.getContext("2d"),c=W/2,R=W*0.47;
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,W);
+ const sI=amp(0),sM=amp(0.35),sO=amp(0.7),sm=(sI+sM+sO)/3;
+ const ra=R*(0.50+0.50*sO),g=ctx.createRadialGradient(c,c,ra*0.15,c,c,ra);
+ g.addColorStop(0,"rgba(160,190,230,0.20)");g.addColorStop(1,"rgba(160,190,230,0)");
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(c,c,ra,0,Math.PI*2);ctx.fill();
+ const rot=(tempo*0.8+sm*14)*Math.PI/180;
+ const anelli=[{s:sO,l0:.60,l1:.40,w:.36,off:0,col:"rgba(110,180,168,0.36)"},{s:sM,l0:.46,l1:.32,w:.40,off:36,col:"rgba(240,172,150,0.26)"},{s:sI,l0:.30,l1:.20,w:.44,off:0,col:"rgba(240,226,206,0.30)"}];
+ anelli.forEach((a,k)=>{const len=R*(a.l0+a.l1*a.s),wid=len*a.w*(0.78+0.22*a.s),dist=R*0.03*a.s*(3-k);
+  for(let i=0;i<5;i++){ctx.setTransform(1,0,0,1,c,c);ctx.rotate(rot*(1+k*0.08)+(i*72+a.off)*Math.PI/180);ctx.translate(0,-dist);
+   fiorePetalo(ctx,len,wid);ctx.globalCompositeOperation="screen";ctx.fillStyle=a.col;ctx.fill();
+   ctx.globalCompositeOperation="source-over";ctx.strokeStyle="rgba(220,235,245,0.18)";ctx.lineWidth=Math.max(1,W*0.0022);ctx.stroke();}});
+ ctx.setTransform(1,0,0,1,c,c);ctx.rotate(rot*1.8);
+ const ls=R*(0.10+0.09*sI);
+ for(let i=0;i<5;i++){const a=(i*72+18)*Math.PI/180,x=Math.sin(a)*ls,y=-Math.cos(a)*ls;
+  ctx.strokeStyle="rgba(232,170,150,0.7)";ctx.lineWidth=Math.max(1,W*0.003);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(x,y);ctx.stroke();
+  ctx.fillStyle="rgba(240,200,170,0.9)";ctx.beginPath();ctx.arc(x,y,W*0.007,0,Math.PI*2);ctx.fill();}
+ ctx.fillStyle="#F2232B";ctx.beginPath();ctx.arc(0,0,R*(0.030+0.008*sI),0,Math.PI*2);ctx.fill();
+ ctx.setTransform(1,0,0,1,0,0);};
+// n respiri a partire dal momento in cui il fiore compare; con «parole» scrive dentro / fuori sotto il fiore.
+function FioreRespiro({n,parole,en}){
+const cvR=useRef(null),prR=useRef(null);
+useEffect(()=>{const cv=cvR.current;if(!cv)return;const t0=performance.now();let raf=0;
+const dpr=Math.min(2,window.devicePixelRatio||1);
+const misura=()=>{const S=Math.floor(Math.min(window.innerWidth*0.84,window.innerHeight*0.5,520));cv.width=cv.height=Math.round(S*dpr);cv.style.width=cv.style.height=S+"px";};
+misura();window.addEventListener("resize",misura);
+const D=n*RESPIRO_S;
+const amp=t=>{if(t<0||t>=D)return 0;const c=t%RESPIRO_S;return c<5?(1-Math.cos(Math.PI*c/5))/2:(1+Math.cos(Math.PI*(c-5)/5))/2;};
+const giro=()=>{const t=(performance.now()-t0)/1000;try{fioreDisegna(cv,d=>amp(t-d),t);}catch(x){}
+const p=prR.current;if(p){if(parole&&t<D){const c=t%RESPIRO_S,dentro=c<5,ph=dentro?c:c-5;p.textContent=en?(dentro?"in":"out"):(dentro?"dentro":"fuori");p.style.opacity=String(Math.sin(Math.PI*ph/5)*0.85);}else p.style.opacity="0";}
+raf=requestAnimationFrame(giro);};
+raf=requestAnimationFrame(giro);
+return()=>{cancelAnimationFrame(raf);window.removeEventListener("resize",misura);};},[n,parole,en]);
+return e("div",{"data-fiore":"1",style:{display:"flex",flexDirection:"column",alignItems:"center"}},
+e("canvas",{ref:cvR,"aria-hidden":"true",style:{display:"block"}}),
+e("div",{ref:prR,style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:20,color:CT.sec,height:28,marginTop:6,opacity:0}}));}
+
 function Benvenuto({lang,chiudi,leggi}){
 const en=lang==="en";const[i,setI]=useState(0);const N=SCHEDE.length;const sc=SCHEDE[i];
 const pulsante={padding:"14px 22px",borderRadius:12,border:"none",background:T.fill,color:T.onFill,fontSize:17,fontWeight:700,cursor:"pointer",fontFamily:"inherit"};
@@ -1766,10 +1813,10 @@ const[asTesto,setAsTesto]=useState(true);
 const[asParola,setAsParola]=useState("");
 const asDim=useRef(null);
 useEffect(()=>{setGlos(null);if(view==="recipe"&&selR)setGTop(!!gustoGet(selR.id));},[view,selR&&selR.id]);
-// Assaggio lento: la frase resta leggibile per qualche secondo, poi si spegne; nelle attese il legno chiama la fase successiva
+// Contemplare: la frase resta leggibile per qualche secondo, poi si spegne; nei respiri, alla fine, il gong lungo chiama la fase successiva
 useEffect(()=>{if(view!=="assaggio"||asI<0||asI>=ASSAGGIO.length)return;const f=ASSAGGIO[asI];setAsTesto(true);clearTimeout(asDim.current);
 let tA=null;if(f.k!=="parola")asDim.current=setTimeout(()=>setAsTesto(false),9000);
-if(f.k==="attesa")tA=setTimeout(()=>{try{legno();}catch(x){}NB({t:"haptic",k:"step"});try{navigator.vibrate&&navigator.vibrate(120);}catch(x){}setAsI(i=>i+1);},f.s*1000);
+if(f.k==="respiro")tA=setTimeout(()=>{try{suono("gonglungo",0.7);}catch(x){}NB({t:"haptic",k:"step"});try{navigator.vibrate&&navigator.vibrate(120);}catch(x){}setAsI(i=>i+1);},f.n*RESPIRO_S*1000);
 return()=>{clearTimeout(asDim.current);clearTimeout(tA);};},[view,asI]);
 
 const[bkMsg,setBkMsg]=useState(null);
@@ -2083,21 +2130,24 @@ e("div",{style:{padding:"6px 22px 32px"}},
 e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55,marginBottom:16}},en?"In the recipes these words are underlined with dots: tap them to read what they mean.":"Nelle ricette queste parole sono sottolineate a puntini: toccale per leggere cosa vogliono dire."),
 ks.map(k=>e("div",{key:k,style:{padding:"12px 0",borderBottom:"1px solid "+T.border}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:20,fontWeight:600,marginBottom:4}},k),e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55}},GLOSSARIO[k][en?1:0])))));}
 
-// L'ASSAGGIO LENTO
+// CONTEMPLARE (CON IL CAFFÈ)
 if(view==="assaggio"){const en=lang==="en";const N=ASSAGGIO.length;const f=asI>=0&&asI<N?ASSAGGIO[asI]:null;
-const nero="#0B0B0B",chiaro="#E4E3E0",grigio="#9A958F";
+const nero=CT.bg,chiaro=CT.testo,grigio=CT.sec;
 const esci=()=>{setAsI(-1);setAsParola("");home();};
-const avanti=()=>{if(!f)return;if(f.k==="tocco"){setAsI(asI+1);return;}if(f.k==="attesa"){setAsTesto(true);clearTimeout(asDim.current);asDim.current=setTimeout(()=>setAsTesto(false),6000);}};
+const avanti=()=>{if(!f)return;if(f.k==="tocco"){setAsI(asI+1);return;}if(f.k==="respiro"){setAsTesto(true);clearTimeout(asDim.current);asDim.current=setTimeout(()=>setAsTesto(false),6000);}};
 const conserva=()=>{const w=asParola.trim();if(w){const d=new Date();sH([{id:Date.now(),recipeName:en?"Contemplate (with coffee)":"Contemplare (con il caffè)",method:"__assaggio",assaggio:true,parolaMia:w,rating:0,date:d.toLocaleDateString("it-IT"),time:d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},...hist].slice(0,200));}setAsI(N);};
 const frase={fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(24px,6.4vw,34px)",lineHeight:1.45,color:chiaro,textAlign:"center",maxWidth:560,margin:"0 auto",padding:"0 28px",transition:"opacity 1.6s ease"};
 const btn={padding:"14px 28px",borderRadius:30,border:"1px solid "+grigio,background:"none",color:chiaro,fontSize:17,fontFamily:"inherit",cursor:"pointer"};
 return e("div",{"data-assaggio":"1",onClick:avanti,style:{position:"fixed",inset:0,background:nero,color:chiaro,display:"flex",flexDirection:"column",justifyContent:"center",zIndex:40,userSelect:"none",WebkitUserSelect:"none"}},
 e("button",{onClick:ev=>{ev.stopPropagation();esci();},"aria-label":en?"Close":"Chiudi","data-back":"1",style:{position:"absolute",top:"calc(14px + env(safe-area-inset-top))",left:14,width:44,height:44,border:"none",background:"none",color:grigio,fontSize:28,cursor:"pointer"}},"\u00D7"),
-asI<0?e("div",{style:{textAlign:"center",padding:"0 28px"}},
+asI<0?e("div",{style:{textAlign:"center",padding:"64px 28px 24px",maxHeight:"100%",overflowY:"auto",boxSizing:"border-box"}},
 e("div",{style:{marginBottom:24}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(28px,7.6vw,42px)",letterSpacing:"0.16em"}},en?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:17,color:grigio,marginTop:8}},en?"(with coffee)":"(con il caffè)")),
-e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:18,lineHeight:1.65,color:"#C9C6C1",maxWidth:520,margin:"0 auto 14px"}},en?"A cup, the time it takes to cool, the phone resting on the table. Each phase is a single sentence, then the screen goes dark. When you are ready, touch the screen; in the waits the coffee decides, and a knock of wood calls you.":"Una tazza, il tempo che impiega a raffreddarsi, il telefono appoggiato sul tavolo. Ogni fase è una frase sola, poi lo schermo si fa scuro. Quando sei pronto tocca lo schermo; nelle attese decide il caffè, e un colpo di legno ti chiama."),
-e("div",{style:{fontSize:15,lineHeight:1.6,color:grigio,maxWidth:520,margin:"0 auto 30px"}},en?"You need whole beans, your grinder, your brewer and about fifteen minutes. It comes from Jon Kabat-Zinn's raisin exercise; here the cup that cools keeps the time.":"Ti servono chicchi interi, il macinino, il tuo metodo e circa quindici minuti. Nasce dall'esercizio dell'uvetta di Jon Kabat-Zinn; qui a dare il tempo è la tazza che si raffredda."),
+e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:18,lineHeight:1.65,color:"#C9D3E4",maxWidth:520,margin:"0 auto 14px"}},en?"A cup that cools, the phone face up on the table. In the gestures you go at your own pace and touch the screen when you have finished. In the waits you breathe with the coffee flower, and a long gong calls you.":"Una tazza che si raffredda, il telefono sul tavolo a faccia in su. Nei gesti vai al tuo passo e tocchi lo schermo quando hai finito. Nelle attese respiri con il fiore del caffè, e un gong lungo ti chiama."),
+e("div",{style:{fontSize:15,lineHeight:1.6,color:grigio,maxWidth:520,margin:"0 auto 30px"}},en?"You need whole beans, your grinder, your brewer and about a quarter of an hour. Turn the volume up. If slow breathing makes you dizzy, go back to your natural breath. It comes from Jon Kabat-Zinn's raisin exercise.":"Ti servono chicchi interi, il macinino, il tuo metodo e circa un quarto d'ora. Alza il volume. Se il respiro lento ti dà un capogiro, torna al respiro naturale. Nasce dall'esercizio dell'uvetta di Jon Kabat-Zinn."),
 e("button",{"data-comincia":"1",onClick:ev=>{ev.stopPropagation();try{audioUnlock();suonoCarica();}catch(x){}setAsParola("");setAsI(0);},style:btn},en?"Begin":"Comincia"))
+:f&&f.k==="respiro"?e("div",{key:asI,style:{display:"flex",flexDirection:"column",alignItems:"center",gap:"min(4vh,28px)"}},
+e("div",{style:{...frase,fontSize:"clamp(20px,5.2vw,28px)",opacity:asTesto?1:0.15}},en?f.en:f.it),
+e(FioreRespiro,{n:f.n,parole:!!f.parole,en:en}))
 :f&&f.k!=="parola"?e("div",{key:asI,style:{...frase,opacity:asTesto?1:0.12}},en?f.en:f.it)
 :f?e("div",{style:{textAlign:"center"},onClick:ev=>ev.stopPropagation()},
 e("div",{style:{...frase,marginBottom:28}},en?f.en:f.it),
@@ -2107,8 +2157,8 @@ e("div",{style:{marginTop:30,display:"flex",gap:12,justifyContent:"center"}},e("
 e("div",{style:{...frase,marginBottom:18}},en?"Only now, if you like, read the notes on the label.":"Solo adesso, se vuoi, leggi le note sull'etichetta."),
 asParola.trim()?e("div",{style:{fontSize:15,color:grigio,marginBottom:28}},en?"Your word stays in your diary.":"La tua parola resta nel tuo diario."):e("div",{style:{height:28}}),
 e("button",{onClick:ev=>{ev.stopPropagation();esci();},style:btn},en?"Done":"Fine")),
-f&&f.k==="attesa"?e("button",{onClick:ev=>{ev.stopPropagation();setAsI(asI+1);},"aria-label":en?"Skip the wait":"Salta l'attesa",style:{position:"absolute",right:14,bottom:"calc(18px + env(safe-area-inset-bottom))",width:44,height:44,border:"none",background:"none",color:"#4A4744",fontSize:26,cursor:"pointer"}},"\u203A"):null,
-f?e("div",{style:{position:"absolute",left:0,right:0,bottom:"calc(30px + env(safe-area-inset-bottom))",display:"flex",justifyContent:"center",gap:7}},ASSAGGIO.map((x,i)=>e("span",{key:i,style:{width:5,height:5,borderRadius:3,background:i<=asI?"#6E6A66":"#2A2826"}}))):null);}
+f&&f.k==="respiro"?e("button",{onClick:ev=>{ev.stopPropagation();setAsI(asI+1);},"aria-label":en?"Skip the wait":"Salta l'attesa",style:{position:"absolute",right:14,bottom:"calc(18px + env(safe-area-inset-bottom))",width:44,height:44,border:"none",background:"none",color:CT.dim,fontSize:26,cursor:"pointer"}},"\u203A"):null,
+f?e("div",{style:{position:"absolute",left:0,right:0,bottom:"calc(30px + env(safe-area-inset-bottom))",display:"flex",justifyContent:"center",gap:7}},ASSAGGIO.map((x,i)=>e("span",{key:i,style:{width:5,height:5,borderRadius:3,background:i<=asI?CT.dim:CT.linea}}))):null);}
 
 // IL TUO CAFFÈ (sostituisce "Trova la tua ricetta")
 if(view==="advisor"){
