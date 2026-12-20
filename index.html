@@ -289,6 +289,7 @@ const MUSIC_RECIPE={
 "coffee-tonic":{title:"One Summer's Day",artist:"Joe Hisaishi",year:2001,dur:195,why:"Due minuti d'estate sospesi. Il drink pi\u00f9 breve del mazzo."},
 "flash-brew-v60":{title:"Space 1",artist:"Nala Sinephro",year:2021,dur:215,why:"Arpa e modulare, jazz che si raffredda in tempo reale. Flash brew."},
 "flash-aeropress":{title:"Archangel",artist:"Burial",year:2007,dur:239,why:"Voce tagliata e riverbero di citt\u00e0 bagnata. Estrazione rapida sul ghiaccio."},
+"pmm-ambiente":{title:"So What",artist:"Miles Davis",year:1959,dur:562,why:"Due accordi e molto spazio tra una frase e l'altra. La pompa a mano, lenta, con le soste."},
 "caffe-assente":{title:"4'33\"",artist:"John Cage",year:1952,dur:273,silent:true,why:"Nessun brano parte. Restano l'acqua, la stanza e chi manca."},
 };
 
@@ -361,6 +362,8 @@ const RECIPES=[
 {id:"moka-bypass",method:"moka",name:"Moka Bypass",author:"Metodo Specialty",description:"Estrai concentrato e diluisci dopo. Controlli la forza senza bruciare il caffè. 1:8 in caldaia, 1:15 in tazza.",baseCoffee:18,baseWater:140,temperature:100,clicks:16,microns:480,grindDesc:"Fine-medio (15-17 click C40).",beans:["Colombia Huila lavato (caramello, dolce)","Brasile Santos natural (corpo, cacao)","Etiopia Sidamo lavato (agrumi, tè)"],steps:[{text:"Acqua bollente in caldaia (140ml, sotto la valvola).",waterAdd:140,duration:20},{text:"18g nel filtro, livellati. Nessuna pressione.",waterAdd:0,duration:20},{text:"Assembla. Fiamma bassa, coperchio aperto.",waterAdd:0,duration:15},{text:"Estrazione: esce denso e scuro.",waterAdd:0,duration:140},{text:"Al primo schiarirsi: via dal fuoco e raffredda il fondo.",waterAdd:0,duration:20},{text:"Hai un concentrato. Mescolalo: i primi e gli ultimi ml sono diversi.",waterAdd:0,duration:15},{text:"Allunga con 130ml di acqua a 90°C. Assaggia.",waterAdd:0,duration:30},{text:"Troppo forte? Ancora acqua. Troppo debole? Meno. Decidi tu.",waterAdd:0,duration:20}]},
 {id:"moka-cafausica",method:"moka",name:"Moka Cafausica",author:"Lu Cafausu",description:"Fiamma bassissima, coperchio aperto, stop prima del gorgoglio. Mescolare per unire i primi e gli ultimi ml. Il tempo come ingrediente.",baseCoffee:16,baseWater:160,temperature:90,clicks:18,microns:540,grindDesc:"Medio-fine (17-19 click C40). Sale grosso appena macinato.",beans:["Etiopia Guji natural (fragola, vino)","Colombia Huila lavato (panela, dolcezza)","Brasile Cerrado natural chiara (nocciola, miele)"],steps:[{text:"Scalda l'acqua a 90°C. Non bollente: la moka non ha bisogno di violenza.",waterAdd:0,duration:60},{text:"160ml in caldaia, fino sotto la valvola.",waterAdd:160,duration:20},{text:"16g nel filtro. Livella con il dito. Nessuna pressione, mai.",waterAdd:0,duration:20},{text:"Assembla. Fiamma al minimo. Coperchio aperto: devi vedere.",waterAdd:0,duration:15},{text:"Aspetta. Il caffè arriva quando è pronto, non quando vuoi tu.",waterAdd:0,duration:180},{text:"Filo color miele. Se schizza, la fiamma è troppo alta.",waterAdd:0,duration:60},{text:"Al primo schiarirsi: via dal fuoco. Il gorgoglio è già tardi.",waterAdd:0,duration:15},{text:"Mescola nella caraffa: sopra e sotto sono due caffè diversi.",waterAdd:0,duration:20},{text:"Riposo 30 secondi. Poi versa in tazza calda.",waterAdd:0,duration:30}]},
 {id:"moka-flash",method:"moka",name:"Moka Flash Brew",author:"Metodo Specialty",description:"Caffè bollente versato di colpo sul ghiaccio. Gli aromi si bloccano invece di evaporare: freddo, ma con tutto il profilo dentro.",baseCoffee:18,baseWater:150,temperature:100,clicks:16,microns:480,grindDesc:"Fine-medio (15-17 click C40). Come la moka classica.",beans:["Etiopia Yirgacheffe lavato (limone, gelsomino)","Kenya AA Nyeri (ribes, pompelmo)","Colombia Pink Bourbon (tropicale, floreale)"],steps:[{text:"100g di ghiaccio in caraffa o bicchiere alto. Cubetti grandi, non tritato.",waterAdd:0,duration:20},{text:"Acqua bollente in caldaia, fino sotto la valvola (150ml).",waterAdd:150,duration:20},{text:"18g nel filtro, livellati. NON pressare.",waterAdd:0,duration:20},{text:"Assembla. Fiamma BASSA, coperchio aperto.",waterAdd:0,duration:15},{text:"Estrazione lenta, filo color miele. Non toccare.",waterAdd:0,duration:150},{text:"Al primo schiarirsi: via dal fuoco.",waterAdd:0,duration:15},{text:"Versa SUBITO il caffè bollente sul ghiaccio. Tutto in una volta.",waterAdd:0,duration:20},{text:"Mescola finché il ghiaccio si scioglie. Il caffè deve raffreddare in fretta.",waterAdd:0,duration:40},{text:"Bevi entro pochi minuti: gli aromi svaniscono.",waterAdd:0,duration:20}]},
+{id:"pmm-calda",method:"moka",name:"Pump My Moka calda",author:"Pump My Moka (Previati e Cevenini)",description:"La moka senza fuoco: una pompa a mano spinge l'acqua già calda attraverso il caffè, e la pressione la decidi tu. Estrazione lenta, circa trenta secondi.",baseCoffee:15,baseWater:150,temperature:93,clicks:16,microns:480,grindDesc:"Fine-medio (15-17 click C40), come per la moka.",beans:["Colombia Huila lavato (caramello, dolce)","Etiopia Sidamo lavato (agrumi, tè)","Brasile Santos natural (corpo, cacao)"],steps:[{text:"Scalda l'acqua a 92-94°C.",waterAdd:0,duration:60},{text:"Acqua in caldaia fino alla valvola. La striscia sulla caldaia ti dice la temperatura.",waterAdd:150,duration:20},{text:"Caffè nel filtro, livellato con il dito. Niente montagnetta, non pressare.",waterAdd:0,duration:20},{text:"Avvita la moka e innesta bene la pompa. Coperchio aperto, per guardare.",waterAdd:0,duration:15},{text:"Pompa lentamente: il caffè deve uscire in circa trenta secondi, senza fretta.",waterAdd:0,duration:30},{text:"Quando il flusso si schiarisce smetti di pompare. Mescola e versa.",waterAdd:0,duration:15}]},
+{id:"pmm-ambiente",method:"moka",name:"Pump My Moka a temperatura ambiente",author:"Pump My Moka (Previati e Cevenini)",description:"Nessun fuoco e acqua del rubinetto: l'acqua fresca estrae meno, quindi macinatura più fine e tempo lungo, pompando piano con soste. Tazza morbida, buona anche sul ghiaccio.",baseCoffee:15,baseWater:150,temperature:20,clicks:13,microns:390,grindDesc:"Fine (12-14 click C40), quasi da espresso.",beans:["Etiopia Guji lavato (agrumi, tè nero)","Colombia Huila lavato (panela, mela)","Guatemala Huehuetenango (cioccolato, arancia)"],steps:[{text:"Acqua a temperatura ambiente in caldaia, fino alla valvola.",waterAdd:150,duration:20},{text:"Caffè macinato fine nel filtro, livellato. Non pressare.",waterAdd:0,duration:20},{text:"Avvita la moka e innesta la pompa. Coperchio aperto.",waterAdd:0,duration:15},{text:"Pompa piano finché il caffè è tutto bagnato, poi fermati.",waterAdd:0,duration:20},{text:"Lascia stare: il caffè si impregna d'acqua.",waterAdd:0,duration:30},{text:"Riprendi a pompare lentissimo, con brevi soste: almeno tre minuti in tutto.",waterAdd:0,duration:180},{text:"Mescola. Bevilo così, o versalo sul ghiaccio.",waterAdd:0,duration:15}]},
 {id:"ibrik-trad",method:"ibrik",name:"Ibrik Tradizionale Turco",author:"Tradizione Turca",description:"Tre schiumate. Tazzine cini.",baseCoffee:7,baseWater:70,temperature:95,clicks:5,microns:150,grindDesc:"Extra-fine (polvere)",beans:["Brasile Santos scura (corpo, cacao)","Etiopia Djimmah (terroso, speziato)","Miscela turca tradizionale"],steps:[{text:"Caffè. Zucchero se vuoi (prima acqua).",waterAdd:0,duration:15},{text:"Acqua fredda o tiepida.",waterAdd:70,duration:10},{text:"Mescola bene.",waterAdd:0,duration:15},{text:"Fuoco basso. Non mescolare.",waterAdd:0,duration:120},{text:"Sale schiuma: togli. Scende.",waterAdd:0,duration:20},{text:"Seconda schiumata.",waterAdd:0,duration:30},{text:"Terza. Versa con schiuma.",waterAdd:0,duration:20}]},
 {id:"ibrik-spec",method:"ibrik",name:"Ibrik Specialty — Yıldızlı",author:"Turgay Yıldızlı (WC 2013)",description:"Una schiumata, tazzina pre-fredda, 60°C.",baseCoffee:7,baseWater:70,temperature:60,clicks:8,microns:240,grindDesc:"Very fine",beans:["Etiopia Yirgacheffe lavato (floreale, delicato)","Panama Geisha (gelsomino, bergamotto)","Kenya AA (agrumi, brillante)"],steps:[{text:"Macina più grosso del turco.",waterAdd:0,duration:15},{text:"Caffè nell'ibrik.",waterAdd:0,duration:5},{text:"70ml acqua 60°C.",waterAdd:70,duration:10},{text:"Mescola con paddle legno.",waterAdd:0,duration:15},{text:"Fuoco basso. NON mescolare.",waterAdd:0,duration:120},{text:"UNA schiumata. Togli.",waterAdd:0,duration:10},{text:"Versa in tazzina pre-fredda.",waterAdd:0,duration:15}]},
 {id:"ibrik-nisan",method:"ibrik",name:"Nisan Agca Champion",author:"Nisan Agca (Turkish Barista Champ 2016-17)",description:"Doppia schiuma con cucchiaino. Caffè africano natural. Servizio cerimoniale con tazzine pre-riscaldate.",baseCoffee:7,baseWater:70,temperature:25,clicks:6,microns:180,grindDesc:"Finissimo, polvere (4-8 click C40). Come talco.",beans:["Etiopia Yirgacheffe natural (fragola, cioccolato)","Etiopia Sidamo natural (mirtillo, vino)","Etiopia Guji natural (tropicale, speziato)"],steps:[{text:"Caffè finissimo nell'ibrik. Zucchero se desiderato.",waterAdd:0,duration:10},{text:"Acqua fredda. Mescola bene con cucchiaino.",waterAdd:70,duration:15},{text:"Fuoco medio-basso. NON mescolare più.",waterAdd:0,duration:30},{text:"Schiuma scura sale: togli dal fuoco.",waterAdd:0,duration:90},{text:"Cucchiaino: trasferisci schiuma nelle tazzine.",waterAdd:0,duration:15},{text:"Torna sul fuoco. Seconda schiuma.",waterAdd:0,duration:45},{text:"Togli. Versa metà caffè nelle tazzine.",waterAdd:0,duration:10},{text:"Torna sul fuoco 15-20 secondi.",waterAdd:0,duration:20},{text:"Versa il resto. Schiuma in cima. Servi.",waterAdd:0,duration:10}]},
@@ -466,6 +469,8 @@ const RECIPES_EN={
 "moka-bypass":{d:"Brew a concentrate and dilute afterwards. You control strength without scorching the coffee. 1:8 in the boiler, 1:15 in the cup.",s:["Boiling water into the boiler (140ml, under the valve).","18g in the basket, leveled. No pressure.","Assemble. Low flame, lid open.","Extraction: it comes out dense and dark.","First pale stream: off the heat and cool the base.","You have a concentrate. Stir it: the first and last ml are different.","Dilute with 130ml of water at 90 degrees. Taste.","Too strong? More water. Too weak? Less. You decide."]},
 "moka-cafausica":{d:"Lowest flame, lid open, stop before the gurgle. Stir to join the first and last ml. Time as an ingredient.",s:["Heat water to 90 degrees. Not boiling: a moka needs no violence.","160ml into the boiler, just under the valve.","16g in the basket. Level it with a finger. No pressure, ever.","Assemble. Flame at minimum. Lid open: you need to see.","Wait. The coffee arrives when it is ready, not when you are.","A honey-coloured thread. If it spits, the flame is too high.","First pale stream: off the heat. The gurgle is already late.","Stir in the carafe: top and bottom are two different coffees.","Rest 30 seconds. Then pour into a warm cup."]},
 "moka-flash":{d:"Boiling coffee poured straight onto ice. The aromatics get locked in instead of evaporating: cold, with the whole profile intact.",s:["100g of ice in a carafe or tall glass. Large cubes, not crushed.","Boiling water into the boiler, just under the valve (150ml).","18g in the basket, leveled. DO NOT tamp.","Assemble. LOW flame, lid open.","Slow extraction, honey-coloured thread. Do not touch.","First pale stream: off the heat.","Pour the boiling coffee onto the ice IMMEDIATELY. All at once.","Stir until the ice melts. The coffee has to cool fast.","Drink within a few minutes: the aromatics fade."]},
+"pmm-calda":{d:"The moka without a flame: a hand pump pushes already-hot water through the coffee, and you decide the pressure. A slow extraction, about thirty seconds.",s:["Heat the water to 92-94°C.","Water into the boiler up to the valve. The strip on the boiler shows the temperature.","Coffee in the basket, levelled with a finger. No mound, do not tamp.","Screw the moka together and plug the pump in firmly. Lid open, so you can watch.","Pump slowly: the coffee should come out in about thirty seconds, unhurried.","When the stream turns pale, stop pumping. Stir and pour."]},
+"pmm-ambiente":{d:"No flame and tap-temperature water: cool water extracts less, so a finer grind and a long time, pumping gently with pauses. A soft cup, good over ice too.",s:["Room-temperature water into the boiler, up to the valve.","Finely ground coffee in the basket, levelled. Do not tamp.","Screw the moka together and plug the pump in. Lid open.","Pump gently until all the coffee is wet, then stop.","Leave it: the coffee soaks up the water.","Pump again, very slowly, with short pauses: at least three minutes in all.","Stir. Drink it as it is, or pour it over ice."]},
 "ibrik-trad":{d:"Three froths. Cini cups.",s:["Coffee. Sugar if desired (before water).","Cold or warm water.","Stir well.","Low heat. Don't stir.","Foam rises: remove. Settles.","Second froth.","Third. Pour with foam."]},
 "ibrik-spec":{d:"One froth, pre-chilled cup, 60\u00b0C.",s:["Grind coarser than Turkish.","Coffee in ibrik.","70ml water 60\u00b0C.","Stir with wooden paddle.","Low heat. DO NOT stir.","ONE froth. Remove.","Pour into pre-chilled cup."]},
 "jebena-quotidiana":{d:"Everyday coffee, no ceremony: what women brew on charcoal stoves on Ethiopian street corners, or what you make at home when there are no two hours to spare. Pre-roasted coffee, a single brew.",s:["Water in the jebena over medium heat. It is ready when steam rises from the neck, before the boil.","Off the heat. Pour the coffee into the neck through a funnel.","Back on the heat. Watch the neck: as soon as steam and foam rise, take it off. It must not boil.","Set the jebena on its stand and let the grounds settle.","Pour from the spout in one unbroken stream into the small cups. The grounds stay in the belly of the jebena."]},
@@ -833,6 +838,7 @@ dripper:["Il filtro a cono o a fondo piatto in cui si versa l'acqua.","The cone 
 server:["La caraffa che raccoglie il caffè sotto il filtro.","The jug that collects the coffee under the dripper."],
 "rao spin":["Il gesto di Scott Rao: dopo l'ultima versata si fa ruotare il dripper perché il letto di caffè resti piano.","Scott Rao's move: after the last pour you spin the dripper so the coffee bed stays flat."],
 crosta:["Lo strato di caffè che galleggia in superficie durante l'infusione; si rompe con un cucchiaio.","The layer of coffee floating on top while it steeps; you break it with a spoon."],
+spin:["Un giro deciso del filtro dopo l'ultima versata: il letto di caffè si appiattisce e l'acqua scende in modo uniforme.","A firm spin of the dripper after the last pour: the coffee bed flattens and the water drains evenly."],
 ratio:["Il rapporto tra caffè e acqua: 1:16 vuol dire 16 g d'acqua per ogni grammo di caffè.","The coffee-to-water ratio: 1:16 means 16 g of water for every gram of coffee."]
 };
 const GLOSS_RE=new RegExp("\\b("+Object.keys(GLOSSARIO).sort((a,b)=>b.length-a.length).map(k=>k.replace(" ","\\s+")).join("|")+")\\b","gi");
@@ -840,6 +846,83 @@ const glossa=(txt,onTap)=>{txt=String(txt||"");const out=[];let last=0,m;GLOSS_R
 while((m=GLOSS_RE.exec(txt))){if(m.index>last)out.push(txt.slice(last,m.index));const k=m[1].toLowerCase().replace(/\s+/g," ");
 out.push(e("button",{key:"g"+m.index,onClick:ev=>{ev.stopPropagation();onTap(k);},"data-glossa":k,style:{background:"none",border:"none",padding:0,margin:0,font:"inherit",color:"inherit",cursor:"pointer",textDecorationLine:"underline",textDecorationStyle:"dotted",textDecorationColor:T.accent,textUnderlineOffset:4}},m[0]));last=m.index+m[0].length;}
 if(last<txt.length)out.push(txt.slice(last));return out;};
+
+// ===== LE PAROLE IN ITALIANO =====
+// Nei passi italiani i termini inglesi diventano italiani; la prima volta in ogni ricetta l'inglese resta tra parentesi
+// (è la parola che si trova nei video e sui macinini) e si tocca per la spiegazione.
+const IT_PROTETTI=["Solo Dripper","Origami Dripper","French Press"];
+const IT_REGOLE=[
+[/\battendi (il )?bloom\b/gi,"attendi la pre-infusione","bloom"],
+[/\bbloom lungo\b/gi,"pre-infusione lunga","bloom"],
+[/\bbloom freddo\b/gi,"pre-infusione fredda","bloom"],
+[/\bbloom ghiacciato\b/gi,"pre-infusione ghiacciata","bloom"],
+[/\bbloom (in )?immersione\b/gi,"pre-infusione in immersione","bloom"],
+[/\bbloom chiuso\b/gi,"pre-infusione{p} a valvola chiusa","bloom"],
+[/\bcon stir\b/gi,"mescolando","stir"],
+[/\bbloom con swirl\b/gi,"pre-infusione{p} facendo ruotare","bloom"],
+[/\bper il bloom\b/gi,"per la pre-infusione","bloom"],
+[/\b(versa \d+\s?(?:g|ml)) bloom\b/gi,m=>m[1]+" per la pre-infusione","bloom"],
+[/\bbloom\b/gi,"pre-infusione","bloom"],
+[/\bper drawdown\b/gi,"per lasciar scolare","drawdown"],
+[/\battendi drawdown parziale\b/gi,"lascia scolare in parte","drawdown"],
+[/\battendi drawdown\b/gi,"lascia scolare","drawdown"],
+[/\bdrawdown (finale|completo)\b/gi,"lascia scolare fino in fondo","drawdown"],
+[/\bdrawdown\b/gi,"lascia scolare","drawdown"],
+[/\bmescola\/swirl\b/gi,"mescola o ruota","swirl"],
+[/\bcon swirl\b/gi,"facendo ruotare","swirl"],
+[/\bswirl finale\b/gi,"rotazione finale","swirl"],
+[/\bswirl delicato\b/gi,"ruota piano","swirl"],
+[/\bswirl lento\b/gi,"ruota lentamente","swirl"],
+[/\bswirl\b/gi,"ruota","swirl"],
+[/\bstir delicato\b/gi,"mescola piano","stir"],
+[/\bstir bordi\b/gi,"mescola i bordi","stir"],
+[/\bstir\b/gi,"mescola","stir"],
+[/\brao spin\b/gi,"rotazione alla Rao","rao spin"],
+[/\bspin deciso\b/gi,"rotazione decisa","spin"],
+[/\bspin delicato\b/gi,"rotazione delicata","spin"],
+[/\bspin\b/gi,"rotazione","spin"],
+[/\bmescola con bypass\b/gi,"mescola con l'acqua aggiunta","bypass"],
+[/\b(\d+\s?(?:g|ml)) bypass\b/gi,m=>m[1]+" di acqua aggiunta","bypass"],
+[/\bbypass\b/gi,"acqua aggiunta","bypass"],
+[/\bnel server\b/gi,"nella caraffa","server"],
+[/\bal server\b/gi,"alla caraffa","server"],
+[/\bserver\b/gi,"caraffa","server"],
+[/\bnel dripper\b/gi,"nel filtro","dripper"],
+[/\bsotto il dripper\b/gi,"sotto il filtro","dripper"],
+[/\bdripper\b/gi,"filtro","dripper"],
+[/\bratio\b/gi,"rapporto","ratio"],
+[/\bpre-heat\b/gi,"preriscalda","pre-heat"],
+[/\bpour-over\b/gi,"caffè filtro","pour-over"],
+[/\b1 pour\b/gi,"1 versata","pour"]
+];
+const itTesto=(txt,visti)=>{txt=String(txt||"");visti=visti||{};const pezzi=[];
+IT_PROTETTI.forEach((p,i)=>{txt=txt.split(p).join("\u0001"+i+"\u0002");});
+IT_REGOLE.forEach(([re,sost,k])=>{txt=txt.replace(re,function(){const m=arguments;let t=typeof sost==="function"?sost(m):sost;
+ const o=m[0];if(o[0]&&o[0]!==o[0].toLowerCase())t=t[0].toUpperCase()+t.slice(1);
+ const par=visti[k]?"":"\u00A0("+k+")";visti[k]=1;t=t.indexOf("{p}")>=0?t.replace("{p}",par):t+par;return "\u0005"+(pezzi.push(t)-1)+"\u0006";});});
+txt=txt.replace(/\u0005(\d+)\u0006/g,(x,n)=>pezzi[+n]);
+IT_PROTETTI.forEach((p,i)=>{txt=txt.split("\u0001"+i+"\u0002").join(p);});
+return txt;};
+// i passi di una ricetta in italiano, con le parentesi solo alla prima occorrenza
+const passiIT=r=>{const v={};return (r.steps||[]).map(st=>itTesto(st.text,v));};
+
+// ===== I METODI IN DUE RIGHE =====
+const METODO_INTRO={
+v60:["Un cono di ceramica o vetro con un grande foro sul fondo: l'acqua scende in fretta, e il modo in cui versi decide la tazza.","Tazza limpida e profumata, che lascia sentire da dove viene il caffè.","A cone with a large hole at the bottom: the water drains fast, and the way you pour decides the cup.","A clear, fragrant cup that lets you taste where the coffee comes from."],
+switch:["Un cono con una valvola sotto: chiusa trattiene l'acqua sul caffè, aperta la lascia scendere.","Perdona gli errori; tazza dolce e rotonda.","A cone with a valve underneath: closed it holds the water on the coffee, open it lets it drain.","It forgives mistakes; a sweet, round cup."],
+origami:["Un cono giapponese a pieghe, in ceramica, che accetta filtri a cono e a fondo piatto.","Tazza pulita, più leggera o più piena a seconda del filtro.","A pleated Japanese ceramic cone that takes both cone and flat-bottomed filters.","A clean cup, lighter or fuller depending on the filter."],
+aeropress:["Un cilindro con uno stantuffo: il caffè resta nell'acqua, poi lo spingi attraverso un filtro.","Facile e robusta, perdona molto; tazza piena e pulita.","A cylinder with a plunger: the coffee steeps, then you press it through a filter.","Easy and sturdy, very forgiving; a full, clean cup."],
+chemex:["Una caraffa di vetro con un filtro di carta spesso, che trattiene oli e particelle.","Tazza molto limpida e leggera, buona da dividere.","A glass carafe with a thick paper filter that holds back oils and particles.","A very clear, light cup, good for sharing."],
+frenchpress:["Il caffè resta in infusione nell'acqua e un filtro di metallo lo separa alla fine.","Non serve tecnica; tazza corposa, ricca di oli.","The coffee steeps in the water and a metal mesh separates it at the end.","No technique needed; a full-bodied cup, rich in oils."],
+cuccumella:["La caffettiera napoletana che si capovolge: l'acqua scende per gravità attraverso il caffè.","Lenta; tazza dolce e morbida.","The Neapolitan pot you turn upside down: the water falls through the coffee by gravity.","Slow; a sweet, soft cup."],
+moka:["La caffettiera di casa: il vapore della caldaia spinge l'acqua calda attraverso il caffè.","Tazza intensa e corta; fiamma bassa e coperchio aperto fanno la differenza.","The Italian stovetop pot: steam in the boiler pushes hot water through the coffee.","An intense, short cup; a low flame and an open lid make the difference."],
+ibrik:["Un pentolino, di solito di rame: il caffè macinato finissimo scalda insieme all'acqua, alla maniera turca e araba.","Tazza densa, con il fondo; si beve piano.","A small pot, usually copper: very finely ground coffee heats together with the water, the Turkish and Arab way.","A thick cup, with its grounds; sip it slowly."],
+jebena:["La brocca di terracotta etiope: il caffè bolle e si versa in piccole tazze, durante la cerimonia del caffè.","Tazza forte, da condividere.","The Ethiopian clay pot: the coffee boils and is poured into small cups, during the coffee ceremony.","A strong cup, to be shared."],
+coldbrew:["Caffè freddo: lasciato ore in acqua fredda, oppure fatto caldo e versato subito sul ghiaccio.","Tazza fresca e dolce, poco acida.","Cold coffee: steeped for hours in cold water, or brewed hot and poured straight onto ice.","A fresh, sweet cup, low in acidity."],
+afa:["La caffettiera in ceramica ideata da Lu Cafausu con un ceramista: una cuccumella rinnovata, che funziona per gravità.","Nessuna pressione e nessuna fretta; tazza dolce e limpida.","The ceramic coffee pot designed by Lu Cafausu with a potter: a renewed cuccumella that works by gravity.","No pressure and no hurry; a sweet, clear cup."],
+gina:["Un filtro di vetro con una valvola che regola il flusso dell'acqua.","Filtro, infusione o goccia a goccia con lo stesso strumento.","A glass dripper with a valve that controls the flow of water.","Pour-over, immersion or slow drip with the same instrument."]
+};
+const AFA_RIGA=["la caffettiera in ceramica di Lu Cafausu","Lu Cafausu's ceramic coffee pot"];
 
 // ===== PER COMINCIARE: una ricetta semplice e indulgente per ogni metodo =====
 const STARTER={v60:"hoffmann-1cup",switch:"hoffmann-switch",origami:"origami-wave-classic",aeropress:"hoffmann-ap",chemex:"hoffmann-chemex",frenchpress:"hoffmann-fp",cuccumella:"cucc-trad",moka:"moka-hoff",ibrik:"ibrik-trad",jebena:"jebena-quotidiana",coldbrew:"coldbrew-classico",afa:"afa-base",gina:"gina-pourover"};
@@ -867,7 +950,7 @@ const MUSIC_KEY="cafausica_music";
 const getUserMusic=()=>LS.get(MUSIC_KEY)||{};
 const setUserMusic=(id,m)=>{const u=getUserMusic();if(m){u[id]=m;}else{delete u[id];}LS.set(MUSIC_KEY,u);};
 // Nomi delle ricette in inglese (solo quelli che in italiano non si capirebbero).
-const NAME_EN={"origami-wave-classic":"Origami Wave Classic","origami-cone-bright":"Origami Bright Cone","lucafausu-ap-inv":"Lu Cafausu AP Inverted","chemex-classic":"Classic Chemex 6 Cups","chemex-1cup":"Chemex 1 Cup","lucafausu-chemex-3inf":"Lu Cafausu Chemex 3 Infusions","classic-fp":"Classic French Press","cucc-trad":"Traditional Cuccumella","balcone-eduardo":"Coffee on the Balcony","cucc-gesha":"Cuccumella Gesha, Dual Grind","moka-trad":"Traditional Moka","moka-carta":"Moka with Paper Filter","moka-chiara":"Moka for Light Roasts","ibrik-trad":"Traditional Turkish Ibrik","ibrik-sabbia":"Ibrik on Sand","jebena-quotidiana":"Everyday Jebena","jebena-trad":"Jebena Buna — Ethiopian Ceremony","jebena-spec":"Modern Specialty Jebena","coldbrew-classico":"☾ Cold Brew · Jar · Classic 1:8","coldbrew-bluebottle":"☾ Cold Brew · Jar · Blue Bottle","coldbrew-speziato":"☾ Cold Brew · French Press · Spiced","caffe-ghiaccio":"✦ Drink · Coffee on Ice · Lecce Style","coffee-tonic":"✦ Drink · Coffee Tonic · Moka or Cold Brew","coldbrew-rescue":"☾ Cold Brew · French Press · Rescue","coldbrew-arancia":"☾ Cold Brew · French Press · Orange","coldbrew-arancia-nuda":"☾ Cold Brew · French Press · Bare","flash-universale":"☀ Flash Brew · Any Dripper","afa-base":"AFA — Base Recipe","afa-brillante":"AFA — Bright Cup","afa-rotonda":"aFA Round Cup"};
+const NAME_EN={"origami-wave-classic":"Origami Wave Classic","origami-cone-bright":"Origami Bright Cone","lucafausu-ap-inv":"Lu Cafausu AP Inverted","chemex-classic":"Classic Chemex 6 Cups","chemex-1cup":"Chemex 1 Cup","lucafausu-chemex-3inf":"Lu Cafausu Chemex 3 Infusions","classic-fp":"Classic French Press","cucc-trad":"Traditional Cuccumella","balcone-eduardo":"Coffee on the Balcony","cucc-gesha":"Cuccumella Gesha, Dual Grind","moka-trad":"Traditional Moka","moka-carta":"Moka with Paper Filter","moka-chiara":"Moka for Light Roasts","ibrik-trad":"Traditional Turkish Ibrik","ibrik-sabbia":"Ibrik on Sand","jebena-quotidiana":"Everyday Jebena","jebena-trad":"Jebena Buna — Ethiopian Ceremony","jebena-spec":"Modern Specialty Jebena","coldbrew-classico":"☾ Cold Brew · Jar · Classic 1:8","coldbrew-bluebottle":"☾ Cold Brew · Jar · Blue Bottle","coldbrew-speziato":"☾ Cold Brew · French Press · Spiced","caffe-ghiaccio":"✦ Drink · Coffee on Ice · Lecce Style","coffee-tonic":"✦ Drink · Coffee Tonic · Moka or Cold Brew","coldbrew-rescue":"☾ Cold Brew · French Press · Rescue","coldbrew-arancia":"☾ Cold Brew · French Press · Orange","coldbrew-arancia-nuda":"☾ Cold Brew · French Press · Bare","flash-universale":"☀ Flash Brew · Any Dripper","afa-base":"AFA — Base Recipe","afa-brillante":"AFA — Bright Cup","afa-rotonda":"aFA Round Cup","pmm-calda":"Pump My Moka, hot","pmm-ambiente":"Pump My Moka, room temperature"};
 const rName=(r,lang)=>(r&&lang==="en"&&NAME_EN[r.id])||(r&&r.name)||"";
 // Chi firma la ricetta. Le tradizioni e i metodi si scrivono senza «di».
 const AUTHOR_LBL={"Tradizionale":["Tradizione","Tradition"],"Tradizionale Italiana":["Tradizione italiana","Italian tradition"],"Tradizione Napoletana":["Tradizione napoletana","Neapolitan tradition"],"Tradizione Turca":["Tradizione turca","Turkish tradition"],"Tradizione Ottomana":["Tradizione ottomana","Ottoman tradition"],"Tradizione Etiope (Buna)":["Tradizione etiope (buna)","Ethiopian tradition (buna)"],"Uso quotidiano etiope":["Uso quotidiano etiope","Everyday Ethiopian use"],"Tradizione salentina":["Tradizione salentina","Salento tradition"],"Specialty Contemporaneo":["Specialty contemporaneo","Contemporary specialty"],"Specialty Singola":["Specialty, tazza singola","Specialty, single cup"],"Tecnica Specialty":["Tecnica specialty","Specialty technique"],"Specialty":["Specialty","Specialty"],"Metodo Specialty":["Metodo specialty","Specialty method"],"Specialty Etiope":["Specialty etiope","Ethiopian specialty"],"Classico":["Classico","Classic"],"Ricetta classica":["Ricetta classica","Classic recipe"],"Specialty standard":["Specialty standard","Specialty standard"],"Progetto aFA":["Progetto aFA","aFA project"]};
@@ -875,6 +958,7 @@ const AUTHOR_EN={"Lu Cafausu (Sperimentale)":"Lu Cafausu (experimental)","Koppi 
 const authorLine=(a,lang)=>{if(!a)return"";const en=lang==="en";const l=AUTHOR_LBL[a];if(l)return en?l[1]:l[0];if(!en&&a==="Lu Cafausu (Sperimentale)")return"di Lu Cafausu (sperimentale)";return(en?"by ":"di ")+(en&&AUTHOR_EN[a]?AUTHOR_EN[a]:a);};
 // Le note sulle musiche, in inglese.
 const MUSIC_WHY_EN={
+"R:pmm-ambiente":"Two chords and plenty of space between one phrase and the next. The hand pump, slow, with its pauses.",
 "M:aeropress":"A lone voice over a piano that can't make up its mind. The method of the single press.",
 "M:origami":"Processional brass over a private confession. The cone's ribs hold the same contrast.",
 "M:v60":"From Hejira: a metre that slides beneath the speaking voice. The spiral that never returns to the same point.",
@@ -998,10 +1082,10 @@ const gustoNome=(k,en)=>{const x=GUSTI.find(y=>y[0]===k);return x?(en?x[2]:x[1])
 const GustoPanel=function(props){
 const sc=props.sc,en=props.lang==="en",place=props.place;
 const[saved,setSaved]=useState(()=>gustoGet(sc.id));
-const[open,setOpen]=useState(place==="done");
+const[open,setOpen]=useState(false);
 const[g,setG]=useState(null);
 const[leva,setLeva]=useState(null);
-useEffect(()=>{setSaved(gustoGet(sc.id));setG(null);setLeva(null);setOpen(place==="done");},[sc.id]);
+useEffect(()=>{setSaved(gustoGet(sc.id));setG(null);setLeva(null);setOpen(false);},[sc.id]);
 const pick=k=>{setG(k);setLeva(null);if(k==="buono"){gustoSet(sc.id,null);setSaved(null);return;}const v={g:k,t:Date.now()};gustoSet(sc.id,v);setSaved(v);};
 const done=()=>{gustoSet(sc.id,null);setSaved(null);setG(null);};
 const chip=(k,on)=>e("button",{key:k,onClick:()=>pick(k),"aria-pressed":on?"true":"false",style:{padding:"9px 14px",borderRadius:20,border:"1px solid "+(on?T.accent:T.border),background:on?T.fill:T.surface,color:on?T.onFill:T.text,fontSize:16,fontWeight:on?700:500,cursor:"pointer",fontFamily:"inherit"}},gustoNome(k,en));
@@ -1035,6 +1119,7 @@ if(place==="recipe"){
    e("button",{onClick:()=>{setOpen(false);setG(null);},style:{marginTop:10,background:"none",border:"none",color:T.textDim,fontSize:15,cursor:"pointer",padding:"6px 0",fontFamily:"inherit"}},en?"Close":"Chiudi"))
   :(!remind?e("button",{onClick:()=>setOpen(true),style:{display:"block",width:"100%",textAlign:"left",background:"none",border:"none",color:T.accent,fontSize:17,fontWeight:700,cursor:"pointer",padding:"4px 2px 14px",fontFamily:"inherit"}},en?"Not quite right? Fix the taste ›":"Non torna? Correggi il gusto ›"):null));
 }
+if(!open)return e("button",{onClick:()=>setOpen(true),"data-non-torna":"1",style:{display:"block",width:"100%",textAlign:"center",background:"none",border:"none",color:T.accent,fontSize:17,fontWeight:700,cursor:"pointer",padding:"8px 2px",fontFamily:"inherit"}},en?"Not quite right? ›":"Non torna? ›");
 return e("div",{style:{padding:"6px 0 4px"}},
  e("div",{style:{fontSize:17,color:T.text,fontWeight:700,marginBottom:10}},en?"How did it taste?":"Com'è venuto?"),
  e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},GUSTI.map(x=>chip(x[0],g===x[0]))),
@@ -1118,7 +1203,13 @@ const[mt,setMt]=useState("");
 const[ma,setMa]=useState("");
 const[md,setMd]=useState("");
 useEffect(()=>{setM(musicFor(r));setEd(false);},[r&&r.id]);
+const[ap,setAp]=useState(false);
+useEffect(()=>{setAp(false);},[r&&r.id]);
 if(!m)return null;
+if(!ap)return e("button",{onClick:()=>setAp(true),"data-musica":"chiusa",style:{display:"flex",alignItems:"center",gap:10,width:"100%",textAlign:"left",background:T.surface,border:"1px solid "+T.border,borderRadius:12,padding:"14px 16px",marginBottom:12,cursor:"pointer",fontFamily:"inherit",color:T.text,boxSizing:"border-box"}},
+e("span",{style:{fontSize:15,color:T.accent,fontWeight:700,letterSpacing:1,flexShrink:0}},lang==="en"?"Music":"Musica"),
+e("span",{style:{flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:17}},e("span",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic"}},m.title),m.artist?e("span",{style:{color:T.textSec}}," · "+m.artist):null),
+ICO.right(16));
 const brew=(r.steps||[]).reduce((a,x)=>a+(x.duration||0),0);
 const mine=isUserMusic(r);
 const save=()=>{if(!mt.trim())return;const dm=(md||"").trim().match(/^(\d{1,3})(?:[:.'\s]+(\d{1,2}))?"?$/);const du=dm?(+dm[1])*60+(dm[2]?+dm[2]:0):0;const nm={title:mt.trim(),artist:ma.trim(),dur:du,why:""};setUserMusic(r.id,nm);setM(nm);setEd(false);setMt("");setMa("");setMd("");};
@@ -1329,7 +1420,7 @@ e("div", {style: {paddingBottom: 48, textAlign: "center"}},
 e("div", {style: {fontSize: 14, color: T.textDim, marginBottom: 20}}, (lang==="en"?"messages of chance \u00b7 Lu Cafausu":"messaggi di ventura \u00b7 Lu Cafausu")),e("button",{onClick:function(){setVInfo(!vInfo);},style:{background:"none",border:"none",color:T.textDim,fontSize:12,cursor:"pointer",marginTop:4,padding:"1px 6px",borderRadius:"50%",border:"1px solid "+T.textDim,opacity:vInfo?0:0.5,transition:"opacity 0.3s"}},"i"),vInfo&&e("div",{onClick:function(){setVInfo(false);},style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.6,maxWidth:320,margin:"10px auto",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",cursor:"pointer",animation:"fadeInstruction 0.6s ease-in"}},(props.lang==="en"?"From Messaggi di ventura. Phrases born from the decomposition of selected tarot cards (curated by Tresia) and cafausic practices. 12th edition of La Festa dei Vivi (reflecting on death).":"Da Messaggi di ventura. Frasi nate dalla scomposizione di alcune carte scelte dei tarocchi (a cura di Tresia) e delle pratiche cafausiche. XII edizione della Festa dei Vivi (che riflettono sulla morte).")),
 e("div",{style:{height:16}}),e("div",{style:{height:16}}),e("a", {href: "https://amzn.eu/d/070XfOUq", target: "_blank", rel: "noopener", style: {display: "inline-block", fontSize: 15, color: T.red, marginBottom: 24, textDecoration: "none"}}, (props.lang==="en"?"the book":"il libro")),
 e("div", {style: {display: "flex", gap: 24, justifyContent: "center"}},
-e("button", {onClick: onBack, style: {background: "none", border: "none", color: T.textSec, fontSize: 16, cursor: "pointer"}}, "\u2190 brew"),
+e("button", {onClick: onBack, style: {background: "none", border: "none", color: T.textSec, fontSize: 16, cursor: "pointer"}}, "\u2190 "+(lang==="en"?"diary":"diario")),
 e("button", {onClick: onHome, style: {background: "none", border: "none", color: T.textSec, fontSize: 16, cursor: "pointer"}}, "\u2190 home")
 )
 )
@@ -1342,7 +1433,7 @@ e("div", {style: {fontSize: 21, fontWeight: 400, color: T.text, lineHeight: 1.9,
 e("button", {onClick: draw, style: {width: "100%", background: T.fill, border: "none", borderRadius: 8, padding: "18px 40px", color: T.onFill, fontSize: 17, cursor: "pointer", fontWeight: 500, letterSpacing: 1}}, (props.lang==="en"?"reveal":"rivela"))
 ),
 e("div", {style: {position: "absolute", bottom: 32, display: "flex", gap: 24}},
-e("button", {onClick: onBack, style: {background: "none", border: "none", color: T.textSec, fontSize: 16, cursor: "pointer"}}, "\u2190 brew"),
+e("button", {onClick: onBack, style: {background: "none", border: "none", color: T.textSec, fontSize: 16, cursor: "pointer"}}, "\u2190 "+(lang==="en"?"diary":"diario")),
 e("button", {onClick: onHome, style: {background: "none", border: "none", color: T.textSec, fontSize: 16, cursor: "pointer"}}, "\u2190 home")
 )
 );
@@ -1510,7 +1601,7 @@ useEffect(()=>{const f=()=>{setVia(false);setShow(true);};
  window.addEventListener("caf-soglia",f);document.addEventListener("visibilitychange",v);
  return()=>{window.removeEventListener("caf-soglia",f);document.removeEventListener("visibilitychange",v);};},[]);
 if(!show)return null;
-const entra=()=>{if(via)return;LS.set(SOGLIA_KEY,sogliaOggi());setVia(true);setTimeout(()=>{setShow(false);setVia(false);},650);};
+const entra=()=>{if(via)return;LS.set(SOGLIA_KEY,sogliaOggi());setVia(true);try{window.dispatchEvent(new Event("caf-entrato"));}catch(x){}setTimeout(()=>{setShow(false);setVia(false);},650);};
 return e(Soglia,{via,entra});
 }
 
@@ -1536,6 +1627,30 @@ e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5,marginTop:2,marginBot
 az&&e("button",{onClick:az,style:{width:"100%",padding:"12px 10px",borderRadius:10,border:"1px solid "+T.fill,background:T.fill,color:T.onFill,fontWeight:700,fontSize:16,cursor:"pointer"}},lab)));
 }
 
+// ===== TRE SCHEDE: cos'è, per chi, come si usa =====
+// Al primo avvio, e ogni volta che si tocca il titolo o «Che cos'è Cafausica?».
+const SCHEDE=[
+["Cos'è","Un ricettario per fare il caffè con le mani: tredici metodi, dalla moka al filtro giapponese, con il tempo che ti guida passo per passo. Ed è un laboratorio: il caffè come occasione per fare attenzione.","What it is","A recipe book for making coffee by hand: thirteen methods, from the moka pot to the Japanese dripper, with the time guiding you step by step. And a workshop: coffee as a chance to pay attention."],
+["Per chi","Per chiunque: per chi non ha mai fatto un caffè filtro e per chi lo fa da anni. Si comincia dal semplice; il resto si apre con la pratica.","Who it is for","For anyone: for those who have never made a filter coffee and for those who have for years. You start simple; the rest opens up with practice."],
+["Come si usa","Scegli un metodo nel carosello e apri la ricetta segnata «per cominciare». Premi Inizia e segui il tempo. Alla fine assaggia: l'app ti propone una parola da cercare nella tazza.","How to use it","Choose a method in the carousel and open the recipe marked «to begin». Press Start and follow the time. At the end, taste: the app offers you a word to look for in the cup."]
+];
+function Benvenuto({lang,chiudi,leggi}){
+const en=lang==="en";const[i,setI]=useState(0);const N=SCHEDE.length;const sc=SCHEDE[i];
+const pulsante={padding:"14px 22px",borderRadius:12,border:"none",background:T.fill,color:T.onFill,fontSize:17,fontWeight:700,cursor:"pointer",fontFamily:"inherit"};
+return e("div",{"data-schede":"1",role:"dialog","aria-modal":"true",style:{position:"fixed",inset:0,zIndex:9000,background:"rgba(0,0,0,0.55)",display:"flex",alignItems:"flex-end",justifyContent:"center"},onClick:chiudi},
+e("div",{onClick:ev=>ev.stopPropagation(),style:{width:"100%",maxWidth:560,background:T.bg,color:T.text,borderRadius:"20px 20px 0 0",padding:"26px 24px calc(22px + env(safe-area-inset-bottom))",boxSizing:"border-box",boxShadow:"0 -10px 40px rgba(0,0,0,0.35)"}},
+e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}},
+e("div",{style:{display:"flex",gap:7}},SCHEDE.map((x,k)=>e("span",{key:k,style:{width:k===i?22:7,height:7,borderRadius:4,background:k===i?T.accent:T.border,transition:"width .25s"}}))),
+e("button",{onClick:chiudi,"aria-label":en?"Close":"Chiudi","data-schede-chiudi":"1",style:{width:40,height:40,border:"none",background:"none",color:T.textSec,fontSize:26,cursor:"pointer",lineHeight:1}},"\u00D7")),
+e("div",{key:i,style:{animation:"fadeInstruction 0.35s ease-in"}},
+e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:28,fontWeight:600,marginBottom:12}},en?sc[2]:sc[0]),
+e("div",{style:{fontSize:19,lineHeight:1.6,color:T.textSec,minHeight:"6.4em"}},en?sc[3]:sc[1])),
+e("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginTop:20}},
+i>0?e("button",{onClick:()=>setI(i-1),style:{background:"none",border:"none",color:T.textSec,fontSize:17,cursor:"pointer",padding:"10px 4px",fontFamily:"inherit"}},en?"Back":"Indietro"):(i===N-1?null:e("button",{onClick:chiudi,style:{background:"none",border:"none",color:T.textSec,fontSize:17,cursor:"pointer",padding:"10px 4px",fontFamily:"inherit"}},en?"Skip":"Salta")),
+i<N-1?e("button",{onClick:()=>setI(i+1),"data-schede-avanti":"1",style:pulsante},en?"Next":"Avanti"):e("button",{onClick:chiudi,"data-schede-comincia":"1",style:pulsante},en?"Begin":"Comincia")),
+i===N-1?e("button",{onClick:leggi,"data-schede-leggi":"1",style:{display:"block",margin:"16px auto 0",background:"none",border:"none",color:T.accent,fontSize:16,fontWeight:600,cursor:"pointer",fontFamily:"inherit",textDecoration:"underline",textUnderlineOffset:4}},en?"More about Cafausica":"Leggi di più su Cafausica"):null));
+}
+
 function App(){
 const[dm,setDm]=useState(()=>{try{return localStorage.getItem("cafausica-theme")||"light"}catch(e){return"light"}});
 const togTh=()=>{const n=dm==="dark"?"light":"dark";setDm(n);T=THEMES[n];try{localStorage.setItem("cafausica-theme",n)}catch(e){};document.documentElement.setAttribute("data-theme",n);document.documentElement.style.background=T.bg;document.body.style.background=T.bg;try{var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribute("content",T.bg);}catch(e){}};
@@ -1552,11 +1667,15 @@ const wide=wsz.w>=640&&wsz.h>=520;
 const carPageW=Math.min(wsz.w,wide?1180:720);
 const carPer=carPageW>=1100?3:(carPageW>=700?2:1);
 // i dipinti restano verticali (4:5): se lo schermo è basso (telefono in orizzontale, iPhone piccoli) si stringono in larghezza e il successivo si affaccia
-const carCap=wsz.h*(carPer>1?0.62:0.68);let carSW=carPageW/carPer,carH=carSW*1.25;const carStretto=carH>carCap;if(carStretto){carH=carCap;carSW=carH/1.25;}
+const carCap=wsz.h*(carPer>1?0.62:(wsz.h<760?0.54:0.66));let carSW=carPageW/carPer,carH=carSW*1.25;const carStretto=carH>carCap;if(carStretto){carH=carCap;carSW=carH/1.25;}
 const carVis=Math.max(1,Math.floor(carPageW/carSW+0.05));
 const carRef=useRef(null),rulRef=useRef(null);
-const[carI,setCarI]=useState(()=>{const v=LS.get("caf-car-i");return typeof v==="number"&&v>=0?v:0;});
-useEffect(()=>{LS.set("caf-car-i",carI);},[carI]);
+const[carI,setCarI]=useState(0);
+// All'apertura (e a ogni passaggio dalla soglia) la home riparte dal primo metodo, in alto.
+useEffect(()=>{const f=()=>{setCarI(0);try{const sc=carRef.current;if(sc)sc.scrollLeft=0;window.scrollTo(0,0);}catch(x){}};window.addEventListener("caf-entrato",f);return()=>window.removeEventListener("caf-entrato",f);},[]);
+const[benv,setBenv]=useState(()=>!LS.get("caf-benv"));
+const[avviso,setAvviso]=useState("");
+useEffect(()=>{if(!avviso)return;const t=setTimeout(()=>setAvviso(""),5200);return()=>clearTimeout(t);},[avviso]);
 useEffect(()=>{if(view!=="home")return;const sc=carRef.current;if(!sc||!sc.firstChild)return;sc.scrollLeft=carI*sc.firstChild.getBoundingClientRect().width;},[view,wsz.w,wsz.h]);
 useEffect(()=>{const r=rulRef.current;if(!r)return;const c=r.children[carI+1];if(!c)return;try{r.scrollTo({left:c.offsetLeft-(r.clientWidth-c.offsetWidth)/2,behavior:"smooth"});}catch(x){r.scrollLeft=c.offsetLeft-(r.clientWidth-c.offsetWidth)/2;}},[carI,view,carPer]);
 // Rientrando dopo almeno 5 minuti (da un'altra app, dalla posta…) la guida riparte dalla home,
@@ -1579,6 +1698,13 @@ useEffect(()=>{if(view==="recipe"||view==="assaggio")wakeLockOn();else if(view!=
 useEffect(()=>{let away=0;const on=()=>{if(document.visibilityState==="hidden"){away=Date.now();return;}if(!away)return;const t=Date.now()-away;away=0;const v=viewNow.current;if(t>=5*60*1000&&v!=="home"&&v!=="brew"&&v!=="addrecipe"&&v!=="assaggio"&&goHome.current){goHome.current();try{window.scrollTo(0,0);}catch(x){}}};document.addEventListener("visibilitychange",on);return()=>document.removeEventListener("visibilitychange",on);},[]);
 const[selM,setSelM]=useState(null);
 const[selR,setSelR]=useState(null);
+const[altreAperte,setAltreAperte]=useState(false);
+const[voce,setVoce]=useState(null);
+const[elimina,setElimina]=useState(false);
+useEffect(()=>{setElimina(false);},[voce,view]);
+const[macApri,setMacApri]=useState(false);
+useEffect(()=>{setMacApri(false);},[selR&&selR.id]);
+useEffect(()=>{setAltreAperte(false);},[selM]);
 const[cc,setCc]=useState(null);
 const[cs,setCs]=useState(0);
 const[se,setSe]=useState(0);
@@ -1802,7 +1928,10 @@ return [
 const home=()=>{setView("home");setSelM(null);setSelR(null);setRun(false);setDone(false);setCc(null);setSorsoTags([]);setSorsoFrase("");setShowSorso(false);wakeLockOff();};
 goHome.current=home;
 const initForm=(r)=>{setFn(r?r.name:"");setFa(r?r.author:"");setFd(r?r.description:"");setFm(r?r.method:"v60");setFc2(r?String(r.baseCoffee):"15");setFw2(r?String(r.baseWater):"250");setFt2(r?String(r.temperature):"93");setFk2(r?String(r.clicks):"24");setFmu2(r?String(r.microns):"720");setFgd2(r?r.grindDesc:"Medium-fine");setFst(r?[...r.steps]:[{text:"",waterAdd:0,duration:30}]);};
-const save=()=>{const r=gS();if(!r)return;sH([{id:Date.now(),recipeName:r.name,method:r.method,coffee:r.coffee,water:r.water,clicks:r.clicks,temperature:r.temperature,rating:rat,notes,parola:parola,sorsoTags:sorsoTags,sorsoFrase:sorsoFrase,date:new Date().toLocaleDateString("it-IT"),time:new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},...hist].slice(0,200));home();};
+const save=()=>{const r=gS();if(!r)return;sH([{id:Date.now(),recipeName:r.name,method:r.method,coffee:r.coffee,water:r.water,clicks:r.clicks,temperature:r.temperature,rating:rat,notes,parola:parola,sorsoTags:sorsoTags,sorsoFrase:sorsoFrase,date:new Date().toLocaleDateString("it-IT"),time:new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},...hist].slice(0,200));home();setAvviso(lang==="en"?"Saved in your diary: there you can write, rate and share.":"Salvato nel diario: lì puoi scrivere, dare le stelle e condividere.");};
+const condividiSorso=(frase,nomeRicetta,invio,quando)=>{var method=nomeRicetta||"";var dt=quando||new Date().toLocaleDateString("it-IT");frase=String(frase||"").trim();if(!frase)return;var appUrl=NATIVE?"https://luiginegro-lang.github.io/cafausica/":location.origin+location.pathname.replace(/[^\/]*$/,"");var shareTxt=frase+"\n\n\u2014 the cafausica brew guide\n"+appUrl;if(invio)try{var fd=new FormData();fd.append("entry.853251827",frase);
+fd.append("entry.18779385",method);
+fd.append("entry.1380311466",dt);;fetch("https://docs.google.com/forms/d/e/1FAIpQLSdh4DEtt91jx58G6KHDF5J28AHxrTNOvPd-jZpeLLtjKHhJkA/formResponse",{method:"POST",body:fd,mode:"no-cors"}).catch(function(){});}catch(ex){}try{var cv=document.createElement("canvas");cv.width=1080;cv.height=1080;var cx=cv.getContext("2d");cx.fillStyle="#E4E3E0";cx.fillRect(0,0,1080,1080);cx.fillStyle="#2F6866";cx.fillRect(0,0,1080,3);cx.fillRect(0,1077,1080,3);cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#2A1C16";cx.font="italic 42px Literata,Georgia,serif";var words=frase.split(" ");var lines=[];var ln="";for(var wi=0;wi<words.length;wi++){var test=ln+(ln?" ":"")+words[wi];if(cx.measureText(test).width>800){lines.push(ln);ln=words[wi];}else ln=test;}if(ln)lines.push(ln);var ly=540-(lines.length-1)*30;for(var li=0;li<lines.length;li++)cx.fillText(lines[li],540,ly+li*60);cx.fillStyle="#5C514B";cx.font="16px 'Atkinson Next',sans-serif";cx.fillText("\u2014 the cafausica brew guide",540,960);cx.font="14px 'Atkinson Next',sans-serif";cx.fillStyle="#5C514BAA";cx.fillText(appUrl,540,990);cv.toBlob(function(blob){if(navigator.share&&navigator.canShare){try{var f2=new File([blob],"il-sorso.png",{type:"image/png"});if(navigator.canShare({files:[f2]})){navigator.share({text:shareTxt,files:[f2]}).catch(function(){});return;}}catch(ex2){}}if(navigator.share){navigator.share({text:shareTxt}).catch(function(){});}else{var a2=document.createElement("a");a2.href=URL.createObjectURL(blob);a2.download="il-sorso.png";a2.click();}},"image/png");}catch(ex){if(navigator.share)navigator.share({text:shareTxt}).catch(function(){});else prompt("copia:",shareTxt);}};
 
 const S={
 pg:{minHeight:"100dvh",background:T.bg,color:T.text,fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",maxWidth:720,margin:"0 auto",padding:"0 env(safe-area-inset-right) 0 env(safe-area-inset-left)"},
@@ -1844,8 +1973,9 @@ const scanWeb=()=>{const inp=document.createElement("input");inp.type="file";inp
 const cafScan=()=>{setView("advisor");if(NATIVE)NB({t:"scanLabel",lang:lang});else scanWeb();};
 
 // ===== CAROSELLO DEI METODI =====
+const FRECCIA_ROSSA="#F2232B";
 const CAR_FX={ibrik:"88%"};
-const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length},{id:"__assaggio",name:lang==="en"?"Slow tasting":"L'assaggio",img:null,n:null}]);
+const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length},{id:"__assaggio",name:lang==="en"?"Contemplate":"Contemplare",img:null,n:null}]);
 const CAR_N=CAR.length;
 const nRic=n=>n===null?(lang==="en"?"a practice":"una pratica"):n+" "+(lang==="en"?(n===1?"recipe":"recipes"):(n===1?"ricetta":"ricette"));
 const carW=()=>{const sc=carRef.current;return sc&&sc.firstChild?(sc.firstChild.getBoundingClientRect().width||1):1;};
@@ -1858,29 +1988,29 @@ if(view==="home")return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:{padding:"22px 20px 6px"}},
 e("div",{style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12}},
 e("div",{style:{minWidth:0}},
-e("h1",{onClick:()=>{try{window.dispatchEvent(new Event("caf-soglia"));}catch(x){}},style:{margin:0,fontSize:36,lineHeight:1.1,fontWeight:600,letterSpacing:"-0.02em",fontFamily:"'Literata',Georgia,serif",color:T.text,cursor:"pointer"}},"Cafausica")),
+e("h1",{onClick:()=>setBenv(true),"data-titolo":"1",style:{margin:0,fontSize:36,lineHeight:1.1,fontWeight:600,letterSpacing:"-0.02em",fontFamily:"'Literata',Georgia,serif",color:T.text,cursor:"pointer"}},"Cafausica")),
 e("div",{style:{display:"flex",gap:8,paddingTop:6}},
 e("button",{onClick:cafScan,"aria-label":lang==="en"?"Photograph the label":"Fotografa l'etichetta","data-scatta-alto":"1",style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0}},e("svg",{width:20,height:20,viewBox:"0 0 24 24",fill:"none",stroke:T.accentLight,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5}))),
 e("button",{onClick:toggleLang,"aria-label":lang==="it"?"English":"Italiano",style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:13,fontWeight:700,color:T.textSec}},lang==="it"?"EN":"IT"),
 e("button",{onClick:togTh,"aria-label":dm==="dark"?(lang==="en"?"Light theme":"Tema chiaro"):(lang==="en"?"Dark theme":"Tema scuro"),style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:18,color:T.accentLight}},dm==="dark"?"\u2600":"\u263D"))),
-e("button",{onClick:()=>{setView("cafausica");},style:{background:"none",border:"none",padding:"4px 0",marginTop:2,fontSize:18,color:T.textSec,lineHeight:1.4,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",textDecoration:"underline",textDecorationColor:T.textSec+"66",textUnderlineOffset:5,cursor:"pointer",textAlign:"left"}},lang==="en"?"What is Cafausica?":"Che cos'è Cafausica?"),
+e("button",{onClick:()=>setBenv(true),"data-che-cos-e":"1",style:{background:"none",border:"none",padding:"4px 0",marginTop:2,fontSize:18,color:T.textSec,lineHeight:1.4,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",textDecoration:"underline",textDecorationColor:T.textSec+"66",textUnderlineOffset:5,cursor:"pointer",textAlign:"left"}},lang==="en"?"What is Cafausica?":"Che cos'è Cafausica?"),
 ),
 (()=>{const per=carPer;const H=Math.round(carH);const base=carStretto?Math.round(carSW)+"px":(100/per)+"%";
-const freccia=(dir)=>{const off=dir<0?carI<=0:carI>=CAR_N-carVis;if(off)return null;return e("button",{onClick:()=>carGo(carI+dir),"aria-label":dir<0?(lang==="en"?"Previous":"Precedente"):(lang==="en"?"Next":"Successivo"),"data-freccia":dir<0?"sx":"dx",style:{position:"absolute",top:H/2-30,[dir<0?"left":"right"]:2,width:52,height:60,border:"none",background:"none",cursor:"pointer",padding:0,display:"flex",alignItems:"center",justifyContent:"center",filter:"drop-shadow(0 1px 2px rgba(0,0,0,0.75)) drop-shadow(0 0 6px rgba(0,0,0,0.35))"}},
-e("svg",{width:30,height:44,viewBox:"0 0 30 44",fill:"none",stroke:"#FFFFFF",strokeWidth:3,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:dir<0?"M21 6 L8 22 L21 38":"M9 6 L22 22 L9 38"})));};
+const freccia=(dir)=>{const off=dir<0?carI<=0:carI>=CAR_N-carVis;if(off)return null;return e("button",{onClick:()=>carGo(carI+dir),"aria-label":dir<0?(lang==="en"?"Previous":"Precedente"):(lang==="en"?"Next":"Successivo"),"data-freccia":dir<0?"sx":"dx",style:{position:"absolute",top:H/2-30,[dir<0?"left":"right"]:2,width:52,height:60,border:"none",background:"none",cursor:"pointer",padding:0,display:"flex",alignItems:"center",justifyContent:"center",filter:"drop-shadow(0 0 1px rgba(0,0,0,0.9)) drop-shadow(0 1px 2px rgba(0,0,0,0.45))"}},
+e("svg",{width:30,height:44,viewBox:"0 0 30 44",fill:"none",stroke:FRECCIA_ROSSA,strokeWidth:4.2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:dir<0?"M21 6 L8 22 L21 38":"M9 6 L22 22 L9 38"})));};
 return e("div",{"data-carosello":"1",style:{position:"relative",marginTop:10}},
 e("div",{ref:carRef,className:"caf-car",onScroll:carScroll,style:{display:"flex",overflowX:"auto",overflowY:"hidden",scrollSnapType:"x mandatory",WebkitOverflowScrolling:"touch",overscrollBehaviorX:"contain"}},
 CAR.map((c,i)=>e("div",{key:c.id,style:{flex:"0 0 "+base,minWidth:0,scrollSnapAlign:"start",scrollSnapStop:"always"}},
 e("button",{onClick:()=>apriMetodo(c.id),"aria-label":c.name+", "+nRic(c.n),"data-metodo":c.id,style:{display:"block",width:"100%",height:H,padding:0,margin:0,border:"none",cursor:"pointer",background:"#0B0B0B",position:"relative",overflow:"hidden"}},
 c.img?e("img",{src:c.img,alt:"",loading:Math.abs(i-carI)<=carVis?"eager":"lazy",decoding:"async",draggable:false,style:{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:c.fx+" 50%"}})
-:e("div",{style:{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"0 10%"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:"clamp(30px,8vw,44px)",color:"#E4E3E0",lineHeight:1.15,textAlign:"center"}},lang==="en"?"Slow tasting":"L'assaggio lento"),e("div",{style:{width:36,height:1,background:"#6E6A66"}}),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:17,color:"#9A958F",textAlign:"center",lineHeight:1.5}},lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti"))),
-per>1?e("div",{style:{padding:"12px 14px 4px"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:21,fontWeight:600,color:T.text,lineHeight:1.2}},c.name),e("div",{style:{fontSize:15,color:T.textSec,marginTop:2}},nRic(c.n))):null))),
+:e("div",{style:{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"0 10%"}},e("div",{style:{textAlign:"center"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(28px,7.6vw,42px)",letterSpacing:"0.16em",color:"#E4E3E0",lineHeight:1.1}},lang==="en"?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:17,color:"#9A958F",marginTop:8}},lang==="en"?"(with coffee)":"(con il caffè)")),e("div",{style:{width:36,height:1,background:"#6E6A66"}}),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:17,color:"#9A958F",textAlign:"center",lineHeight:1.5}},lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti"))),
+per>1?e("div",{style:{padding:"12px 14px 4px"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:21,fontWeight:600,color:T.text,lineHeight:1.2}},c.name),e("div",{style:{fontSize:15,color:T.textSec,marginTop:2}},(c.id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0])+" · ":"")+nRic(c.n))):null))),
 freccia(-1),freccia(1),
 per===1?e("div",{ref:rulRef,className:"caf-rul","data-righello":"1",style:{display:"flex",alignItems:"baseline",gap:24,overflowX:"auto",whiteSpace:"nowrap",padding:"14px 0 2px"}},
 e("span",{style:{flex:"0 0 40%"}}),
 CAR.map((c,i)=>e("button",{key:c.id,onClick:()=>{if(i===carI)apriMetodo(c.id);else carGo(i);},style:{flex:"0 0 auto",background:"none",border:"none",padding:"4px 0",cursor:"pointer",fontFamily:"'Literata',Georgia,serif",fontSize:i===carI?23:17,fontWeight:i===carI?600:400,color:i===carI?T.text:T.textDim,transition:"font-size .25s, color .25s"}},c.name)),
 e("span",{style:{flex:"0 0 40%"}})):null,
-per===1?e("div",{style:{textAlign:"center",fontSize:15,color:T.textSec,padding:"0 0 4px"}},CAR[carI]?nRic(CAR[carI].n):""):null);})(),
+per===1?e("div",{style:{textAlign:"center",fontSize:15,color:T.textSec,padding:"0 0 4px"}},CAR[carI]?((CAR[carI].id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0])+" · ":"")+nRic(CAR[carI].n)):""):null);})(),
 e("div",{style:{padding:"10px 16px 2px"}},(()=>{const som=cafSommario(caf,lang);return e("div",{"data-tuo-caffe":"1",onClick:()=>setView("advisor"),style:{...S.cd,padding:16,border:"1.5px solid "+T.accent,display:"flex",alignItems:"center",gap:14,marginBottom:0}},
 e("button",{onClick:ev=>{ev.stopPropagation();cafScan();},"aria-label":lang==="en"?"Photograph the label":"Fotografa l'etichetta","data-scatta":"1",style:{width:54,height:54,borderRadius:"50%",border:"none",background:T.fill,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,cursor:"pointer",padding:0}},e("svg",{width:26,height:26,viewBox:"0 0 24 24",fill:"none",stroke:T.onFill,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5}))),
 e("div",{style:{minWidth:0,flex:1}},e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.accent}},lang==="en"?"Your coffee":"Il tuo caffè"),
@@ -1888,12 +2018,14 @@ e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.4,marginTop:2}},som||(l
 e("div",{style:{flexShrink:0}},ICO.right(16)));})()),
 e(InstallaCard,{lang,place:"home"}),
 e("div",{style:wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",alignItems:"start",paddingTop:8}:null},
-hist.length>0&&e("div",{style:{padding:wide?"8px 16px 4px":"14px 16px 4px"}},e("div",{onClick:()=>setView("history"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12}},ICO.history(20),e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Your Brews":"I tuoi Brew")),e("div",{style:{fontSize:16,color:T.textSec}},hist.length+(lang==="en"?" saved":" salvati"))),e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
+hist.length>0&&e("div",{style:{padding:wide?"8px 16px 4px":"14px 16px 4px"}},e("div",{onClick:()=>setView("history"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12}},ICO.history(20),e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Your diary":"Il tuo diario")),e("div",{style:{fontSize:16,color:T.textSec}},hist.length+(lang==="en"?" saved":" salvati"))),e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{onClick:()=>{setView("laboratorio");window.scrollTo(0,0);},"data-laboratorio":"1",style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
 e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},lang==="en"?"Workshop":"Laboratorio"),e("div",{style:{fontSize:16,color:T.textSec}},lang==="en"?"Grind · water · roasting · words · your recipes · backup":"Macinatura · acqua · tostatura · parole · ricette tue · backup")),
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
 ),
 e("div",{style:{padding:"16px 20px 32px",textAlign:"center"}},e("div",{style:{fontSize:16,color:T.textDim+"99",marginTop:8,letterSpacing:2}},"Lu Cafausu")),
+benv&&e(Benvenuto,{lang,chiudi:()=>{LS.set("caf-benv",1);setBenv(false);},leggi:()=>{LS.set("caf-benv",1);setBenv(false);setView("cafausica");try{window.scrollTo(0,0);}catch(x){}}}),
+avviso&&e("div",{"data-avviso":"1",onClick:()=>setAvviso(""),style:{position:"fixed",left:16,right:16,bottom:"calc(18px + env(safe-area-inset-bottom))",zIndex:60,maxWidth:520,margin:"0 auto",padding:"14px 18px",borderRadius:14,background:T.surfaceHi,border:"1px solid "+T.accent,color:T.text,fontSize:16,lineHeight:1.45,boxShadow:"0 8px 24px rgba(0,0,0,0.3)",cursor:"pointer"}},avviso),
 );
 
 // LABORATORIO: gli strumenti per chi vuole andare a fondo
@@ -1956,13 +2088,13 @@ if(view==="assaggio"){const en=lang==="en";const N=ASSAGGIO.length;const f=asI>=
 const nero="#0B0B0B",chiaro="#E4E3E0",grigio="#9A958F";
 const esci=()=>{setAsI(-1);setAsParola("");home();};
 const avanti=()=>{if(!f)return;if(f.k==="tocco"){setAsI(asI+1);return;}if(f.k==="attesa"){setAsTesto(true);clearTimeout(asDim.current);asDim.current=setTimeout(()=>setAsTesto(false),6000);}};
-const conserva=()=>{const w=asParola.trim();if(w){const d=new Date();sH([{id:Date.now(),recipeName:en?"Slow tasting":"L'assaggio lento",method:"__assaggio",assaggio:true,parolaMia:w,rating:0,date:d.toLocaleDateString("it-IT"),time:d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},...hist].slice(0,200));}setAsI(N);};
+const conserva=()=>{const w=asParola.trim();if(w){const d=new Date();sH([{id:Date.now(),recipeName:en?"Contemplate (with coffee)":"Contemplare (con il caffè)",method:"__assaggio",assaggio:true,parolaMia:w,rating:0,date:d.toLocaleDateString("it-IT"),time:d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})},...hist].slice(0,200));}setAsI(N);};
 const frase={fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(24px,6.4vw,34px)",lineHeight:1.45,color:chiaro,textAlign:"center",maxWidth:560,margin:"0 auto",padding:"0 28px",transition:"opacity 1.6s ease"};
 const btn={padding:"14px 28px",borderRadius:30,border:"1px solid "+grigio,background:"none",color:chiaro,fontSize:17,fontFamily:"inherit",cursor:"pointer"};
 return e("div",{"data-assaggio":"1",onClick:avanti,style:{position:"fixed",inset:0,background:nero,color:chiaro,display:"flex",flexDirection:"column",justifyContent:"center",zIndex:40,userSelect:"none",WebkitUserSelect:"none"}},
 e("button",{onClick:ev=>{ev.stopPropagation();esci();},"aria-label":en?"Close":"Chiudi","data-back":"1",style:{position:"absolute",top:"calc(14px + env(safe-area-inset-top))",left:14,width:44,height:44,border:"none",background:"none",color:grigio,fontSize:28,cursor:"pointer"}},"\u00D7"),
 asI<0?e("div",{style:{textAlign:"center",padding:"0 28px"}},
-e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:"clamp(30px,8vw,44px)",marginBottom:22}},en?"Slow tasting":"L'assaggio lento"),
+e("div",{style:{marginBottom:24}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(28px,7.6vw,42px)",letterSpacing:"0.16em"}},en?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:17,color:grigio,marginTop:8}},en?"(with coffee)":"(con il caffè)")),
 e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:18,lineHeight:1.65,color:"#C9C6C1",maxWidth:520,margin:"0 auto 14px"}},en?"A cup, the time it takes to cool, the phone resting on the table. Each phase is a single sentence, then the screen goes dark. When you are ready, touch the screen; in the waits the coffee decides, and a knock of wood calls you.":"Una tazza, il tempo che impiega a raffreddarsi, il telefono appoggiato sul tavolo. Ogni fase è una frase sola, poi lo schermo si fa scuro. Quando sei pronto tocca lo schermo; nelle attese decide il caffè, e un colpo di legno ti chiama."),
 e("div",{style:{fontSize:15,lineHeight:1.6,color:grigio,maxWidth:520,margin:"0 auto 30px"}},en?"You need whole beans, your grinder, your brewer and about fifteen minutes. It comes from Jon Kabat-Zinn's raisin exercise; here the cup that cools keeps the time.":"Ti servono chicchi interi, il macinino, il tuo metodo e circa quindici minuti. Nasce dall'esercizio dell'uvetta di Jon Kabat-Zinn; qui a dare il tempo è la tazza che si raffredda."),
 e("button",{"data-comincia":"1",onClick:ev=>{ev.stopPropagation();try{audioUnlock();suonoCarica();}catch(x){}setAsParola("");setAsI(0);},style:btn},en?"Begin":"Comincia"))
@@ -2036,20 +2168,30 @@ e("button",{onClick:()=>{setCaf({testo:"",origine:"",processo:"",tostatura:"",da
 }
 
 // METHOD
-if(view==="method"){const isRiti=selM==="__riti";const mo=isRiti?{name:(lang==="en"?"Rituals":"Rituali"),icon:null}:mObj(selM);const recs=isRiti?ALL_R.filter(r=>r.rito):ALL_R.filter(r=>r.method===selM&&!r.rito).sort((a,b)=>(b.id===STARTER[selM]?1:0)-(a.id===STARTER[selM]?1:0));return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},recs.length+(recs.length===1?(lang==="en"?" recipe":" ricetta"):(lang==="en"?" recipes":" ricette")))),
-e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.style.display="none";},style:{display:"block",width:"min(100%, 62vh)",aspectRatio:"1 / 1",height:"auto",margin:"0 auto",objectFit:"cover"}}),
-e("div",{style:{padding:20,...(wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",columnGap:14,alignItems:"start"}:{})}},recs.map(r=>e("div",{key:r.id,onClick:()=>{setSelR(r);setCc(r.baseCoffee);setFromAdv(false);setView("recipe");},style:S.cd},
-!isRiti&&r.id===STARTER[selM]&&e("div",{"data-comincia-qui":"1",style:{fontSize:14,color:T.accent,fontWeight:700,letterSpacing:1.5,marginBottom:6}},lang==="en"?"TO BEGIN":"PER COMINCIARE"),
-e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start",marginBottom:6}},e("h3",{style:{fontWeight:700,fontSize:TF.md(),fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",flex:1,paddingRight:8,lineHeight:1.25}},rName(r,lang)),r.custom&&e("span",{style:{fontSize:16,background:T.accent+"33",color:T.accent,padding:"2px 8px",borderRadius:8,fontWeight:700,marginRight:6}},"TUA"),e("span",{style:S.pl},r.clicks+" click")),
-isRiti&&e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,marginBottom:4}},mObj(r.method)?.name),e("div",{style:{fontSize:TF.bMd(),color:T.textSec,marginBottom:8,lineHeight:1.5}},(lang==="en"?enDesc(r):r.description)),
-e("div",{style:{display:"flex",gap:14,flexWrap:"wrap",fontSize:16,color:T.textDim,alignItems:"center"}},e("span",null,r.baseCoffee+"g"),e("span",null,r.baseWater+"ml"),e("span",null,"1:"+(r.baseWater/r.baseCoffee).toFixed(1)),e("span",null,r.temperature>0?r.temperature+"°C":(lang==="en"?"Cold":"Fredda")),e("span",null,r.rito?(lang==="en"?"no timer":"senza timer"):"~"+fmt(tTime(r))),
-r.custom&&e("button",{onClick:ev=>{ev.stopPropagation();setSelR(r);initForm(r);setView("editrecipe");},style:{marginLeft:"auto",fontSize:16,color:T.accent,fontWeight:700,background:"none",border:"1px solid "+T.accent+"66",padding:"4px 12px",borderRadius:8,cursor:"pointer"}},(lang==="en"?"\u270E Edit":"\u270E Modifica"))),
-))),
-);}
+if(view==="method"){const isRiti=selM==="__riti";const en=lang==="en";const mo=isRiti?{name:(en?"Rituals":"Rituali"),icon:null}:mObj(selM);const recs=isRiti?ALL_R.filter(r=>r.rito):ALL_R.filter(r=>r.method===selM&&!r.rito).sort((a,b)=>(b.id===STARTER[selM]?1:0)-(a.id===STARTER[selM]?1:0));
+const prime=isRiti?recs:recs.filter(r=>r.id===STARTER[selM]||r.custom);const altre=isRiti?[]:recs.filter(r=>!(r.id===STARTER[selM]||r.custom));const vediAltre=altreAperte||prime.length===0;
+const intro=!isRiti&&METODO_INTRO[selM];
+const scheda=r=>e("div",{key:r.id,onClick:()=>{setSelR(r);setCc(r.baseCoffee);setFromAdv(false);setView("recipe");},"data-scheda":r.id,style:S.cd},
+!isRiti&&r.id===STARTER[selM]&&e("div",{"data-comincia-qui":"1",style:{fontSize:14,color:T.accent,fontWeight:700,letterSpacing:1.5,marginBottom:6}},en?"TO BEGIN":"PER COMINCIARE"),
+e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start",marginBottom:6}},e("h3",{style:{fontWeight:700,fontSize:TF.md(),fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",flex:1,paddingRight:8,lineHeight:1.25}},rName(r,lang)),r.custom&&e("span",{style:{fontSize:16,background:T.accent+"33",color:T.accent,padding:"2px 8px",borderRadius:8,fontWeight:700}},en?"YOURS":"TUA")),
+isRiti&&e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,marginBottom:4}},mObj(r.method)?.name),e("div",{style:{fontSize:TF.bMd(),color:T.textSec,marginBottom:8,lineHeight:1.5}},(en?enDesc(r):itTesto(r.description))),
+e("div",{style:{display:"flex",gap:14,flexWrap:"wrap",fontSize:16,color:T.textDim,alignItems:"center"}},e("span",null,r.baseCoffee+"g"),e("span",null,r.baseWater+"ml"),e("span",null,r.temperature>0?r.temperature+"°C":(en?"Cold":"Fredda")),e("span",null,r.rito?(en?"no timer":"senza timer"):"~"+fmt(tTime(r))),
+r.custom&&e("button",{onClick:ev=>{ev.stopPropagation();setSelR(r);initForm(r);setView("editrecipe");},style:{marginLeft:"auto",fontSize:16,color:T.accent,fontWeight:700,background:"none",border:"1px solid "+T.accent+"66",padding:"4px 12px",borderRadius:8,cursor:"pointer"}},(en?"\u270E Edit":"\u270E Modifica"))));
+const lista=e("div",{style:{padding:wide?"4px 0 20px":"16px 20px 20px"}},
+prime.map(scheda),
+altre.length>0&&!vediAltre&&e("button",{onClick:()=>setAltreAperte(true),"data-altre":"1",style:{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",padding:"16px 18px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,fontWeight:600,cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box",marginBottom:12}},e("span",null,(en?"Other recipes":"Altre ricette")+" ("+altre.length+")"),ICO.right(16)),
+vediAltre&&altre.length>0&&e("div",{style:{fontSize:14,color:T.textDim,fontWeight:700,letterSpacing:1.5,margin:"14px 2px 10px"}},en?"OTHER RECIPES":"ALTRE RICETTE"),
+vediAltre&&altre.map(scheda));
+const quadro=e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.style.display="none";},style:{display:"block",width:wide?"100%":"min(100%, 62vh)",aspectRatio:"1 / 1",height:"auto",margin:"0 auto",objectFit:"cover"}});
+const testa=intro?e("div",{"data-intro":"1",style:{padding:wide?"16px 2px 0":"16px 22px 0"}},e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.text}},en?intro[2]:intro[0]),e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.textSec,marginTop:4}},en?intro[3]:intro[1])):null;
+return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
+e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},recs.length+(recs.length===1?(en?" recipe":" ricetta"):(en?" recipes":" ricette")))),
+wide?e("div",{style:{display:"grid",gridTemplateColumns:"minmax(0,5fr) minmax(0,6fr)",columnGap:28,alignItems:"start",padding:"8px 24px 0"}},
+e("div",{style:{position:"sticky",top:76}},quadro,testa),lista)
+:e("div",null,quadro,testa,lista));}
 
 // RECIPE
-if(view==="recipe"&&selR){const sc=gS();if(!sc)return null;const rliv=sc.rito?0:ritiroLivello(selR.id);const rn=ritiroConta(selR.id);const ren=lang==="en";const ricBtn={...S.cd,display:"block",width:"100%",textAlign:"center",background:T.surfaceHi,border:"1px dashed "+T.accentDim,color:T.textSec,fontSize:17,lineHeight:1.5,padding:"18px 16px",cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box"};const mo=mObj(sc.method);let cW=0;const sbtn=e("button",{onClick:start,style:{...S.bt(T.green,T.onGreen),boxShadow:"0 4px 20px "+T.green+"33",letterSpacing:0.5,width:"100%"}},e("span",{style:{display:"flex",alignItems:"center",justifyContent:"center",gap:10}},ICO.play(16,T.onGreen),(lang==="en"?" Start Brew":" Inizia il brew")));return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
+if(view==="recipe"&&selR){const sc=gS();if(!sc)return null;const pIT=passiIT(sc);const rliv=sc.rito?0:ritiroLivello(selR.id);const rn=ritiroConta(selR.id);const ren=lang==="en";const ricBtn={...S.cd,display:"block",width:"100%",textAlign:"center",background:T.surfaceHi,border:"1px dashed "+T.accentDim,color:T.textSec,fontSize:17,lineHeight:1.5,padding:"18px 16px",cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box"};const mo=mObj(sc.method);let cW=0;const sbtn=e("button",{onClick:start,style:{...S.bt(T.green,T.onGreen),boxShadow:"0 4px 20px "+T.green+"33",letterSpacing:0.5,width:"100%"}},e("span",{style:{display:"flex",alignItems:"center",justifyContent:"center",gap:10}},ICO.play(16,T.onGreen),(lang==="en"?" Start":" Inizia")));return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:()=>setView(fromAdv?"advisor":"method"),style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md(),flex:1}},rName(sc,lang))),
 !wide&&e("div",{style:{padding:"12px 20px 0"}},sbtn),
 e("div",{style:{padding:20,...(wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",columnGap:28,alignItems:"start"}:{})}},
@@ -2062,7 +2204,10 @@ e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,letterSpacing:2,margi
 e("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12}},
 [[(lang==="en"?"Coffee":"Caffè"),(sc.coffee%1===0?sc.coffee:sc.coffee.toFixed(1))+"g"],[(lang==="en"?"Water":"Acqua"),(sc.water%1===0?sc.water:sc.water.toFixed(1))+"ml"],[(lang==="en"?"Temperature":"Temperatura"),sc.temperature>0?sc.temperature+"°":(lang==="en"?"Cold":"Fredda")]].map(([l,v],i)=>e("div",{key:i,style:{textAlign:"center"}},e("div",{style:{fontSize:TF.lg(),fontWeight:600,color:T.accentLight,fontVariantNumeric:"tabular-nums"}},v),e("div",{style:{fontSize:16,color:T.textSec}},l)))
 ),
-e("div",{style:{marginTop:12,padding:"10px 0 4px",borderTop:"1px solid "+T.border}},e("div",{style:{fontSize:17,color:T.text,textAlign:"center",marginBottom:4,fontWeight:600}},grindFeel(sc.microns)),e("div",{style:{fontSize:16,color:T.textSec,textAlign:"center",marginBottom:10}},sc.microns+"µm"),e("div",{style:{display:"flex",flexWrap:"wrap",justifyContent:"center",gap:6}},grinderClicks(sc.microns).map(([g,v])=>e("div",{key:g,style:{fontSize:16,padding:"6px 10px",borderRadius:10,background:T.surface,border:"1px solid "+T.border,textAlign:"center"}},v?e("div",{style:{fontSize:18,fontWeight:600,color:T.accentLight}},v):null,e("div",{style:{fontSize:16,color:T.textDim,marginTop:v?2:0}},g))))),
+e("div",{style:{marginTop:12,padding:"10px 0 4px",borderTop:"1px solid "+T.border}},e("div",{"data-macinatura":"1",style:{fontSize:17,color:T.text,textAlign:"center",marginBottom:6,lineHeight:1.4}},e("span",{style:{color:T.textSec,fontWeight:400}},ren?"Grind: ":"Macinatura: "),e("span",{style:{fontWeight:600}},grindFeel(sc.microns))),
+!macApri?e("button",{onClick:()=>setMacApri(true),"data-macinino":"1",style:{display:"block",margin:"2px auto 0",background:"none",border:"none",color:T.accent,fontSize:16,fontWeight:600,cursor:"pointer",padding:"6px 8px",fontFamily:"inherit"}},ren?"If you have a grinder ›":"Per chi ha un macinino ›"):
+e("div",{"data-macinino-aperto":"1"},e("div",{style:{fontSize:15,color:T.textSec,lineHeight:1.5,textAlign:"center",margin:"4px 6px 10px"}},ren?"Comandante and 1Zpresso are hand grinders: the number is how many clicks you turn the dial, starting from fully closed. The micron (µm) is the size of the grounds.":"Comandante e 1Zpresso sono macinini a mano: il numero dice quanti scatti (click) giri la ghiera partendo da tutta chiusa. Il micron (µm) è la grandezza dei granelli."),
+e("div",{style:{fontSize:16,color:T.textSec,textAlign:"center",marginBottom:10}},sc.microns+"µm"),e("div",{style:{display:"flex",flexWrap:"wrap",justifyContent:"center",gap:6}},grinderClicks(sc.microns).map(([g,v])=>e("div",{key:g,style:{fontSize:16,padding:"6px 10px",borderRadius:10,background:T.surface,border:"1px solid "+T.border,textAlign:"center"}},v?e("div",{style:{fontSize:18,fontWeight:600,color:T.accentLight}},v):null,e("div",{style:{fontSize:16,color:T.textDim,marginTop:v?2:0}},g)))))),
 ),
 e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",gap:6,padding:"14px 8px",cursor:"default"}},
 e("button",{onClick:()=>setCc(Math.max(doseLo(selR.method),Math.round(((cc??selR.baseCoffee)-1)*10)/10)),style:{...S.ibSm,width:44,height:44,fontSize:22,fontWeight:400,letterSpacing:-3}},"‹‹"),
@@ -2083,7 +2228,7 @@ e("div",{style:{fontSize:16,color:T.textDim,fontWeight:600,letterSpacing:1,margi
 (rliv>=2&&!ricordi.s)?e("button",{onClick:()=>setRicordi({...ricordi,s:true}),"data-ricordi":"s",style:ricBtn},ren?"Do you remember the steps? Tap to see them.":"Ricordi i passi? Tocca per vederli."):sc.steps.map((st,i)=>{cW+=st.waterAdd;return e("div",{key:i,style:{display:"flex",gap:10,marginBottom:8}},
 e("div",{style:{width:30,height:30,borderRadius:15,background:T.surfaceHi,border:"2px solid "+T.accentDim,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,fontWeight:700,color:T.accent,flexShrink:0,marginTop:2}},i+1),
 e("div",{style:{flex:1}},
-e("div",{style:{fontSize:TF.bLg(),lineHeight:1.5,marginBottom:3}},glossa(scaleText(lang==="en"&&selR?enStep(selR,i):st.text,sc.mult),k=>setGlos(k))),
+e("div",{style:{fontSize:TF.bLg(),lineHeight:1.5,marginBottom:3}},glossa(scaleText(lang==="en"&&selR?enStep(selR,i):pIT[i],sc.mult),k=>setGlos(k))),
 e("div",{style:{display:"flex",gap:10,flexWrap:"wrap"}},
 st.waterAdd>0&&e("span",{style:{fontSize:17,fontWeight:700,color:T.accent}},"+"+(st.waterAdd%1===0?st.waterAdd:st.waterAdd.toFixed(1))+"ml → "+(cW%1===0?cW:cW.toFixed(1))+"ml"),
 st.duration>0&&e("span",{style:{fontSize:17,color:T.textDim,fontWeight:600}},fmt(st.duration)),
@@ -2102,65 +2247,22 @@ e("div",{style:{height:28}}),
 
 // BREW
 if(view==="brew"&&selR){
-const sc=gS();if(!sc)return null;const rito=!!sc.rito;const liv=(rito||vediTutto)?0:ritiroLivello(selR.id);const en=lang==="en";const st=sc.steps[cs];const isDesc=st?.duration===0;const dur=isDesc?1:st?.duration||1;const pr=isDesc?0:Math.min(se/dur,1);
+const sc=gS();if(!sc)return null;const pIT=passiIT(sc);const rito=!!sc.rito;const liv=(rito||vediTutto)?0:ritiroLivello(selR.id);const en=lang==="en";const st=sc.steps[cs];const isDesc=st?.duration===0;const dur=isDesc?1:st?.duration||1;const pr=isDesc?0:Math.min(se/dur,1);
 let cW=0;for(let i=0;i<=cs;i++)cW=Math.round((cW+sc.steps[i].waterAdd)*10)/10;
 
 if(done)return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("div",null,showVentura?e(VenturaView,{dark:dm==="dark",onBack:function(){setShowVentura(false);},onHome:home,ven:VEN,lang:lang}):e("div",{style:{minHeight:"100dvh",background:T.bg,color:T.text,display:"flex",flexDirection:"column",overflowY:"auto",alignItems:"center"}},
-e("div",{style:{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"24px 20px 16px",width:"100%",boxSizing:"border-box"}},
+e("div",{"data-fine":"1",style:{minHeight:"100dvh",background:T.bg,color:T.text,display:"flex",flexDirection:"column",overflowY:"auto",alignItems:"center"}},
+e("div",{style:{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"24px 20px 8px",width:"100%",boxSizing:"border-box"}},
 e(CupDone,{dark:dm==="dark",lang:lang})
 ),
-e("div",{style:{padding:"0 24px 24px",display:"flex",flexDirection:"column",gap:10,maxWidth:400,width:"100%",margin:"0 auto",boxSizing:"border-box"}},
-e("button",{onClick:function(){setShowVentura(true);},style:{width:"100%",padding:"16px",background:T.fill,border:"none",borderRadius:8,color:T.onFill,fontSize:16,cursor:"pointer",fontWeight:500,fontFamily:"'Literata',Georgia,serif",letterSpacing:1}},(lang==="en"?"messages of chance":"messaggi di ventura")),
-e("div",{style:{display:"flex",alignItems:"center",flexWrap:"wrap",gap:12,padding:"8px 0"}},
-e("div",{style:{fontSize:16,color:T.textDim,fontWeight:500,letterSpacing:1}},rName(sc,lang)),
-e("div",{style:{display:"flex",gap:4}},
-[1,2,3,4,5].map(function(s){return e("button",{key:s,onClick:function(){setRat(s);},style:{background:"none",border:"none",cursor:"pointer",padding:1}},ICO.star(20,s<=rat?T.accent:"transparent",s<=rat?T.accent:T.textDim));})
-)
-),
+e("div",{style:{padding:"0 24px 24px",display:"flex",flexDirection:"column",gap:10,maxWidth:440,width:"100%",margin:"0 auto",boxSizing:"border-box"}},
+e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:30,fontWeight:600,textAlign:"center",margin:"2px 0 4px"}},en?"Taste.":"Assaggia."),
 e(ParolaPanel,{lang:lang,onChange:setParola}),
 !sc.rito&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"done"}),
-e("div",{style:{marginTop:4}},
-e("button",{onClick:function(){setShowSorso(!showSorso);setSorsoTags([]);setSorsoFrase("");},style:{background:"none",border:"none",color:T.accent,fontSize:17,fontWeight:700,cursor:"pointer",padding:"8px 0",letterSpacing:0.5,display:"flex",alignItems:"center",gap:6}},showSorso?(lang==="en"?"\u25BE the sip":"\u25BE il sorso"):(lang==="en"?"\u25B8 the sip":"\u25B8 il sorso")),
-showSorso&&e("div",{style:{padding:"12px 0",animation:"fadeInstruction 0.4s ease-in"}},
-e("div",{style:{fontSize:14,color:T.textDim,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",marginBottom:14,lineHeight:1.5}},(lang==="en"?"Descriptors don't describe. They build a common ground of attention.":"I descrittori non descrivono. Costruiscono un terreno comune di attenzione.")),
-e("div",{style:{marginBottom:10}},
-e("div",{style:{fontSize:13,color:T.textDim,fontWeight:600,letterSpacing:"0.1em",marginBottom:8}},lang==="en"?"THRESHOLD":"SOGLIA"),
-e("input",{value:sorsoFrase,onChange:function(ev){setSorsoFrase(ev.target.value);},placeholder:lang==="en"?"now? where are you, how are you?":"ora? dove sei, come sei?",
-style:{width:"100%",padding:"12px 0",border:"none",borderBottom:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:17,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",outline:"none",boxSizing:"border-box"}})
-),
-e("div",{style:{marginBottom:14}},
-e("div",{style:{fontSize:13,color:T.textDim,fontWeight:600,letterSpacing:"0.1em",marginBottom:8}},lang==="en"?"WHEEL":"RUOTA"),
-e("div",{style:{display:"flex",flexWrap:"wrap",gap:6}},
-["floreale","fruttato","agrumato","dolce","caramello","cioccolato","noci","speziato","erbaceo","tostato","cereale","fermentato","vegetale","terroso","affumicato","salato"].map(function(tag){
-var active=sorsoTags.indexOf(tag)>=0;
-return e("button",{key:tag,onClick:function(){setSorsoTags(active?sorsoTags.filter(function(t){return t!==tag;}):sorsoTags.concat([tag]));},
-style:{padding:"6px 12px",borderRadius:16,border:"1px solid "+(active?T.accent:T.border),background:active?T.accent+"20":"transparent",color:active?T.accent:T.textSec,fontSize:15,cursor:"pointer",fontWeight:active?600:400,transition:"all 0.15s"}},lang==="en"?({floreale:"floral",fruttato:"fruity",agrumato:"citrus",dolce:"sweet",caramello:"caramel",cioccolato:"chocolate",noci:"nutty",speziato:"spicy",erbaceo:"herbal",tostato:"roasted",cereale:"cereal",fermentato:"fermented",vegetale:"vegetal",terroso:"earthy",affumicato:"smoky",salato:"salty"}[tag]||tag):tag);
-})
-)
-),
-sorsoFrase.trim()&&e("label",{style:{display:"flex",alignItems:"flex-start",gap:12,fontSize:15,color:T.textSec,lineHeight:1.45,cursor:"pointer",margin:"4px 0 6px"}},e("input",{type:"checkbox",checked:sorsoInvio,onChange:function(ev){setSorsoInvio(ev.target.checked);},style:{width:22,height:22,margin:"1px 0 0",accentColor:T.accent,flexShrink:0}}),e("span",null,lang==="en"?"Also send the phrase to Lu Cafausu, anonymously, with the recipe name and the date. ":"Invia la frase anche a Lu Cafausu, in forma anonima, con il nome della ricetta e la data. ",e("a",{href:"privacy.html",target:"_blank",rel:"noopener",style:{color:T.accent}},"Privacy"))),
-sorsoFrase.trim()&&e("button",{onClick:function(){var sc2=gS();var method=sc2?sc2.name:"";var dt=new Date().toLocaleDateString("it-IT");var frase=sorsoFrase.trim();var appUrl=NATIVE?"https://luiginegro-lang.github.io/cafausica/":location.origin+location.pathname.replace(/[^\/]*$/,"");var shareTxt=frase+"\n\n\u2014 the cafausica brew guide\n"+appUrl;if(sorsoInvio)try{var fd=new FormData();fd.append("entry.853251827",frase);
-fd.append("entry.18779385",method);
-fd.append("entry.1380311466",dt);;fetch("https://docs.google.com/forms/d/e/1FAIpQLSdh4DEtt91jx58G6KHDF5J28AHxrTNOvPd-jZpeLLtjKHhJkA/formResponse",{method:"POST",body:fd,mode:"no-cors"}).catch(function(){});}catch(ex){}try{var cv=document.createElement("canvas");cv.width=1080;cv.height=1080;var cx=cv.getContext("2d");cx.fillStyle="#E4E3E0";cx.fillRect(0,0,1080,1080);cx.fillStyle="#2F6866";cx.fillRect(0,0,1080,3);cx.fillRect(0,1077,1080,3);cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#2A1C16";cx.font="italic 42px Literata,Georgia,serif";var words=frase.split(" ");var lines=[];var ln="";for(var wi=0;wi<words.length;wi++){var test=ln+(ln?" ":"")+words[wi];if(cx.measureText(test).width>800){lines.push(ln);ln=words[wi];}else ln=test;}if(ln)lines.push(ln);var ly=540-(lines.length-1)*30;for(var li=0;li<lines.length;li++)cx.fillText(lines[li],540,ly+li*60);cx.fillStyle="#5C514B";cx.font="16px 'Atkinson Next',sans-serif";cx.fillText("\u2014 the cafausica brew guide",540,960);cx.font="14px 'Atkinson Next',sans-serif";cx.fillStyle="#5C514BAA";cx.fillText(appUrl,540,990);cv.toBlob(function(blob){if(navigator.share&&navigator.canShare){try{var f2=new File([blob],"il-sorso.png",{type:"image/png"});if(navigator.canShare({files:[f2]})){navigator.share({text:shareTxt,files:[f2]}).catch(function(){});return;}}catch(ex2){}}if(navigator.share){navigator.share({text:shareTxt}).catch(function(){});}else{var a2=document.createElement("a");a2.href=URL.createObjectURL(blob);a2.download="il-sorso.png";a2.click();}},"image/png");}catch(ex){if(navigator.share)navigator.share({text:shareTxt}).catch(function(){});else prompt("copia:",shareTxt);}},
-style:{background:T.green,border:"none",borderRadius:10,color:T.onGreen,fontSize:15,cursor:"pointer",padding:"12px 20px",display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginTop:8,fontWeight:500,fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",letterSpacing:0.3,width:"100%",boxSizing:"border-box"}},
-(lang==="en"?"share the sip":"condividi il sorso")
-),
-
-)
-),
-
-
-e("div",{style:{marginTop:4}},
-e("button",{onClick:function(){setPagina(!pagina);},"data-pagina":"1",style:{background:"none",border:"none",color:T.accent,fontSize:17,fontWeight:700,cursor:"pointer",padding:"8px 0",letterSpacing:0.5,display:"flex",alignItems:"center",gap:6}},pagina?(lang==="en"?"\u25BE the blank page":"\u25BE la pagina bianca"):(lang==="en"?"\u25B8 the blank page":"\u25B8 la pagina bianca")),
-pagina&&e("textarea",{value:notes,onChange:function(ev){setNotes(ev.target.value);},"aria-label":(lang==="en"?"The blank page":"La pagina bianca"),style:{width:"100%",minHeight:"38vh",padding:"14px 2px",border:"none",borderTop:"1px solid "+T.border,borderBottom:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:18,lineHeight:1.6,fontFamily:"'Literata',Georgia,serif",outline:"none",resize:"vertical",boxSizing:"border-box"}}),
-pagina&&e("div",{style:{fontSize:14,color:T.textDim,marginTop:6}},lang==="en"?"It stays in your diary, on this phone, when you save.":"Resta nel tuo diario, su questo telefono, quando salvi.")
-),
 e("div",{style:{display:"flex",gap:10,marginTop:8}},
-e("button",{onClick:save,style:{flex:1,padding:"16px",borderRadius:8,border:"none",background:T.fill,color:T.onFill,fontSize:16,fontWeight:500,cursor:"pointer"}},(lang==="en"?"save":"salva")),
-e("button",{onClick:home,style:{flex:1,padding:"16px",borderRadius:8,border:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:16,fontWeight:500,cursor:"pointer"}},"home")
-)
-)
+e("button",{onClick:save,"data-salva":"1",style:{flex:1,padding:"16px",borderRadius:10,border:"none",background:T.fill,color:T.onFill,fontSize:17,fontWeight:600,cursor:"pointer"}},(en?"Save":"Salva")),
+e("button",{onClick:home,style:{flex:1,padding:"16px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:17,fontWeight:500,cursor:"pointer"}},"Home")),
+e("div",{style:{fontSize:14,color:T.textDim,textAlign:"center",lineHeight:1.5,marginTop:2}},en?"In the diary you can write, rate and share.":"Nel diario puoi scrivere, dare le stelle e condividere.")
 )
 ));
 
@@ -2182,7 +2284,7 @@ rito?e("div",{style:{fontSize:15,color:T.textDim,fontStyle:"italic",fontFamily:"
 !isDesc&&e("div",{style:{height:6,borderRadius:3,background:T.border,marginBottom:12,overflow:"hidden"}},
 e("div",{style:{height:"100%",borderRadius:3,background:pr>0.85?T.accentLight:T.accent,width:(pr*100)+"%",transition:"width 0.3s linear"}}),
 ),
-e("p",{style:{fontSize:rito?TF.sm():(wide?(wsz.h>=1000?26:22):TF.bLg()),fontFamily:rito?"'Literata',Georgia,serif":"inherit",lineHeight:1.5,fontWeight:500,marginBottom:st?.waterAdd>0?10:0,maxWidth:wide?480:340,margin:"0 auto"}},(liv>=3&&!vedi)?(en?"Do you remember?":"Ricordi?"):scaleText(lang==="en"&&selR?enStep(selR,cs):st?.text||"",sc.mult)),
+e("p",{style:{fontSize:rito?TF.sm():(wide?(wsz.h>=1000?26:22):TF.bLg()),fontFamily:rito?"'Literata',Georgia,serif":"inherit",lineHeight:1.5,fontWeight:500,marginBottom:st?.waterAdd>0?10:0,maxWidth:wide?480:340,margin:"0 auto"}},(liv>=3&&!vedi)?(en?"Do you remember?":"Ricordi?"):scaleText(lang==="en"&&selR?enStep(selR,cs):pIT[cs]||"",sc.mult)),
 st?.waterAdd>0&&e("div",{style:{display:"inline-flex",alignItems:"baseline",gap:6,marginTop:10,padding:"6px 18px",borderRadius:12,background:T.accent+"15"}},
 e("span",{style:{fontSize:wide?(wsz.h>=1000?56:48):36,fontWeight:600,color:T.accent}},(liv>=2&&!vedi)?"+ ?":"+"+Math.round(st.waterAdd*10)/10),
 e("span",{style:{fontSize:20,fontWeight:600,color:T.accent}},"ml"),
@@ -2192,7 +2294,7 @@ liv>0&&e("div",{style:{fontSize:14,color:T.textDim,marginTop:12,lineHeight:1.5}}
 e("div",{style:wide?{flex:"1 1 0",minWidth:0,paddingTop:4,marginTop:"auto",marginBottom:"auto"}:{flex:1}},sc.steps.map((s,i)=>{const d=i<cs,a=i===cs;return e("div",{key:i,style:{display:"flex",gap:wide?12:8,marginBottom:wide?10:5,opacity:d?0.35:a?1:0.45}},
 e("div",{style:{width:24,height:24,borderRadius:12,background:d?T.green:a?T.fill:T.surfaceHi,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}},
 d?ICO.check(11):e("span",{style:{fontSize:16,fontWeight:700,color:a?T.onFill:T.textDim}},i+1)),
-e("div",{style:{fontSize:wide?19:18,color:a?T.text:T.textSec,lineHeight:1.4,paddingTop:1}},(liv>=2&&!vedi&&i>cs)?"· · ·":(()=>{var _t=scaleText(lang==="en"&&selR?enStep(selR,i):s.text,sc.mult);return(!wide&&_t.length>65)?_t.substring(0,62)+"...":_t;})()),
+e("div",{style:{fontSize:wide?19:18,color:a?T.text:T.textSec,lineHeight:1.4,paddingTop:1}},(liv>=2&&!vedi&&i>cs)?"· · ·":(()=>{var _t=scaleText(lang==="en"&&selR?enStep(selR,i):pIT[i],sc.mult);return(!wide&&_t.length>65)?_t.substring(0,62)+"...":_t;})()),
 );})),
 ),
 e("div",{style:{padding:"10px 18px 24px",display:"flex",gap:8,background:T.bg,borderTop:"1px solid "+T.border}},
@@ -2223,30 +2325,57 @@ giuSu&&e("button",{onClick:giuEsci,"data-giu-esci":"1",style:{marginTop:28,paddi
 );
 }
 
-// HISTORY
-if(view==="history")return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},(lang==="en"?"Your Brews":"I tuoi Brew"))),
+// HISTORY: il diario. In alto i messaggi di ventura; ogni brew si apre per scrivere, dare le stelle, condividere.
+if(view==="history"){const en=lang==="en";if(showVentura)return e(VenturaView,{dark:dm==="dark",onBack:function(){setShowVentura(false);},onHome:()=>{setShowVentura(false);home();},ven:VEN,lang:lang});
+return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
+e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},(en?"Your diary":"Il tuo diario"))),
 e("div",{style:{padding:20}},
-hist.length===0?e("div",{style:{textAlign:"center",padding:40,color:T.textSec}},(lang==="en"?"No brews saved.":"Nessun brew salvato.")):
+e("button",{onClick:()=>setShowVentura(true),"data-ventura":"1",style:{width:"100%",padding:"16px",background:T.fill,border:"none",borderRadius:10,color:T.onFill,fontSize:17,cursor:"pointer",fontWeight:500,fontFamily:"'Literata',Georgia,serif",letterSpacing:1,marginBottom:18}},(en?"messages of chance":"messaggi di ventura")),
+hist.length===0?e("div",{style:{textAlign:"center",padding:40,color:T.textSec}},(en?"No brews saved.":"Nessun brew salvato.")):
 [
-...hist.map(h=>{const mo=mObj(h.method);return e("div",{key:h.id,style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default"}},
-e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start"}},
-e("div",{style:{flex:1}},
+...hist.map(h=>{const mo=mObj(h.method);return e("div",{key:h.id,onClick:()=>{setVoce(h.id);setSorsoInvio(false);setView("voce");try{window.scrollTo(0,0);}catch(x){}},"data-voce":"1",style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"pointer"}},
+e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start",gap:8}},
+e("div",{style:{flex:1,minWidth:0}},
 e("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:3}},mo&&Ic(mo.icon,22),e("span",{style:{fontWeight:700,fontSize:17}},h.recipeName)),
 e("div",{style:{fontSize:16,color:T.textSec}},h.date+" · "+h.time),
 ),
-!h.assaggio&&e("div",{style:{display:"flex",gap:2}},[1,2,3,4,5].map(s=>ICO.star(22,s<=h.rating?T.accent:"transparent",s<=h.rating?T.accent:T.textDim))),
-),
-h.assaggio?e("div",{style:{marginTop:8,fontSize:20,color:T.text,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic"}},"\u00AB"+h.parolaMia+"\u00BB"):e("div",{style:{display:"flex",gap:8,marginTop:8,fontSize:16,color:T.textDim}},h.coffee+"g · "+h.water+"ml · "+h.clicks+" click"+(h.temperature>0?" · "+h.temperature+"°C":"")),
-h.notes&&e("div",{style:{marginTop:6,fontSize:16,color:T.textSec}},'"'+h.notes+'"'),
-h.parola&&h.parola.r&&e("div",{style:{marginTop:4,fontSize:15,color:T.textSec}},(lang==="en"?"Looked for: ":"Cercato: ")+"\u00AB"+h.parola.f+"\u00BB \u00B7 "+(h.parola.r==="si"?(lang==="en"?"found":"trovato"):h.parola.r==="no"?(lang==="en"?"not found":"non trovato"):((lang==="en"?"found: ":"trovato: ")+(h.parola.a||"\u2026")))),
+!h.assaggio&&h.rating>0&&e("div",{style:{display:"flex",gap:2}},[1,2,3,4,5].map(s=>ICO.star(18,s<=h.rating?T.accent:"transparent",s<=h.rating?T.accent:T.textDim))),
+e("div",{style:{alignSelf:"center"}},ICO.right(16))),
+h.assaggio?e("div",{style:{marginTop:8,fontSize:20,color:T.text,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic"}},"\u00AB"+h.parolaMia+"\u00BB"):null,
+h.parola&&h.parola.r&&e("div",{style:{marginTop:6,fontSize:15,color:T.textSec}},(en?"Looked for: ":"Cercato: ")+"\u00AB"+h.parola.f+"\u00BB \u00B7 "+(h.parola.r==="si"?(en?"found":"trovato"):h.parola.r==="no"?(en?"not found":"non trovato"):((en?"found: ":"trovato: ")+(h.parola.a||"\u2026")))),
 h.sorsoFrase&&e("div",{style:{marginTop:4,fontSize:16,color:T.accent,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif"}},h.sorsoFrase),
-h.sorsoTags&&h.sorsoTags.length>0&&e("div",{style:{display:"flex",flexWrap:"wrap",gap:4,marginTop:4}},h.sorsoTags.map(function(t){return e("span",{key:t,style:{fontSize:14,padding:"2px 8px",borderRadius:10,background:T.accent+"15",color:T.accent}},t);})),
+h.notes&&e("div",{style:{marginTop:4,fontSize:16,color:T.textSec,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},h.notes),
 );}),
-e("button",{key:"del",onClick:()=>sH([]),style:{...S.bt(T.surface,T.red),marginTop:8,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",gap:8}},ICO.trash(16),(lang==="en"?" Clear history":" Cancella storico")),
+e("button",{key:"del",onClick:()=>{if(!elimina){setElimina(true);return;}setElimina(false);sH([]);},"data-cancella-diario":"1",style:{display:"block",margin:"22px auto 0",background:"none",border:"none",color:elimina?T.red:T.textDim,fontSize:15,cursor:"pointer",textDecoration:"underline",textUnderlineOffset:4,fontFamily:"inherit"}},elimina?(en?"Tap again to clear the whole diary":"Tocca ancora per cancellare tutto il diario"):(en?"Clear diary":"Cancella il diario")),
 ],
 ),
-);
+);}
+
+// UNA VOCE DEL DIARIO: stelle, pagina bianca, il sorso
+if(view==="voce"){const en=lang==="en";const h=hist.find(x=>x.id===voce);if(!h){setTimeout(()=>setView("history"),0);return null;}
+const upd=patch=>sH(hist.map(x=>x.id===h.id?{...x,...patch}:x));
+const tags=h.sorsoTags||[];const frase=h.sorsoFrase||"";
+const tit={fontSize:13,color:T.textDim,fontWeight:600,letterSpacing:"0.1em",marginBottom:8};
+const TAGS=["floreale","fruttato","agrumato","dolce","caramello","cioccolato","noci","speziato","erbaceo","tostato","cereale","fermentato","vegetale","terroso","affumicato","salato"];
+const TAG_EN={floreale:"floral",fruttato:"fruity",agrumato:"citrus",dolce:"sweet",caramello:"caramel",cioccolato:"chocolate",noci:"nutty",speziato:"spicy",erbaceo:"herbal",tostato:"roasted",cereale:"cereal",fermentato:"fermented",vegetale:"vegetal",terroso:"earthy",affumicato:"smoky",salato:"salty"};
+return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
+e("div",{style:S.hd},e("button",{onClick:()=>setView("history"),style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},h.recipeName)),
+e("div",{style:{padding:"8px 22px 32px",maxWidth:560,margin:"0 auto"}},
+e("div",{style:{fontSize:16,color:T.textSec,marginBottom:14}},h.date+" · "+h.time+(h.assaggio?"":" · "+h.coffee+"g · "+h.water+"ml"+(h.temperature>0?" · "+h.temperature+"°C":""))),
+!h.assaggio&&e("div",{style:{display:"flex",gap:6,marginBottom:18}},[1,2,3,4,5].map(function(n){return e("button",{key:n,onClick:function(){upd({rating:h.rating===n?0:n});},"aria-label":n+(en?" stars":" stelle"),style:{background:"none",border:"none",cursor:"pointer",padding:2}},ICO.star(28,n<=h.rating?T.accent:"transparent",n<=h.rating?T.accent:T.textDim));})),
+h.assaggio&&e("div",{style:{fontSize:24,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",marginBottom:18}},"\u00AB"+h.parolaMia+"\u00BB"),
+h.parola&&h.parola.r&&e("div",{style:{fontSize:16,color:T.textSec,marginBottom:18,lineHeight:1.5}},(en?"Looked for in the cup: ":"Cercato nella tazza: ")+"\u00AB"+h.parola.f+"\u00BB \u00B7 "+(h.parola.r==="si"?(en?"found":"trovato"):h.parola.r==="no"?(en?"not found":"non trovato"):((en?"found: ":"trovato: ")+(h.parola.a||"\u2026")))),
+e("div",{style:tit},en?"THE BLANK PAGE":"LA PAGINA BIANCA"),
+e("textarea",{value:h.notes||"",onChange:function(ev){upd({notes:ev.target.value});},"data-pagina":"1","aria-label":(en?"The blank page":"La pagina bianca"),style:{width:"100%",minHeight:"24vh",padding:"12px 2px",border:"none",borderTop:"1px solid "+T.border,borderBottom:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:18,lineHeight:1.6,fontFamily:"'Literata',Georgia,serif",outline:"none",resize:"vertical",boxSizing:"border-box",marginBottom:24}}),
+e("div",{style:{fontSize:17,fontWeight:700,color:T.accent,marginBottom:6}},en?"The sip":"Il sorso"),
+e("div",{style:{fontSize:14,color:T.textDim,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",marginBottom:14,lineHeight:1.5}},(en?"Descriptors don't describe. They build a common ground of attention.":"I descrittori non descrivono. Costruiscono un terreno comune di attenzione.")),
+e("div",{style:tit},en?"THRESHOLD":"SOGLIA"),
+e("input",{value:frase,onChange:function(ev){upd({sorsoFrase:ev.target.value});},"data-sorso":"1",placeholder:en?"now? where are you, how are you?":"ora? dove sei, come sei?",style:{width:"100%",padding:"12px 0",border:"none",borderBottom:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:17,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",outline:"none",boxSizing:"border-box",marginBottom:16}}),
+e("div",{style:tit},en?"WHEEL":"RUOTA"),
+e("div",{style:{display:"flex",flexWrap:"wrap",gap:6,marginBottom:16}},TAGS.map(function(tag){var on=tags.indexOf(tag)>=0;return e("button",{key:tag,onClick:function(){upd({sorsoTags:on?tags.filter(function(t){return t!==tag;}):tags.concat([tag])});},style:{padding:"6px 12px",borderRadius:16,border:"1px solid "+(on?T.accent:T.border),background:on?T.accent+"20":"transparent",color:on?T.accent:T.textSec,fontSize:15,cursor:"pointer",fontWeight:on?600:400}},en?(TAG_EN[tag]||tag):tag);})),
+frase.trim()&&e("label",{style:{display:"flex",alignItems:"flex-start",gap:12,fontSize:15,color:T.textSec,lineHeight:1.45,cursor:"pointer",margin:"4px 0 6px"}},e("input",{type:"checkbox",checked:sorsoInvio,onChange:function(ev){setSorsoInvio(ev.target.checked);},style:{width:22,height:22,margin:"1px 0 0",accentColor:T.accent,flexShrink:0}}),e("span",null,en?"Also send the phrase to Lu Cafausu, anonymously, with the recipe name and the date. ":"Invia la frase anche a Lu Cafausu, in forma anonima, con il nome della ricetta e la data. ",e("a",{href:"privacy.html",target:"_blank",rel:"noopener",style:{color:T.accent}},"Privacy"))),
+frase.trim()&&e("button",{onClick:function(){condividiSorso(frase,h.recipeName,sorsoInvio,h.date);},"data-condividi":"1",style:{background:T.green,border:"none",borderRadius:10,color:T.onGreen,fontSize:16,cursor:"pointer",padding:"13px 20px",marginTop:8,fontWeight:600,width:"100%",fontFamily:"inherit"}},en?"Share the sip":"Condividi il sorso"),
+e("button",{onClick:function(){if(!elimina){setElimina(true);return;}setElimina(false);sH(hist.filter(function(x){return x.id!==h.id;}));setView("history");},"data-elimina":"1",style:{display:"block",margin:"30px auto 0",background:"none",border:"none",color:elimina?T.red:T.textDim,fontSize:15,cursor:"pointer",textDecoration:"underline",textUnderlineOffset:4,fontFamily:"inherit"}},elimina?(en?"Tap again to delete":"Tocca ancora per eliminare"):(en?"Delete this brew":"Elimina questo brew"))));}
 
 // ADD/EDIT CUSTOM RECIPE
 if(view==="addrecipe"||view==="editrecipe"){
