@@ -853,6 +853,20 @@ while((m=GLOSS_RE.exec(txt))){if(m.index>last)out.push(txt.slice(last,m.index));
 out.push(e("button",{key:"g"+m.index,onClick:ev=>{ev.stopPropagation();onTap(k);},"data-glossa":k,style:{background:"none",border:"none",padding:0,margin:0,font:"inherit",color:"inherit",cursor:"pointer",textDecorationLine:"underline",textDecorationStyle:"dotted",textDecorationColor:T.accent,textUnderlineOffset:4}},m[0]));last=m.index+m[0].length;}
 if(last<txt.length)out.push(txt.slice(last));return out;};
 
+// ===== LA MACINATURA IN OTTO GRADI =====
+// Le stesse immagini compaiono nelle ricette («Macinatura: …») e nella tabella del Laboratorio.
+// Comandante C40: circa 30 µm per scatto; 1Zpresso JX (regolazione interna): 25 µm per scatto. Scatti contati da tutta chiusa.
+const GRANA=[
+{max:150,it:"Talco, polvere impalpabile tra le dita",en:"Talc, impalpable powder between fingers",n:["Finissima","Extra fine"]},
+{max:300,it:"Zucchero a velo che si dissolve al tatto",en:"Powdered sugar dissolving at touch",n:["Molto fine","Very fine"]},
+{max:450,it:"Farina di mais fine, seta granulosa",en:"Fine cornmeal, grainy silk",n:["Fine","Fine"]},
+{max:600,it:"Sale fino da tavola, sabbia dopo la marea",en:"Fine table salt, sand after the tide",n:["Medio-fine","Medium-fine"]},
+{max:750,it:"Sabbia bagnata di riva, granella di zucchero",en:"Wet shore sand, sugar granules",n:["Media","Medium"]},
+{max:900,it:"Sabbione di duna, sale kosher",en:"Dune sand, kosher salt",n:["Medio-grossa","Medium-coarse"]},
+{max:1100,it:"Sale grosso di Cervia, ghiaia di torrente",en:"Coarse Cervia salt, stream gravel",n:["Grossa","Coarse"]},
+{max:99999,it:"Pepe in grani spezzato, sale di Trapani",en:"Cracked peppercorns, Trapani sea salt",n:["Grossissima","Extra coarse"]}
+];
+
 // ===== LE PAROLE IN ITALIANO =====
 // Nei passi italiani i termini inglesi diventano italiani; la prima volta in ogni ricetta l'inglese resta tra parentesi
 // (è la parola che si trova nei video e sui macinini) e si tocca per la spiegazione.
@@ -1900,26 +1914,7 @@ useEffect(()=>{setVedi(false);},[cs]);
 useEffect(()=>{setRicordi({});},[selR&&selR.id]);
 
 
-const grindFeel=(microns)=>{
-if(lang==="en"){
-if(microns<=150) return "Talc, impalpable powder between fingers";
-if(microns<=300) return "Powdered sugar dissolving at touch";
-if(microns<=450) return "Fine cornmeal, grainy silk";
-if(microns<=600) return "Fine table salt, sand after the tide";
-if(microns<=750) return "Wet shore sand, sugar granules";
-if(microns<=900) return "Dune sand, kosher salt";
-if(microns<=1100) return "Coarse Cervia salt, stream gravel";
-return "Cracked peppercorns, Trapani sea salt";
-}
-if(microns<=150) return "Talco, polvere impalpabile tra le dita";
-if(microns<=300) return "Zucchero a velo che si dissolve al tatto";
-if(microns<=450) return "Farina di mais fine, seta granulosa";
-if(microns<=600) return "Sale fino da tavola, sabbia dopo la marea";
-if(microns<=750) return "Sabbia bagnata di riva, granella di zucchero";
-if(microns<=900) return "Sabbione di duna, sale kosher";
-if(microns<=1100) return "Sale grosso di Cervia, ghiaia di torrente";
-return "Pepe in grani spezzato, sale di Trapani";
-};
+const grindFeel=(microns)=>{const b=GRANA.find(x=>microns<=x.max)||GRANA[GRANA.length-1];return lang==="en"?b.en:b.it;};
 const grinderClicks=(microns)=>{
 var c40Lo=Math.max(1,Math.round((microns-60)/30));
 var c40Hi=Math.round((microns+60)/30);
@@ -1927,7 +1922,7 @@ var zpLo=Math.max(1,Math.round((microns-60)/25));
 var zpHi=Math.round((microns+60)/25);
 return [
 ["Comandante C40",c40Lo+"\u2013"+c40Hi+" click"],
-["1Zpresso",zpLo+"\u2013"+zpHi+" click"],
+["1Zpresso JX",zpLo+"\u2013"+zpHi+" click"],
 ];
 };
 
@@ -2040,7 +2035,7 @@ return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},en?"Workshop":"Laboratorio")),
 e("div",{style:{padding:"4px 0 28px"}},
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{onClick:()=>setView("grind"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
-e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Grind size":"Granulometria")),e("div",{style:{fontSize:16,color:T.textSec}},(lang==="en"?"Grinders · clicks · diagnostics":"Macinini · click · diagnostica"))),
+e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Grind size":"La macinatura")),e("div",{style:{fontSize:16,color:T.textSec}},(lang==="en"?"Eight grades, from talc to cracked pepper":"Otto gradi, dal talco al pepe spezzato"))),
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
 )),
 voce(en?"Water":"L'acqua",en?"What to look for on the bottle label":"Cosa leggere sull'etichetta della bottiglia",()=>{setView("acqua");window.scrollTo(0,0);},"acqua"),
@@ -2211,7 +2206,7 @@ e("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12}},
 ),
 e("div",{style:{marginTop:12,padding:"10px 0 4px",borderTop:"1px solid "+T.border}},e("div",{"data-macinatura":"1",style:{fontSize:17,color:T.text,textAlign:"center",marginBottom:6,lineHeight:1.4}},e("span",{style:{color:T.textSec,fontWeight:400}},ren?"Grind: ":"Macinatura: "),e("span",{style:{fontWeight:600}},grindFeel(sc.microns))),
 !macApri?e("button",{onClick:()=>setMacApri(true),"data-macinino":"1",style:{display:"block",margin:"2px auto 0",background:"none",border:"none",color:T.accent,fontSize:16,fontWeight:600,cursor:"pointer",padding:"6px 8px",fontFamily:"inherit"}},ren?"If you have a grinder ›":"Per chi ha un macinino ›"):
-e("div",{"data-macinino-aperto":"1"},e("div",{style:{fontSize:15,color:T.textSec,lineHeight:1.5,textAlign:"center",margin:"4px 6px 10px"}},ren?"Comandante and 1Zpresso are hand grinders: the number is how many clicks you turn the dial, starting from fully closed. The micron (µm) is the size of the grounds.":"Comandante e 1Zpresso sono macinini a mano: il numero dice quanti scatti (click) giri la ghiera partendo da tutta chiusa. Il micron (µm) è la grandezza dei granelli."),
+e("div",{"data-macinino-aperto":"1"},e("div",{style:{fontSize:15,color:T.textSec,lineHeight:1.5,textAlign:"center",margin:"4px 6px 10px"}},ren?"Comandante C40 and 1Zpresso JX are hand grinders: the number is how many clicks you turn the dial, starting from fully closed. The micron (µm) is the size of the grounds.":"Comandante C40 e 1Zpresso JX sono macinini a mano: il numero dice quanti scatti (click) giri la ghiera partendo da tutta chiusa. Il micron (µm) è la grandezza dei granelli."),
 e("div",{style:{fontSize:16,color:T.textSec,textAlign:"center",marginBottom:10}},sc.microns+"µm"),e("div",{style:{display:"flex",flexWrap:"wrap",justifyContent:"center",gap:6}},grinderClicks(sc.microns).map(([g,v])=>e("div",{key:g,style:{fontSize:16,padding:"6px 10px",borderRadius:10,background:T.surface,border:"1px solid "+T.border,textAlign:"center"}},v?e("div",{style:{fontSize:18,fontWeight:600,color:T.accentLight}},v):null,e("div",{style:{fontSize:16,color:T.textDim,marginTop:v?2:0}},g)))))),
 ),
 e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",gap:6,padding:"14px 8px",cursor:"default"}},
@@ -2497,50 +2492,34 @@ e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,margin
 e("div",{style:{fontSize:17,color:T.textSec,lineHeight:1.55}},t))),
 e("div",{style:{height:28}})));}
 
-if(view==="grind")return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:()=>setView("laboratorio"),style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},(lang==="en"?"Grind size":"Granulometria"))),
-e("div",{style:{padding:20}},
-e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default"}},
-e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,marginBottom:12}},(lang==="en"?"Grinder references":"Riferimenti macinini")),
-e("table",{style:{width:"100%",tableLayout:"fixed",borderCollapse:"collapse",fontSize:16}},
-e("thead",null,e("tr",null,
-e("th",{style:{textAlign:"left",padding:"8px 4px",borderBottom:"1px solid "+T.border,color:T.textSec,fontSize:16,width:"38%"}},(lang==="en"?"Grinder":"Macinino")),
-e("th",{style:{textAlign:"center",padding:"8px 4px",borderBottom:"1px solid "+T.border,color:T.textSec,fontSize:16,width:"31%"}},(lang==="en"?"Medium-Fine":"Medio-Fine")),
-e("th",{style:{textAlign:"center",padding:"8px 4px",borderBottom:"1px solid "+T.border,color:T.textSec,fontSize:16,width:"31%"}},(lang==="en"?"Coarse":"Grosso")),
-)),
-e("tbody",null,
-[["Comandante C40","22-25 click","28-32 click"],["Baratza Encore","12-15","20-22"],["Timemore C2/C3","16-18 click","22-24 click"],["Wilfa Svart","AP→Filtro","Filtro→FP"],["1Zpresso JX","2.4-2.8","3.2-3.6"]].map((r,i)=>
-e("tr",{key:i},r.map((c,j)=>e("td",{key:j,style:{padding:"10px 4px",borderBottom:"1px solid "+T.border,textAlign:j===0?"left":"center",color:j===0?T.text:T.accentLight,fontWeight:j===0?600:700,wordBreak:"break-word"}},c)))
-)
-),
-),
-),
-e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default"}},
-e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,marginBottom:14}},(lang==="en"?"Diagnostics":"Diagnostica")),
+if(view==="grind"){const en=lang==="en";
+const bande=GRANA.map((b,k)=>{const min=k?GRANA[k-1].max+1:0;const ultima=k===GRANA.length-1;
+const met=[];ALL_R.forEach(r=>{if(r.rito||!r.microns)return;if(r.microns>=min&&r.microns<=b.max){const nm=mObj(r.method)?.name;if(nm&&met.indexOf(nm)<0)met.push(nm);}});
+const c40=ultima?((en?"over ":"oltre ")+Math.floor((min-1)/30)):(Math.max(1,Math.ceil(min/30))+"\u2013"+Math.floor(b.max/30));
+const jx=ultima?((en?"over ":"oltre ")+Math.floor((min-1)/25)):(Math.max(1,Math.ceil(min/25))+"\u2013"+Math.floor(b.max/25));
+return {b,min,ultima,met,c40,jx};});
+return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
+e("div",{style:S.hd},e("button",{onClick:()=>setView("laboratorio"),style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},(en?"Grind size":"La macinatura"))),
+e("div",{style:{padding:"8px 20px 24px"}},
+e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.textSec,marginBottom:16}},en?"Eight grades, from the finest to the coarsest. The image in each grade is the same one you find in the recipes, next to «Grind». The clicks are counted from the fully closed dial.":"Otto gradi, dalla più fine alla più grossa. L'immagine di ogni grado è la stessa che trovi nelle ricette, accanto a «Macinatura». Gli scatti si contano partendo dalla ghiera tutta chiusa."),
+bande.map((x,k)=>e("div",{key:k,"data-grado":k,style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default",padding:16}},
+e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:10,marginBottom:4}},e("div",{style:{fontWeight:700,fontSize:TF.md()}},en?x.b.n[1]:x.b.n[0]),e("div",{style:{fontSize:15,color:T.textDim,fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap"}},x.ultima?((en?"over ":"oltre ")+(x.min-1)+" \u00B5m"):(x.min+"\u2013"+x.b.max+" \u00B5m"))),
+e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:18,lineHeight:1.4,color:T.text,marginBottom:8}},en?x.b.en:x.b.it),
+x.met.length>0&&e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5,marginBottom:10}},(en?"In the recipes for: ":"Nelle ricette di: ")+x.met.join(", ")),
+e("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
+[["Comandante C40",x.c40],["1Zpresso JX",x.jx]].map(([g,v])=>e("div",{key:g,style:{fontSize:15,padding:"6px 10px",borderRadius:10,background:T.surfaceHi,border:"1px solid "+T.border}},e("span",{style:{fontWeight:700,color:T.accentLight}},v+" click"),e("span",{style:{color:T.textDim}}," \u00B7 "+g)))))),
+e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default",marginTop:6}},
+e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,marginBottom:14}},(en?"Is it right? Taste and time tell you":"È giusta? Lo dicono il gusto e il tempo")),
 [
-["\u26A0\uFE0F Troppo fine","V60: >3:30 · AP: >2:30 · Amaro, astringente","Aumenta 2-3 click"],
-["\u26A0\uFE0F Troppo grossa","V60: <2:30 · AP: <1:15 · Acido, vuoto","Riduci 2-3 click"],
-["\u2705 Giusta","V60: 2:45-3:30 · AP: 1:30-2:15 · Dolce, pulita","Mantieni"],
-].map((d,i)=>e("div",{key:i,style:{marginBottom:12,padding:12,borderRadius:12,background:T.surfaceHi}},
+[en?"Too fine":"Troppo fine",en?"V60 over 3:30, AeroPress over 2:30. Bitter, drying.":"V60 oltre 3:30, AeroPress oltre 2:30. Amaro, secca la bocca.",en?"Go 2-3 clicks coarser":"Allarga di 2-3 scatti"],
+[en?"Too coarse":"Troppo grossa",en?"V60 under 2:30, AeroPress under 1:15. Sour, empty.":"V60 sotto 2:30, AeroPress sotto 1:15. Aspro, vuoto.",en?"Go 2-3 clicks finer":"Stringi di 2-3 scatti"],
+[en?"Right":"Giusta",en?"V60 2:45-3:30, AeroPress 1:30-2:15. Sweet, clean.":"V60 2:45-3:30, AeroPress 1:30-2:15. Dolce, pulito.",en?"Keep it":"Tienila così"],
+].map((d,i)=>e("div",{key:i,style:{marginBottom:10,padding:12,borderRadius:12,background:T.surfaceHi}},
 e("div",{style:{fontWeight:700,fontSize:17,marginBottom:4}},d[0]),
 e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5}},d[1]),
-e("div",{style:{fontSize:16,color:T.accent,fontWeight:600,marginTop:4}},d[2]),
-)),
-),
-e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default"}},
-e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,marginBottom:10}},(lang==="en"?"Quick formula":"Formula rapida")),
-e("div",{style:{fontSize:17,color:T.textSec,lineHeight:1.7}},
-"Comandante C40: ~30µm per click.",
-e("br"),
-"22 click ≈ 660µm (V60 Hoffmann)",
-e("br"),
-"30 click ≈ 900µm (4:6 Kasuya)",
-e("br"),
-"15 click ≈ 450µm (AeroPress fine)",
-),
-),
-),
-);
+e("div",{style:{fontSize:16,color:T.accent,fontWeight:600,marginTop:4}},d[2])))),
+e("div",{style:{fontSize:14,color:T.textDim,lineHeight:1.55,marginTop:4}},en?"Comandante C40: about 30 \u00B5m per click. 1Zpresso JX: 25 \u00B5m per click. The microns are an indication: every grinder, and every pair of burrs, grinds a little differently.":"Comandante C40: circa 30 \u00B5m per scatto. 1Zpresso JX: 25 \u00B5m per scatto. I micron sono un'indicazione: ogni macinino, e ogni coppia di macine, macina un po' a modo suo.")
+));}
 
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},e("div",{style:{padding:40,textAlign:"center"}},e("button",{onClick:home,style:{padding:"14px 32px",borderRadius:8,border:"2px solid "+T.border,background:"transparent",color:T.text,fontSize:16,fontWeight:500,cursor:"pointer",fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",letterSpacing:1}},"home")));
 }
