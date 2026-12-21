@@ -223,6 +223,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             wv.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
         webView = wv
+        // la grandezza del testo scelta nelle Impostazioni dell'iPhone vale anche qui
+        wv.pageZoom = WebViewController.zoom(for: traitCollection.preferredContentSizeCategory)
+        NotificationCenter.default.addObserver(self, selector: #selector(textSizeChanged),
+                                               name: UIContentSizeCategory.didChangeNotification, object: nil)
         wv.load(URLRequest(url: URL(string: "cafausica://localhost/index.html")!))
 
         // scorrendo dal bordo sinistro si torna indietro, come nelle altre app dell'iPhone
@@ -230,6 +234,27 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         edgeSwipe.edges = .left
         edgeSwipe.delegate = self
         view.addGestureRecognizer(edgeSwipe)
+    }
+
+    @objc private func textSizeChanged() {
+        webView?.pageZoom = WebViewController.zoom(for: traitCollection.preferredContentSizeCategory)
+    }
+
+    // Dimensioni del testo di iOS → ingrandimento della pagina (con un tetto, perché l'impaginazione resti leggibile)
+    static func zoom(for category: UIContentSizeCategory) -> CGFloat {
+        switch category {
+        case .extraSmall: return 0.85
+        case .small: return 0.9
+        case .medium: return 0.95
+        case .large: return 1.0
+        case .extraLarge: return 1.1
+        case .extraExtraLarge: return 1.2
+        case .extraExtraExtraLarge: return 1.3
+        case .accessibilityMedium: return 1.5
+        case .accessibilityLarge: return 1.7
+        case .accessibilityExtraLarge, .accessibilityExtraExtraLarge, .accessibilityExtraExtraExtraLarge: return 2.0
+        default: return 1.0
+        }
     }
 
     override func viewDidAppear(_ animated: Bool) {
