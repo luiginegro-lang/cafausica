@@ -1694,19 +1694,19 @@ const fioreDisegna=(cv,amp,tempo,prog)=>{
   ctx.strokeStyle="rgba(159,176,203,0.16)";ctx.lineWidth=lw;ctx.beginPath();ctx.arc(c,c,rr,0,Math.PI*2);ctx.stroke();
   const p=Math.max(0,Math.min(1,prog));if(p>0){ctx.strokeStyle="rgba(200,214,236,0.75)";ctx.beginPath();ctx.arc(c,c,rr,-Math.PI/2,-Math.PI/2+p*Math.PI*2);ctx.stroke();}}};
 // n respiri a partire dal momento in cui il fiore compare; con «parole» scrive dentro / fuori sotto il fiore.
-function FioreRespiro({n,parole,en}){
+function FioreRespiro({n,parole,en,anello=true,piccolo=false}){
 const cvR=useRef(null),prR=useRef(null);
 useEffect(()=>{const cv=cvR.current;if(!cv)return;const t0=performance.now();let raf=0;
 const dpr=Math.min(2,window.devicePixelRatio||1);
-const misura=()=>{const S=Math.floor(Math.min(window.innerWidth*0.86,window.innerHeight*0.48,520));cv.width=cv.height=Math.round(S*dpr);cv.style.width=cv.style.height=S+"px";};
+const misura=()=>{const S=piccolo?Math.floor(Math.min(window.innerWidth*0.62,window.innerHeight*0.3,300)):Math.floor(Math.min(window.innerWidth*0.86,window.innerHeight*0.48,520));cv.width=cv.height=Math.round(S*dpr);cv.style.width=cv.style.height=S+"px";};
 misura();window.addEventListener("resize",misura);
 const D=n*RESPIRO_S;
 const amp=t=>{if(t<0||t>=D)return 0;const c=t%RESPIRO_S;return c<5?(1-Math.cos(Math.PI*c/5))/2:(1+Math.cos(Math.PI*(c-5)/5))/2;};
-const giro=()=>{const t=(performance.now()-t0)/1000;try{fioreDisegna(cv,d=>amp(t-d),t,t/D);}catch(x){}
+const giro=()=>{const t=(performance.now()-t0)/1000;try{fioreDisegna(cv,d=>amp(t-d),t,anello?t/D:null);}catch(x){}
 const p=prR.current;if(p){if(parole&&t<D){const c=t%RESPIRO_S,dentro=c<5,ph=dentro?c:c-5;p.textContent=en?(dentro?"in":"out"):(dentro?"dentro":"fuori");p.style.opacity=String(Math.sin(Math.PI*ph/5)*0.85);}else p.style.opacity="0";}
 raf=requestAnimationFrame(giro);};
 raf=requestAnimationFrame(giro);
-return()=>{cancelAnimationFrame(raf);window.removeEventListener("resize",misura);};},[n,parole,en]);
+return()=>{cancelAnimationFrame(raf);window.removeEventListener("resize",misura);};},[n,parole,en,anello,piccolo]);
 return e("div",{"data-fiore":"1",style:{display:"flex",flexDirection:"column",alignItems:"center"}},
 e("canvas",{ref:cvR,"aria-hidden":"true",style:{display:"block"}}),
 e("div",{ref:prR,style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:20,color:CT.sec,height:28,marginTop:6,opacity:0}}));}
@@ -2154,6 +2154,7 @@ const btn={padding:"14px 28px",borderRadius:30,border:"1px solid "+grigio,backgr
 return e("div",{"data-assaggio":"1",onClick:avanti,style:{position:"fixed",inset:0,background:nero,color:chiaro,display:"flex",flexDirection:"column",justifyContent:"center",zIndex:40,userSelect:"none",WebkitUserSelect:"none"}},
 e("button",{onClick:ev=>{ev.stopPropagation();esci();},"aria-label":en?"Close":"Chiudi","data-back":"1",style:{position:"absolute",top:"calc(14px + env(safe-area-inset-top))",left:14,width:44,height:44,border:"none",background:"none",color:grigio,fontSize:28,cursor:"pointer"}},"\u00D7"),
 asI<0?e("div",{style:{textAlign:"center",padding:"64px 28px 24px",maxHeight:"100%",overflowY:"auto",boxSizing:"border-box"}},
+e("div",{style:{display:"flex",justifyContent:"center",marginBottom:8}},e(FioreRespiro,{n:100000,parole:false,en:en,anello:false,piccolo:true})),
 e("div",{style:{marginBottom:24}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(28px,7.6vw,42px)",letterSpacing:"0.16em"}},en?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:17,color:grigio,marginTop:8}},en?"(with coffee)":"(con il caffè)")),
 e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:18,lineHeight:1.65,color:"#C9D3E4",maxWidth:520,margin:"0 auto 14px"}},en?"A cup that cools, the phone face up on the table. In the gestures you go at your own pace and touch the screen when you have finished. In the waits you breathe with the coffee flower: when the ring around it closes, a long gong calls you.":"Una tazza che si raffredda, il telefono sul tavolo a faccia in su. Nei gesti vai al tuo passo e tocchi lo schermo quando hai finito. Nelle attese respiri con il fiore del caffè: quando l'anello intorno si chiude, un gong lungo ti chiama."),
 e("div",{style:{fontSize:15,lineHeight:1.6,color:grigio,maxWidth:520,margin:"0 auto 30px"}},en?"You need whole beans, your grinder, your brewer and about a quarter of an hour. Turn the volume up. If slow breathing makes you dizzy, go back to your natural breath. It comes from Jon Kabat-Zinn's raisin exercise.":"Ti servono chicchi interi, il macinino, il tuo metodo e circa un quarto d'ora. Alza il volume. Se il respiro lento ti dà un capogiro, torna al respiro naturale. Nasce dall'esercizio dell'uvetta di Jon Kabat-Zinn."),
