@@ -16,6 +16,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Cafausica">
 <style>
+html,body{max-width:100%;overflow-x:hidden}
 @font-face{font-family:'Atkinson Next';src:url(atkinson-next.woff2) format('woff2-variations'),url(atkinson-next.woff2) format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
 @font-face{font-family:'Literata';src:url(literata.woff2) format('woff2-variations'),url(literata.woff2) format('woff2');font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:'Literata';src:url(literata-italic.woff2) format('woff2-variations'),url(literata-italic.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:swap}
@@ -1739,15 +1740,16 @@ useEffect(()=>{try{document.documentElement.lang=lang==="en"?"en":"it";}catch(x)
 var toggleLang=function(){var nl=lang==="it"?"en":"it";setLang(nl);try{localStorage.setItem("cafausica-lang",nl);}catch(e){}};
 var VEN=lang==="en"?VENTURA_EN:VENTURA;
 const[view,setView]=useState("home");
-const[wsz,setWsz]=useState(()=>({w:window.innerWidth,h:window.innerHeight}));
-useEffect(()=>{const on=()=>setWsz({w:window.innerWidth,h:window.innerHeight});window.addEventListener("resize",on);window.addEventListener("orientationchange",on);return()=>{window.removeEventListener("resize",on);window.removeEventListener("orientationchange",on);};},[]);
+const vpw=()=>({w:document.documentElement.clientWidth||window.innerWidth,h:document.documentElement.clientHeight||window.innerHeight});
+const[wsz,setWsz]=useState(vpw);
+useEffect(()=>{const on=()=>setWsz(vpw());window.addEventListener("resize",on);window.addEventListener("orientationchange",on);return()=>{window.removeEventListener("resize",on);window.removeEventListener("orientationchange",on);};},[]);
 // schermi larghi: iPad, iPhone Duo aperto, computer. Due colonne per ricetta e brew.
 const wide=wsz.w>=640&&wsz.h>=520;
 // Carosello dei metodi: un dipinto per schermo sul telefono, due o tre affiancati su iPad, telefono aperto o computer.
 const carPageW=Math.min(wsz.w,wide?1180:720);
 const carPer=carPageW>=1100?3:(carPageW>=700?2:1);
 // i dipinti restano verticali (4:5): se lo schermo è basso (telefono in orizzontale, iPhone piccoli) si stringono in larghezza e il successivo si affaccia
-const carCap=wsz.h*(carPer>1?0.62:(wsz.h<760?0.54:0.66));let carSW=carPageW/carPer,carH=carSW*1.25;const carStretto=carH>carCap;if(carStretto){carH=carCap;carSW=carH/1.25;}
+const carCap=wsz.h*(carPer>1?0.62:(wsz.h<760?0.54:0.66));let carSW=carPageW/carPer,carH=carSW*1.25;const carStretto=carH>carCap&&wsz.w>wsz.h;if(carStretto){carH=carCap;carSW=carH/1.25;}else if(carH>carCap){carH=Math.max(carCap,carSW);}
 const carVis=Math.max(1,Math.floor(carPageW/carSW+0.05));
 const carRef=useRef(null),rulRef=useRef(null);
 const[carI,setCarI]=useState(0);
