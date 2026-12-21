@@ -1121,7 +1121,7 @@ e("div",{style:{fontSize:15,color:T.accent,fontWeight:700,letterSpacing:1,margin
 e("div",{style:{fontSize:17,color:T.text,lineHeight:1.5}},c.m),
 c.a?e("div",{style:{fontSize:15,color:T.accent,fontWeight:700,letterSpacing:1,margin:"12px 0 4px"}},en?"OR":"OPPURE"):null,
 c.a?e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5}},c.a):null,
-e("div",{style:{fontSize:14,color:T.textDim,lineHeight:1.5,marginTop:12,fontStyle:"italic"}},en?"Change one thing at a time, so you know what worked.":"Cambia una cosa alla volta, così capisci cosa ha funzionato."));};
+e("div",{style:{fontSize:15,color:T.textDim,lineHeight:1.5,marginTop:12,fontStyle:"italic"}},en?"Change one thing at a time, so you know what worked.":"Cambia una cosa alla volta, così capisci cosa ha funzionato."));};
 const dibattito=(k,dopo)=>{
 if(!leva)return e("div",{"data-dibattito":"1",style:{marginTop:12,padding:"14px 16px",borderRadius:12,background:T.surfaceHi,border:"1px solid "+T.border}},
  e("div",{style:{fontSize:17,color:T.text,fontWeight:700,marginBottom:10}},(en?"Where do you think it comes from?":"Secondo te, da dove viene?")),
@@ -1151,7 +1151,7 @@ return e("div",{style:{padding:"6px 0 4px"}},
  e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},GUSTI.map(x=>chip(x[0],g===x[0]))),
  g==="buono"?e("div",{style:{marginTop:12,fontSize:17,color:T.text}},en?"Good: brew it the same way next time.":"Bene così: la prossima volta rifallo uguale."):null,
  g&&g!=="buono"?dibattito(g,()=>advice(g,en?"Next time, for this recipe:":"La prossima volta, per questa ricetta:")):null,
- g&&g!=="buono"&&leva?e("div",{style:{fontSize:14,color:T.textDim,marginTop:8,lineHeight:1.5}},en?"I'll remind you when you open this recipe again.":"Te lo ricordo quando riapri questa ricetta."):null);
+ g&&g!=="buono"&&leva?e("div",{style:{fontSize:15,color:T.textDim,marginTop:8,lineHeight:1.5}},en?"I'll remind you when you open this recipe again.":"Te lo ricordo quando riapri questa ricetta."):null);
 };
 
 // ===== LA DOMANDA PRIMA DELLA RISPOSTA =====
@@ -1215,11 +1215,11 @@ const scegli=x=>{setR(x);props.onChange({f:frase,r:x,a:x==="altro"?altro:""});};
 const scrivi=v=>{setAltro(v);props.onChange({f:frase,r:"altro",a:v});};
 const b=(x,l)=>e("button",{key:x,onClick:()=>scegli(x),"data-trovo":x,"aria-pressed":r===x?"true":"false",style:{padding:"9px 14px",borderRadius:20,border:"1px solid "+(r===x?T.accent:T.border),background:r===x?T.fill:T.surface,color:r===x?T.onFill:T.text,fontSize:16,fontWeight:r===x?700:500,cursor:"pointer",fontFamily:"inherit"}},l);
 return e("div",{"data-parola":"1",style:{padding:"14px 0 12px",borderTop:"1px solid "+T.border,borderBottom:"1px solid "+T.border,margin:"2px 0 8px"}},
-e("div",{style:{fontSize:14,color:T.accent,fontWeight:700,letterSpacing:1.5,marginBottom:8}},en?"LOOK FOR IT IN THE CUP":"CERCA NELLA TAZZA"),
+e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,marginBottom:8}},en?"Look for it in the cup":"Cerca nella tazza"),
 e("div",{"data-frase":"1",style:{fontSize:24,lineHeight:1.35,color:T.text,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",marginBottom:14}},frase),
 e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},b("si",en?"I find it":"lo trovo"),b("no",en?"I don't find it":"non lo trovo"),b("altro",en?"I find something else":"trovo altro")),
 r==="altro"&&e("input",{value:altro,onChange:ev=>scrivi(ev.target.value),placeholder:en?"what do you find?":"cosa trovi?","aria-label":en?"What do you find?":"Cosa trovi?","data-altro":"1",style:{marginTop:12,width:"100%",padding:"10px 2px",border:"none",borderBottom:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:18,fontFamily:"'Literata',Georgia,serif",outline:"none",boxSizing:"border-box"}}),
-r&&e("div",{style:{marginTop:10,fontSize:14,color:T.textDim}},en?"It stays in your diary when you save.":"Resta nel tuo diario quando salvi."));
+r&&e("div",{style:{marginTop:10,fontSize:15,color:T.textDim}},en?"It stays in your diary when you save.":"Resta nel tuo diario quando salvi."));
 };
 const MusicCard=function(props){
 const r=props.r,lang=props.lang;
@@ -1617,7 +1617,7 @@ return e("div",{ref:box,role:"button",tabIndex:0,"aria-label":en?"Enter the guid
  e("div",{style:{position:"absolute",left:0,right:0,bottom:"calc(env(safe-area-inset-bottom) + 50px)",zIndex:1000,textAlign:"center",padding:"0 28px",textShadow:ombra}},
   e("p",{ref:cap,style:{margin:"0 auto",maxWidth:560,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:"clamp(15px,1.6vw,19px)",lineHeight:1.4,color:chiaro,transition:"opacity .9s ease"}},tavRiga(primo.current,en)),
   e("p",{ref:lab,style:{margin:"6px auto 0",maxWidth:560,fontFamily:"'Atkinson Next',system-ui,sans-serif",fontSize:"clamp(12px,1.1vw,14px)",lineHeight:1.4,color:tenue,transition:"opacity .9s ease"}},tavEtichetta(primo.current,en))),
- e("div",{"aria-hidden":true,style:{position:"absolute",left:"50%",bottom:"calc(env(safe-area-inset-bottom) + 20px)",transform:"translateX(-50%)",zIndex:1000,fontFamily:"'Atkinson Next',system-ui,sans-serif",fontSize:11,letterSpacing:"0.26em",color:tenue,textShadow:ombra,whiteSpace:"nowrap",animation:"sogliaToc 1.2s 1.6s ease both"}},en?"tap to enter":"tocca per entrare"));
+ e("div",{"aria-hidden":true,style:{position:"absolute",left:"50%",bottom:"calc(env(safe-area-inset-bottom) + 20px)",transform:"translateX(-50%)",zIndex:1000,fontFamily:"'Atkinson Next',system-ui,sans-serif",fontSize:13,letterSpacing:"0.2em",color:tenue,textShadow:ombra,whiteSpace:"nowrap",animation:"sogliaToc 1.2s 1.6s ease both"}},en?"tap to enter":"tocca per entrare"));
 }
 function SogliaHost(){
 const[show,setShow]=useState(()=>sogliaDovuta());
@@ -1654,7 +1654,7 @@ az&&e("button",{onClick:az,style:{width:"100%",padding:"12px 10px",borderRadius:
 }
 
 // ===== TRE SCHEDE: cos'è, per chi, come si usa =====
-// Al primo avvio, e ogni volta che si tocca il titolo o «Che cos'è Cafausica?».
+// Al primo avvio, e ogni volta che si tocca «Che cos'è?» sotto il titolo.
 const SCHEDE=[
 ["Cos'è","Un ricettario per fare il caffè con le mani: tredici metodi, dalla moka al filtro giapponese, con il tempo che ti guida passo per passo. Ed è un laboratorio: il caffè come occasione per fare attenzione.","What it is","A recipe book for making coffee by hand: thirteen methods, from the moka pot to the Japanese dripper, with the time guiding you step by step. And a workshop: coffee as a chance to pay attention."],
 ["Per chi","Per chiunque: per chi non ha mai fatto un caffè filtro e per chi lo fa da anni. Si comincia dal semplice; il resto si apre con la pratica.","Who it is for","For anyone: for those who have never made a filter coffee and for those who have for years. You start simple; the rest opens up with practice."],
@@ -1714,7 +1714,7 @@ e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center
 e("div",{style:{display:"flex",gap:7}},SCHEDE.map((x,k)=>e("span",{key:k,style:{width:k===i?22:7,height:7,borderRadius:4,background:k===i?T.accent:T.border,transition:"width .25s"}}))),
 e("button",{onClick:chiudi,"aria-label":en?"Close":"Chiudi","data-schede-chiudi":"1",style:{width:40,height:40,border:"none",background:"none",color:T.textSec,fontSize:26,cursor:"pointer",lineHeight:1}},"\u00D7")),
 e("div",{key:i,style:{animation:"fadeInstruction 0.35s ease-in"}},
-e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:28,fontWeight:600,marginBottom:12}},en?sc[2]:sc[0]),
+e("div",{style:{fontFamily:"inherit",fontSize:28,fontWeight:700,marginBottom:12}},en?sc[2]:sc[0]),
 e("div",{style:{fontSize:19,lineHeight:1.6,color:T.textSec,minHeight:"6.4em"}},en?sc[3]:sc[1])),
 e("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginTop:20}},
 i>0?e("button",{onClick:()=>setI(i-1),style:{background:"none",border:"none",color:T.textSec,fontSize:17,cursor:"pointer",padding:"10px 4px",fontFamily:"inherit"}},en?"Back":"Indietro"):(i===N-1?null:e("button",{onClick:chiudi,style:{background:"none",border:"none",color:T.textSec,fontSize:17,cursor:"pointer",padding:"10px 4px",fontFamily:"inherit"}},en?"Skip":"Salta")),
@@ -2039,12 +2039,12 @@ if(view==="home")return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:{padding:"22px 20px 6px"}},
 e("div",{style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12}},
 e("div",{style:{minWidth:0}},
-e("h1",{onClick:()=>setBenv(true),"data-titolo":"1",style:{margin:0,fontSize:36,lineHeight:1.1,fontWeight:600,letterSpacing:"-0.02em",fontFamily:"'Literata',Georgia,serif",color:T.text,cursor:"pointer"}},"Cafausica")),
+e("h1",{"data-titolo":"1",style:{margin:0,fontSize:34,lineHeight:1.1,fontWeight:800,letterSpacing:"-0.01em",color:T.text}},"Cafausica")),
 e("div",{style:{display:"flex",gap:8,paddingTop:6}},
 e("button",{onClick:cafScan,"aria-label":lang==="en"?"Photograph the label":"Fotografa l'etichetta","data-scatta-alto":"1",style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0}},e("svg",{width:20,height:20,viewBox:"0 0 24 24",fill:"none",stroke:T.accentLight,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5}))),
 e("button",{onClick:toggleLang,"aria-label":lang==="it"?"English":"Italiano",style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:13,fontWeight:700,color:T.textSec}},lang==="it"?"EN":"IT"),
 e("button",{onClick:togTh,"aria-label":dm==="dark"?(lang==="en"?"Light theme":"Tema chiaro"):(lang==="en"?"Dark theme":"Tema scuro"),style:{width:40,height:40,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:18,color:T.accentLight}},dm==="dark"?"\u2600":"\u263D"))),
-e("button",{onClick:()=>setBenv(true),"data-che-cos-e":"1",style:{background:"none",border:"none",padding:"4px 0",marginTop:2,fontSize:18,color:T.textSec,lineHeight:1.4,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",textDecoration:"underline",textDecorationColor:T.textSec+"66",textUnderlineOffset:5,cursor:"pointer",textAlign:"left"}},lang==="en"?"What is Cafausica?":"Che cos'è Cafausica?"),
+e("button",{onClick:()=>setBenv(true),"data-che-cos-e":"1",style:{background:"none",border:"none",padding:"8px 0",marginTop:0,minHeight:44,fontSize:17,fontWeight:600,color:T.accentLight,lineHeight:1.3,fontFamily:"inherit",cursor:"pointer",textAlign:"left"}},lang==="en"?"What is it? \u203A":"Che cos'è? \u203A"),
 ),
 (()=>{const per=carPer;const H=Math.round(carH);const base=carStretto?Math.round(carSW)+"px":(100/per)+"%";
 const freccia=(dir)=>{const off=dir<0?carI<=0:carI>=CAR_N-carVis;if(off)return null;return e("button",{onClick:()=>carGo(carI+dir),className:"caf-lato "+(dir<0?"sx":"dx"),"aria-label":dir<0?(lang==="en"?"Previous":"Precedente"):(lang==="en"?"Next":"Successivo"),"data-freccia":dir<0?"sx":"dx",style:{height:H,[dir<0?"left":"right"]:0}},
@@ -2055,11 +2055,11 @@ CAR.map((c,i)=>e("div",{key:c.id,style:{flex:"0 0 "+base,minWidth:0,scrollSnapAl
 e("button",{onClick:()=>apriMetodo(c.id),className:"caf-quadro","aria-label":c.name+", "+nRic(c.n),"data-metodo":c.id,style:{display:"block",width:"100%",height:H,padding:0,margin:0,border:"none",cursor:"pointer",background:"#0B0B0B",position:"relative",overflow:"hidden"}},
 c.img?e("img",{src:c.img,alt:"",loading:Math.abs(i-carI)<=carVis?"eager":"lazy",decoding:"async",draggable:false,style:{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:c.fx+" 50%"}})
 :e("div",{style:{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"0 10%"}},e("div",{style:{textAlign:"center"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(28px,7.6vw,42px)",letterSpacing:"0.16em",color:"#E4E3E0",lineHeight:1.1}},lang==="en"?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:17,color:"#9A958F",marginTop:8}},lang==="en"?"(with coffee)":"(con il caffè)")),e("div",{style:{width:36,height:1,background:"#6E6A66"}}),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:17,color:"#9A958F",textAlign:"center",lineHeight:1.5}},lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti")),e("span",{className:"caf-velina"})),
-per>1?e("div",{style:{padding:"12px 14px 4px"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:21,fontWeight:600,color:T.text,lineHeight:1.2}},c.name),e("div",{style:{fontSize:15,color:T.textSec,marginTop:2}},(c.id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0])+" · ":"")+nRic(c.n))):null))),
+per>1?e("div",{style:{padding:"12px 14px 4px"}},e("div",{style:{fontFamily:"inherit",fontSize:21,fontWeight:700,color:T.text,lineHeight:1.2}},c.name),e("div",{style:{fontSize:15,color:T.textSec,marginTop:2}},(c.id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0])+" · ":"")+nRic(c.n))):null))),
 freccia(-1),freccia(1),
 per===1?e("div",{ref:rulRef,className:"caf-rul","data-righello":"1",style:{display:"flex",alignItems:"baseline",gap:24,overflowX:"auto",whiteSpace:"nowrap",padding:"14px 0 2px"}},
 e("span",{style:{flex:"0 0 40%"}}),
-CAR.map((c,i)=>e("button",{key:c.id,onClick:()=>{if(i===carI)apriMetodo(c.id);else carGo(i);},style:{flex:"0 0 auto",background:"none",border:"none",padding:"4px 0",cursor:"pointer",fontFamily:"'Literata',Georgia,serif",fontSize:i===carI?23:17,fontWeight:i===carI?600:400,color:i===carI?T.text:T.textDim,transition:"font-size .25s, color .25s"}},c.name)),
+CAR.map((c,i)=>e("button",{key:c.id,onClick:()=>{if(i===carI)apriMetodo(c.id);else carGo(i);},style:{flex:"0 0 auto",background:"none",border:"none",padding:"4px 0",cursor:"pointer",fontFamily:"inherit",fontSize:i===carI?23:17,fontWeight:i===carI?700:500,color:i===carI?T.text:T.textDim,transition:"font-size .25s, color .25s"}},c.name)),
 e("span",{style:{flex:"0 0 40%"}})):null,
 per===1?e("div",{style:{textAlign:"center",fontSize:15,color:T.textSec,padding:"0 0 4px"}},CAR[carI]?((CAR[carI].id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0])+" · ":"")+nRic(CAR[carI].n)):""):null);})(),
 e("div",{style:{padding:"10px 16px 2px"}},(()=>{const som=cafSommario(caf,lang);return e("div",{"data-tuo-caffe":"1",onClick:()=>setView("advisor"),style:{...S.cd,padding:16,border:"1.5px solid "+T.accent,display:"flex",alignItems:"center",gap:14,marginBottom:0}},
@@ -2124,7 +2124,7 @@ e("div",{style:{fontSize:15,color:T.accent,fontWeight:700,letterSpacing:1,margin
 righe.map((r,i)=>e("div",{key:i,style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default",padding:16,marginBottom:10}},e("div",{style:{fontWeight:700,fontSize:17,marginBottom:4}},r[0]),e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55}},r[1]))),
 e("p",{style:{...p,marginTop:18}},en?"If the cup comes out flat and without acidity, change the water first: very often it is the water.":"Se la tazza esce piatta e senza acidità, prova prima a cambiare acqua: molto spesso è lei."),
 e("p",{style:p},en?"Water that is too poor, with a fixed residue under 50, gives sour and empty coffee; hard water gives dull coffee and scale in kettles and boilers.":"Un'acqua troppo povera, con residuo fisso sotto 50, dà caffè aspri e vuoti; un'acqua dura dà caffè opachi e il calcare nel bollitore."),
-e("div",{style:{fontSize:14,color:T.textDim,marginTop:10}},en?"Values from the SCA standard for coffee brewing water.":"Valori dello standard SCA per l'acqua da caffè.")));}
+e("div",{style:{fontSize:15,color:T.textDim,marginTop:10}},en?"Values from the SCA standard for coffee brewing water.":"Valori dello standard SCA per l'acqua da caffè.")));}
 
 // LE PAROLE DEL CAFFÈ
 if(view==="parole"){const en=lang==="en";const ks=Object.keys(GLOSSARIO).sort();
@@ -2132,7 +2132,7 @@ return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:()=>setView("laboratorio"),style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},en?"The words of coffee":"Le parole del caffè")),
 e("div",{style:{padding:"6px 22px 32px"}},
 e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55,marginBottom:16}},en?"In the recipes these words are underlined with dots: tap them to read what they mean.":"Nelle ricette queste parole sono sottolineate a puntini: toccale per leggere cosa vogliono dire."),
-ks.map(k=>e("div",{key:k,style:{padding:"12px 0",borderBottom:"1px solid "+T.border}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:20,fontWeight:600,marginBottom:4}},k),e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55}},GLOSSARIO[k][en?1:0])))));}
+ks.map(k=>e("div",{key:k,style:{padding:"12px 0",borderBottom:"1px solid "+T.border}},e("div",{style:{fontFamily:"inherit",fontSize:20,fontWeight:600,marginBottom:4}},k),e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55}},GLOSSARIO[k][en?1:0])))));}
 
 // CONTEMPLARE (CON IL CAFFÈ)
 if(view==="assaggio"){const en=lang==="en";const N=ASSAGGIO.length;const f=asI>=0&&asI<N?ASSAGGIO[asI]:null;
@@ -2227,7 +2227,7 @@ if(view==="method"){const isRiti=selM==="__riti";const en=lang==="en";const mo=i
 const prime=isRiti?recs:recs.filter(r=>r.id===STARTER[selM]||r.custom);const altre=isRiti?[]:recs.filter(r=>!(r.id===STARTER[selM]||r.custom));const vediAltre=altreAperte||prime.length===0;
 const intro=!isRiti&&METODO_INTRO[selM];
 const scheda=r=>e("div",{key:r.id,onClick:()=>{setSelR(r);setCc(r.baseCoffee);setFromAdv(false);setView("recipe");},"data-scheda":r.id,style:S.cd},
-!isRiti&&r.id===STARTER[selM]&&e("div",{"data-comincia-qui":"1",style:{fontSize:14,color:T.accent,fontWeight:700,letterSpacing:1.5,marginBottom:6}},en?"TO BEGIN":"PER COMINCIARE"),
+!isRiti&&r.id===STARTER[selM]&&e("div",{"data-comincia-qui":"1",style:{fontSize:16,color:T.accent,fontWeight:700,marginBottom:6}},en?"To begin":"Per cominciare"),
 e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start",marginBottom:6}},e("h3",{style:{fontWeight:700,fontSize:TF.md(),fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",flex:1,paddingRight:8,lineHeight:1.25}},rName(r,lang)),r.custom&&e("span",{style:{fontSize:16,background:T.accent+"33",color:T.accent,padding:"2px 8px",borderRadius:8,fontWeight:700}},en?"YOURS":"TUA")),
 isRiti&&e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,marginBottom:4}},mObj(r.method)?.name),e("div",{style:{fontSize:TF.bMd(),color:T.textSec,marginBottom:8,lineHeight:1.5}},(en?enDesc(r):itTesto(r.description))),
 e("div",{style:{display:"flex",gap:14,flexWrap:"wrap",fontSize:16,color:T.textDim,alignItems:"center"}},e("span",null,r.baseCoffee+"g"),e("span",null,r.baseWater+"ml"),e("span",null,r.temperature>0?r.temperature+"°C":(en?"Cold":"Fredda")),e("span",null,r.rito?(en?"no timer":"senza timer"):"~"+fmt(tTime(r))),
@@ -2235,7 +2235,7 @@ r.custom&&e("button",{onClick:ev=>{ev.stopPropagation();setSelR(r);initForm(r);s
 const lista=e("div",{style:{padding:wide?"4px 0 20px":"16px 20px 20px"}},
 prime.map(scheda),
 altre.length>0&&!vediAltre&&e("button",{onClick:()=>setAltreAperte(true),"data-altre":"1",style:{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",padding:"16px 18px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,fontWeight:600,cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box",marginBottom:12}},e("span",null,(en?"Other recipes":"Altre ricette")+" ("+altre.length+")"),ICO.right(16)),
-vediAltre&&altre.length>0&&e("div",{style:{fontSize:14,color:T.textDim,fontWeight:700,letterSpacing:1.5,margin:"14px 2px 10px"}},en?"OTHER RECIPES":"ALTRE RICETTE"),
+vediAltre&&altre.length>0&&e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,margin:"14px 2px 10px"}},en?"Other recipes":"Altre ricette"),
 vediAltre&&altre.map(scheda));
 const quadro=e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.style.display="none";},style:{display:"block",width:wide?"100%":"min(100%, 62vh)",aspectRatio:"1 / 1",height:"auto",margin:"0 auto",objectFit:"cover"}});
 const testa=intro?e("div",{"data-intro":"1",style:{padding:wide?"16px 2px 0":"16px 22px 0"}},e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.text}},en?intro[2]:intro[0]),e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.textSec,marginTop:4}},en?intro[3]:intro[1])):null;
@@ -2267,7 +2267,7 @@ e("div",{style:{fontSize:16,color:T.textSec,textAlign:"center",marginBottom:10}}
 e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",gap:6,padding:"14px 8px",cursor:"default"}},
 e("button",{onClick:()=>setCc(Math.max(doseLo(selR.method),Math.round(((cc??selR.baseCoffee)-1)*10)/10)),style:{...S.ibSm,width:44,height:44,fontSize:22,fontWeight:400,letterSpacing:-3}},"‹‹"),
 e("button",{onClick:()=>setCc(Math.max(doseLo(selR.method),Math.round(((cc??selR.baseCoffee)-0.1)*10)/10)),style:{...S.ibSm,width:44,height:44,fontSize:26,fontWeight:400}},"‹"),
-e("div",{style:{minWidth:85,textAlign:"center"}},e("div",{style:{fontSize:38,fontWeight:600,lineHeight:1}},sc.coffee%1===0?sc.coffee+"g":sc.coffee.toFixed(1)+"g"),e("div",{style:{fontSize:16,color:T.textSec,fontWeight:600,marginTop:4}},"DOSE"),doseHi(selR.method)<999&&e("div",{style:{fontSize:12,color:T.textDim,marginTop:2}},doseLo(selR.method)+"\u2013"+doseHi(selR.method)+"g")),
+e("div",{style:{minWidth:85,textAlign:"center"}},e("div",{style:{fontSize:38,fontWeight:600,lineHeight:1}},sc.coffee%1===0?sc.coffee+"g":sc.coffee.toFixed(1)+"g"),e("div",{style:{fontSize:16,color:T.textSec,fontWeight:600,marginTop:4}},"DOSE"),doseHi(selR.method)<999&&e("div",{style:{fontSize:14,color:T.textDim,marginTop:2}},doseLo(selR.method)+"\u2013"+doseHi(selR.method)+"g")),
 e("button",{onClick:()=>setCc(Math.min(doseHi(selR.method),Math.round(((cc??selR.baseCoffee)+0.1)*10)/10)),style:{...S.ibSm,width:44,height:44,fontSize:26,fontWeight:400}},"›"),
 e("button",{onClick:()=>setCc(Math.min(doseHi(selR.method),Math.round(((cc??selR.baseCoffee)+1)*10)/10)),style:{...S.ibSm,width:44,height:44,fontSize:22,fontWeight:400,letterSpacing:-3}},"››"),
 ),
@@ -2293,9 +2293,9 @@ st.duration>0&&e("span",{style:{fontSize:17,color:T.textDim,fontWeight:600}},fmt
 )),
 !sc.rito&&!gTop&&e("div",{style:{padding:"0 20px"}},e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"recipe"})),
 glos&&GLOSSARIO[glos]&&e("div",{onClick:()=>setGlos(null),"data-glossa-box":"1",style:{position:"fixed",left:12,right:12,bottom:"calc(16px + env(safe-area-inset-bottom))",zIndex:50,maxWidth:560,margin:"0 auto",background:T.surface,border:"2px solid "+T.accent,borderRadius:14,padding:"14px 18px",boxShadow:"0 10px 30px rgba(0,0,0,0.35)",cursor:"pointer"}},
-e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:20,fontWeight:600,marginBottom:4}},glos),
+e("div",{style:{fontFamily:"inherit",fontSize:20,fontWeight:600,marginBottom:4}},glos),
 e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55}},GLOSSARIO[glos][lang==="en"?1:0]),
-e("div",{style:{fontSize:13,color:T.textDim,marginTop:8}},lang==="en"?"Tap to close":"Tocca per chiudere")),
+e("div",{style:{fontSize:15,color:T.textDim,marginTop:8}},lang==="en"?"Tap to close":"Tocca per chiudere")),
 e("div",{style:{height:28}}),
 ),
 );}
@@ -2311,13 +2311,13 @@ e("div",{style:{flex:1,display:"flex",flexDirection:"column",alignItems:"center"
 e(CupDone,{dark:dm==="dark",lang:lang})
 ),
 e("div",{style:{padding:"0 24px 24px",display:"flex",flexDirection:"column",gap:10,maxWidth:440,width:"100%",margin:"0 auto",boxSizing:"border-box"}},
-e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:30,fontWeight:600,textAlign:"center",margin:"2px 0 4px"}},en?"Taste.":"Assaggia."),
+e("div",{style:{fontFamily:"inherit",fontSize:30,fontWeight:600,textAlign:"center",margin:"2px 0 4px"}},en?"Taste.":"Assaggia."),
 e(ParolaPanel,{lang:lang,onChange:setParola}),
 !sc.rito&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"done"}),
 e("div",{style:{display:"flex",gap:10,marginTop:8}},
 e("button",{onClick:save,"data-salva":"1",style:{flex:1,padding:"16px",borderRadius:10,border:"none",background:T.fill,color:T.onFill,fontSize:17,fontWeight:600,cursor:"pointer"}},(en?"Save":"Salva")),
 e("button",{onClick:home,style:{flex:1,padding:"16px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:17,fontWeight:500,cursor:"pointer"}},"Home")),
-e("div",{style:{fontSize:14,color:T.textDim,textAlign:"center",lineHeight:1.5,marginTop:2}},en?"In the diary you can write, rate and share.":"Nel diario puoi scrivere, dare le stelle e condividere.")
+e("div",{style:{fontSize:15,color:T.textDim,textAlign:"center",lineHeight:1.5,marginTop:2}},en?"In the diary you can write, rate and share.":"Nel diario puoi scrivere, dare le stelle e condividere.")
 )
 ));
 
@@ -2344,7 +2344,7 @@ st?.waterAdd>0&&e("div",{style:{display:"inline-flex",alignItems:"baseline",gap:
 e("span",{style:{fontSize:wide?(wsz.h>=1000?56:48):36,fontWeight:600,color:T.accent}},(liv>=2&&!vedi)?"+ ?":"+"+Math.round(st.waterAdd*10)/10),
 e("span",{style:{fontSize:20,fontWeight:600,color:T.accent}},"ml"),
 ),
-liv>0&&e("div",{style:{fontSize:14,color:T.textDim,marginTop:12,lineHeight:1.5}},vedi?(en?"Tap again to hide.":"Tocca di nuovo per nascondere."):(en?"Tap the step to see everything.":"Tocca il passo per vedere tutto."),e("button",{onClick:function(ev){ev.stopPropagation();setVediTutto(true);},"data-vedi-tutto":"1",style:{display:"block",margin:"6px auto 0",background:"none",border:"none",color:T.accent,fontSize:14,fontWeight:600,cursor:"pointer",padding:"4px 8px",fontFamily:"inherit"}},en?"show everything for this brew":"mostra tutto per questo brew")),
+liv>0&&e("div",{style:{fontSize:15,color:T.textDim,marginTop:12,lineHeight:1.5}},vedi?(en?"Tap again to hide.":"Tocca di nuovo per nascondere."):(en?"Tap the step to see everything.":"Tocca il passo per vedere tutto."),e("button",{onClick:function(ev){ev.stopPropagation();setVediTutto(true);},"data-vedi-tutto":"1",style:{display:"block",margin:"6px auto 0",background:"none",border:"none",color:T.accent,fontSize:15,fontWeight:600,cursor:"pointer",padding:"4px 8px",fontFamily:"inherit"}},en?"show everything for this brew":"mostra tutto per questo brew")),
 ),
 e("div",{style:wide?{flex:"1 1 0",minWidth:0,paddingTop:4,marginTop:"auto",marginBottom:"auto"}:{flex:1}},sc.steps.map((s,i)=>{const d=i<cs,a=i===cs;return e("div",{key:i,style:{display:"flex",gap:wide?12:8,marginBottom:wide?10:5,opacity:d?0.35:a?1:0.45}},
 e("div",{style:{width:24,height:24,borderRadius:12,background:d?T.green:a?T.fill:T.surfaceHi,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}},
@@ -2363,7 +2363,7 @@ giuNo&&e("div",{style:{position:"fixed",left:16,right:16,bottom:96,zIndex:40,pad
 giu&&!done&&e("div",{"data-giu-schermo":giuSu?"su":"giu",style:{position:"fixed",inset:0,zIndex:60,background:giuSu?T.bg:"#000",color:T.text,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"28px 26px",textAlign:"center",boxSizing:"border-box",overflowY:"auto"}},
 !giuSu?null:!giuR.current.avviato?e("div",{style:{maxWidth:420}},
 e("div",{style:{marginBottom:18,display:"flex",justifyContent:"center"}},ICO.giu(46,T.accent)),
-e("div",{style:{fontSize:28,fontWeight:700,marginBottom:14,fontFamily:"'Literata',Georgia,serif"}},en?"Face down":"Faccia in giù"),
+e("div",{style:{fontSize:28,fontWeight:700,marginBottom:14}},en?"Face down":"Faccia in giù"),
 e("div",{style:{fontSize:19,lineHeight:1.5,marginBottom:14}},en?"Turn the phone over and lay it on the table: the recipe starts and a voice guides you, with the sound of wood.":"Gira il telefono e appoggialo sul tavolo: la ricetta parte e una voce ti guida, con il suono del legno."),
 e("div",{style:{fontSize:16,lineHeight:1.55,color:T.textSec}},en?"Face up it stops, face down again it carries on. In steps without a timer, lift it and lay it down again to move on.":"A faccia in su si ferma, rimesso giù riprende. Nei passi senza tempo, sollevalo e rimettilo giù per andare avanti.")
 ):e("div",{style:{maxWidth:440}},
@@ -2410,7 +2410,7 @@ e("button",{key:"del",onClick:()=>{if(!elimina){setElimina(true);return;}setElim
 if(view==="voce"){const en=lang==="en";const h=hist.find(x=>x.id===voce);if(!h){setTimeout(()=>setView("history"),0);return null;}
 const upd=patch=>sH(hist.map(x=>x.id===h.id?{...x,...patch}:x));
 const tags=h.sorsoTags||[];const frase=h.sorsoFrase||"";
-const tit={fontSize:13,color:T.textDim,fontWeight:600,letterSpacing:"0.1em",marginBottom:8};
+const tit={fontSize:16,color:T.textSec,fontWeight:700,marginBottom:8};
 const TAGS=["floreale","fruttato","agrumato","dolce","caramello","cioccolato","noci","speziato","erbaceo","tostato","cereale","fermentato","vegetale","terroso","affumicato","salato"];
 const TAG_EN={floreale:"floral",fruttato:"fruity",agrumato:"citrus",dolce:"sweet",caramello:"caramel",cioccolato:"chocolate",noci:"nutty",speziato:"spicy",erbaceo:"herbal",tostato:"roasted",cereale:"cereal",fermentato:"fermented",vegetale:"vegetal",terroso:"earthy",affumicato:"smoky",salato:"salty"};
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
@@ -2423,10 +2423,10 @@ h.parola&&h.parola.r&&e("div",{style:{fontSize:16,color:T.textSec,marginBottom:1
 e("div",{style:tit},en?"THE BLANK PAGE":"LA PAGINA BIANCA"),
 e("textarea",{value:h.notes||"",onChange:function(ev){upd({notes:ev.target.value});},"data-pagina":"1","aria-label":(en?"The blank page":"La pagina bianca"),style:{width:"100%",minHeight:"24vh",padding:"12px 2px",border:"none",borderTop:"1px solid "+T.border,borderBottom:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:18,lineHeight:1.6,fontFamily:"'Literata',Georgia,serif",outline:"none",resize:"vertical",boxSizing:"border-box",marginBottom:24}}),
 e("div",{style:{fontSize:17,fontWeight:700,color:T.accent,marginBottom:6}},en?"The sip":"Il sorso"),
-e("div",{style:{fontSize:14,color:T.textDim,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",marginBottom:14,lineHeight:1.5}},(en?"Descriptors don't describe. They build a common ground of attention.":"I descrittori non descrivono. Costruiscono un terreno comune di attenzione.")),
-e("div",{style:tit},en?"THRESHOLD":"SOGLIA"),
+e("div",{style:{fontSize:15,color:T.textDim,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",marginBottom:14,lineHeight:1.5}},(en?"Descriptors don't describe. They build a common ground of attention.":"I descrittori non descrivono. Costruiscono un terreno comune di attenzione.")),
+e("div",{style:tit},en?"Threshold":"Soglia"),
 e("input",{value:frase,onChange:function(ev){upd({sorsoFrase:ev.target.value});},"data-sorso":"1",placeholder:en?"now? where are you, how are you?":"ora? dove sei, come sei?",style:{width:"100%",padding:"12px 0",border:"none",borderBottom:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:17,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",outline:"none",boxSizing:"border-box",marginBottom:16}}),
-e("div",{style:tit},en?"WHEEL":"RUOTA"),
+e("div",{style:tit},en?"Wheel":"Ruota"),
 e("div",{style:{display:"flex",flexWrap:"wrap",gap:6,marginBottom:16}},TAGS.map(function(tag){var on=tags.indexOf(tag)>=0;return e("button",{key:tag,onClick:function(){upd({sorsoTags:on?tags.filter(function(t){return t!==tag;}):tags.concat([tag])});},style:{padding:"6px 12px",borderRadius:16,border:"1px solid "+(on?T.accent:T.border),background:on?T.accent+"20":"transparent",color:on?T.accent:T.textSec,fontSize:15,cursor:"pointer",fontWeight:on?600:400}},en?(TAG_EN[tag]||tag):tag);})),
 frase.trim()&&e("label",{style:{display:"flex",alignItems:"flex-start",gap:12,fontSize:15,color:T.textSec,lineHeight:1.45,cursor:"pointer",margin:"4px 0 6px"}},e("input",{type:"checkbox",checked:sorsoInvio,onChange:function(ev){setSorsoInvio(ev.target.checked);},style:{width:22,height:22,margin:"1px 0 0",accentColor:T.accent,flexShrink:0}}),e("span",null,en?"Also send the phrase to Lu Cafausu, anonymously, with the recipe name and the date. ":"Invia la frase anche a Lu Cafausu, in forma anonima, con il nome della ricetta e la data. ",e("a",{href:"privacy.html",target:"_blank",rel:"noopener",style:{color:T.accent}},"Privacy"))),
 frase.trim()&&e("button",{onClick:function(){condividiSorso(frase,h.recipeName,sorsoInvio,h.date);},"data-condividi":"1",style:{background:T.green,border:"none",borderRadius:10,color:T.onGreen,fontSize:16,cursor:"pointer",padding:"13px 20px",marginTop:8,fontWeight:600,width:"100%",fontFamily:"inherit"}},en?"Share the sip":"Condividi il sorso"),
@@ -2521,8 +2521,8 @@ e("div",{style:{display:"flex",justifyContent:"center",gap:16}},
 e("a",{href:"https://lucafausu.wordpress.com/",target:"_blank",rel:"noopener",style:lk},"Lu Cafausu"),
 e("a",{href:"https://lacolemon.org/",target:"_blank",rel:"noopener",style:lk},"Lac O Le Mon")),
 e("div",{style:{textAlign:"center",marginTop:14}},e("a",{href:"privacy.html",target:NATIVE?"_blank":undefined,rel:"noopener",style:lk},en?"Privacy and contact":"Privacy e contatti")),
-e("div",{style:{fontSize:13,lineHeight:1.55,color:T.textDim,margin:"28px 0 0"}},e("div",{style:{fontWeight:700,marginBottom:6}},en?"Entrance plates":"Tavole dell'ingresso"),TAVOLE.map((T_,i)=>e("div",{key:i,style:{marginBottom:3}},ROMANI[i]+". "+(en?T_.le:T_.l)+".")),e("div",{style:{marginTop:6}},en?"All works are in the public domain.":"Tutte le opere sono di pubblico dominio.")),
-e("div",{style:{fontSize:14,color:T.textDim,textAlign:"center",margin:"26px 0 32px"}},en?"CAFAUSICA is a trademark filed in Italy.":"CAFAUSICA è un marchio depositato.")));}
+e("div",{style:{fontSize:15,lineHeight:1.55,color:T.textDim,margin:"28px 0 0"}},e("div",{style:{fontWeight:700,marginBottom:6}},en?"Entrance plates":"Tavole dell'ingresso"),TAVOLE.map((T_,i)=>e("div",{key:i,style:{marginBottom:3}},ROMANI[i]+". "+(en?T_.le:T_.l)+".")),e("div",{style:{marginTop:6}},en?"All works are in the public domain.":"Tutte le opere sono di pubblico dominio.")),
+e("div",{style:{fontSize:15,color:T.textDim,textAlign:"center",margin:"26px 0 32px"}},en?"CAFAUSICA is a trademark filed in Italy.":"CAFAUSICA è un marchio depositato.")));}
 if(view==="roast"){const en=lang==="en";
 const R=en?[
 ["What you need","Green coffee (100–150 g at a time), a heavy pan (cast iron is ideal) or a perforated chestnut pan, a wooden spoon, a colander. Open the window: it smokes."],
@@ -2573,7 +2573,7 @@ e("div",{style:{fontSize:16,color:T.accent,fontWeight:700,letterSpacing:1,margin
 e("div",{style:{fontWeight:700,fontSize:17,marginBottom:4}},d[0]),
 e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5}},d[1]),
 e("div",{style:{fontSize:16,color:T.accent,fontWeight:600,marginTop:4}},d[2])))),
-e("div",{style:{fontSize:14,color:T.textDim,lineHeight:1.55,marginTop:4}},en?"Comandante C40: about 30 \u00B5m per click. 1Zpresso JX: 25 \u00B5m per click. The microns are an indication: every grinder, and every pair of burrs, grinds a little differently.":"Comandante C40: circa 30 \u00B5m per scatto. 1Zpresso JX: 25 \u00B5m per scatto. I micron sono un'indicazione: ogni macinino, e ogni coppia di macine, macina un po' a modo suo.")
+e("div",{style:{fontSize:15,color:T.textDim,lineHeight:1.55,marginTop:4}},en?"Comandante C40: about 30 \u00B5m per click. 1Zpresso JX: 25 \u00B5m per click. The microns are an indication: every grinder, and every pair of burrs, grinds a little differently.":"Comandante C40: circa 30 \u00B5m per scatto. 1Zpresso JX: 25 \u00B5m per scatto. I micron sono un'indicazione: ogni macinino, e ogni coppia di macine, macina un po' a modo suo.")
 ));}
 
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},e("div",{style:{padding:40,textAlign:"center"}},e("button",{onClick:home,style:{padding:"14px 32px",borderRadius:8,border:"2px solid "+T.border,background:"transparent",color:T.text,fontSize:16,fontWeight:500,cursor:"pointer",fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",letterSpacing:1}},"home")));
