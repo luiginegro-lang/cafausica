@@ -7,16 +7,17 @@ permissions:
 jobs:
   prova:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p ios/Cafausica/web /tmp/esiti
           for f in $(cat prova/web.txt); do mkdir -p "ios/Cafausica/web/$(dirname $f)"; cp "$f" "ios/Cafausica/web/$f"; done
+          (xcodebuild -project ios/Cafausica.xcodeproj -target Cafausica -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT=/tmp/rel > /tmp/rel.log 2>&1 && echo "RELEASE OK" || grep -E "error:|BUILD" /tmp/rel.log | tail -20) | tee /tmp/esiti/release.txt
           python3 prova/prepara.py nuova
           xcodebuild -project ios/Cafausica.xcodeproj -target Cafausica -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO SYMROOT=/tmp/sim > /tmp/sim.log 2>&1 || (grep -E "error:|BUILD" /tmp/sim.log | tail -20 | tee /tmp/esiti/errore.txt)
-          bash prova/prova.sh nuova mini
+          for d in mini max ipad; do bash prova/prova.sh nuova $d; done
       - if: always()
         run: |
-          mkdir -p /tmp/w && cd /tmp/w && git init -q . && cp -R /tmp/esiti/* . && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "esiti fasce"
+          mkdir -p /tmp/w && cd /tmp/w && git init -q . && cp -R /tmp/esiti/* . && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "esiti 1.6"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:prova-ios-esiti-nuova"

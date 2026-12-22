@@ -8,7 +8,7 @@ RT=$(xcrun simctl list runtimes | grep iOS | tail -1 | grep -oE "com\.apple\.Cor
 case "$2" in
  mini) T="iPhone-13-mini iPhone-12-mini iPhone-11-Pro";; max) T="iPhone-16-Pro-Max iPhone-17-Pro-Max";;
  se) T="iPhone-SE-3rd-generation iPhone-16e";; ipad) T="iPad-Pro-11-inch-M4-8GB iPad-Air-11-inch-M3 iPad-A16 iPad-10th-generation";; esac
-for t in $T; do U=$(xcrun simctl create prova com.apple.CoreSimulator.SimDeviceType.$t $RT 2>/dev/null) && break; done
+for t in $T; do U=$(xcrun simctl create prova-$2 com.apple.CoreSimulator.SimDeviceType.$t $RT 2>/dev/null) && break; done
 echo "dispositivo $t $U" | tee /tmp/esiti/dispositivo.txt
 xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b >/dev/null
 for m in $MIS; do
@@ -17,7 +17,7 @@ for m in $MIS; do
   xcrun simctl terminate "$U" $ID 2>/dev/null; xcrun simctl uninstall "$U" $ID 2>/dev/null
   xcrun simctl install "$U" "$APP"; xcrun simctl launch "$U" $ID
   C=$(xcrun simctl get_app_container "$U" $ID data)
-  for i in $(seq 1 80); do [ -f "$C/Documents/fine.txt" ] && break; sleep 3; done
+  for i in $(seq 1 110); do [ -f "$C/Documents/fine.txt" ] && break; sleep 3; done
   cp "$C"/Documents/*.* "$D"/; xcrun simctl io "$U" screenshot "$D/schermo.png"; cat "$D/misure.txt"
 done
 exit 0

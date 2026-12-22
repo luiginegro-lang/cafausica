@@ -13,6 +13,9 @@ extension WebViewController {
         }
         let avanti = "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Successivo/i.test(x.getAttribute('aria-label')||''));if(b){b.click();return 'ok'}return 'manca'})()"
         let fondo = "(()=>{window.scrollTo(0,document.body.scrollHeight);return 'ok'})()"
+        let finisci = "(()=>{const t=setInterval(()=>{if(document.querySelector('[data-fine]')){clearInterval(t);return}const b=[...document.querySelectorAll('button')].find(x=>/Passo successivo/i.test(x.getAttribute('aria-label')||''));if(b)b.click()},120);return 'ok'})()"
+        let aspetta = "'attesa'"
+        let versoFine = [clic("[data-metodo=v60]"), clic("[data-comincia-qui]"), clicTesto("Inizia"), finisci, aspetta, aspetta, aspetta, aspetta]
         let passi: [(String, [String])] = [
             ("01_home", []),
             ("02_carosello_switch", [avanti]),
@@ -28,7 +31,11 @@ extension WebViewController {
             ("12_crea", [clicTesto("Laboratorio"), clicTesto("Crea la tua ricetta")]),
             ("13_diario", [clicTesto("Il tuo diario")]),
             ("14_tuo_caffe", [clicTesto("Il tuo caffè")]),
-            ("15_che_cos_e", [clic("[data-che-cos-e]")])
+            ("15_che_cos_e", [clic("[data-che-cos-e]")]),
+            ("16_fine", versoFine),
+            ("17_ventura", versoFine + [clic("[data-ventura]")]),
+            ("18_messaggio", versoFine + [clic("[data-ventura]"), clicTesto("rivela"), aspetta, aspetta, aspetta, aspetta]),
+            ("19_salva", versoFine + [clic("[data-salva]")])
         ]
         @MainActor func js(_ s: String) async -> String {
             await withCheckedContinuation { c in
