@@ -1,6 +1,6 @@
 import asyncio,datetime,json,sys,os
 from playwright.async_api import async_playwright
-URL="https://luiginegro-lang.github.io/cafausica/"
+URL=os.environ.get("URL_PROVA","https://luiginegro-lang.github.io/cafausica/")
 d=datetime.date.today(); oggi=f"{d.year}-{d.month}-{d.day}"
 OUT="esiti"; os.makedirs(OUT,exist_ok=True)
 A="chromium";W="webkit";F="firefox"
@@ -16,7 +16,7 @@ const scr=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){
 for(const e of document.querySelectorAll('#root *')){const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0)continue;
 if((r.right>w+1.5||r.left<-1.5)&&!scr(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))o.push(e.textContent.trim().slice(0,40)+' '+Math.round(r.left)+'-'+Math.round(r.right));}
 document.scrollingElement.scrollLeft=200;const mosso=document.scrollingElement.scrollLeft;document.scrollingElement.scrollLeft=0;
-const rotte=[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src.split('/').pop());
+const vb=s=>{const x=document.querySelector(s);return x&&x.getBoundingClientRect()};const pa=[...document.querySelectorAll("button")].find(b=>/Pausa/.test(b.innerText)),ml=vb("[data-ml]"),co=vb("[data-comincia]"),av=vb("[data-avanti]"),fi=vb("[data-fiore]");if(pa&&ml&&ml.bottom>pa.getBoundingClientRect().top)o.push("ML COPERTI");if(co&&co.bottom>innerHeight)o.push("COMINCIA SOTTO");if(av&&fi&&!(av.right<=fi.left||av.left>=fi.right||av.top>=fi.bottom))o.push("SOVRAPPOSTI");const rotte=[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src.split('/').pop());
 return {w,doc:document.documentElement.scrollWidth,mosso,fuori:o.slice(0,4),rotte,testo:document.body.innerText.length}}"""
 async def dispositivo(b,nome,mot,w,h,tocco,tema,sem,ris):
   async with sem:
@@ -64,7 +64,7 @@ async def dispositivo(b,nome,mot,w,h,tocco,tema,sem,ris):
             await js("[data-metodo=v60]"); await js("[data-comincia-qui]"); await txt("Inizia"); await pg.wait_for_timeout(1000)
             for a,c in G:
                 await pg.set_viewport_size({"width":a,"height":c}); await mis(f"piega_prep_{a}"); piega.append("timer "+str(await pg.evaluate("/Passo \\d+ di/.test(document.body.innerText)")))
-        aud=await pg.evaluate("""async()=>{const a=new Audio('suoni/gonglungo.m4a');return await new Promise(r=>{a.oncanplay=()=>r('ok '+Math.round(a.duration)+'s');a.onerror=()=>r('errore '+(a.error&&a.error.code));setTimeout(()=>r('nessuna risposta'),6000);a.load()})}""")
+        aud=await pg.evaluate("""async()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return 'niente AudioContext';const c=new A();const o=[];for(const k of ['legno1','legno2','legno3','colpo','avviso','gong','gonglungo']){try{const b=await fetch('suoni/'+k+'.m4a').then(r=>r.arrayBuffer());const x=await new Promise((ok,ko)=>c.decodeAudioData(b,ok,ko));o.push(x.duration>0.05?1:0)}catch(e){o.push(k+' '+e)}}return o.join(',')}""")
         off="-"
         if mot==A:
             await pg.wait_for_timeout(2500); await ctx.set_offline(True)

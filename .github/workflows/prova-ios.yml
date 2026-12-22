@@ -11,7 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install playwright && playwright install --with-deps chromium webkit firefox
-      - run: python3 prova/web.py
+      - run: |
+          (python3 -m http.server 8080 >/dev/null 2>&1 &) ; sleep 2
+          URL_PROVA=http://localhost:8080/ python3 prova/web.py
       - if: always()
         run: |
           cd esiti && git init -q . && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "esiti web"
