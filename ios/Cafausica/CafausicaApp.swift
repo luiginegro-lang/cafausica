@@ -177,6 +177,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private var webView: WKWebView!
     private var notificationGeneration = 0
     private var players: [AVAudioPlayer] = []
+    private var guardiaLarghezza: NSKeyValueObservation?
     private var audioReady = false
     private var scanLang = "it"
     private var scanOverlay: UIView?
@@ -223,8 +224,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             wv.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
         webView = wv
-        // pagina sempre alla scala 1: l'ingrandimento di WKWebView (pageZoom) con il viewport bloccato fa uscire la pagina dallo schermo
+        // pagina sempre alla scala 1: l'ingrandimento di WKWebView (pageZoom) con il viewport bloccato fa uscire la pagina dallo schermo.
+        // La guardia ricontrolla a ogni cambio di misura: la pagina non può restare più larga dello schermo.
         wv.pageZoom = 1.0
+        wv.scrollView.alwaysBounceHorizontal = false
+        guardiaLarghezza = wv.scrollView.observe(\.contentSize) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.tieniPaginaNelloSchermo() }
+        }
         wv.load(URLRequest(url: URL(string: "cafausica://localhost/index.html")!))
 
         // scorrendo dal bordo sinistro si torna indietro, come nelle altre app dell'iPhone
@@ -232,6 +238,15 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         edgeSwipe.edges = .left
         edgeSwipe.delegate = self
         view.addGestureRecognizer(edgeSwipe)
+    }
+
+    private func tieniPaginaNelloSchermo() {
+        guard let wv = webView else { return }
+        let sv = wv.scrollView
+        guard sv.bounds.width > 0, sv.contentSize.width > sv.bounds.width + 1 else { return }
+        if wv.pageZoom != 1.0 { wv.pageZoom = 1.0 }
+        if sv.zoomScale > 1.001 { sv.setZoomScale(1.0, animated: false) }
+        if sv.contentOffset.x != 0 { sv.setContentOffset(CGPoint(x: 0, y: sv.contentOffset.y), animated: false) }
     }
 
     override func viewDidAppear(_ animated: Bool) {
