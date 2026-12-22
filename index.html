@@ -1445,8 +1445,8 @@ setPhase("reveal");
 };
 if (phase === "reveal") return e("div", {style: {minHeight: "100dvh", display: "flex", flexDirection: "column", background: T.bg, padding: "0 32px"}},
 e("div", {style: {flex: "1 0 auto", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", padding: "24px 0"}},
-e("div", {key: msg, style: {animation: "venturaAppear 3s ease-out", textAlign: "center", maxWidth: 380}},
-e("div", {style: {fontSize: 24, fontWeight: 400, color: T.text, lineHeight: 2, fontStyle: "italic", fontFamily: "'Literata',Georgia,serif"}}, msg)
+e("div", {key: msg, style: {animation: "venturaAppear 3s ease-out", textAlign: "center", maxWidth: "min(100%,15.8em)", fontSize: "clamp(24px,min(5vw,6.5vh),44px)"}},
+e("div", {style: {fontSize: "1em", textWrap: "balance", fontWeight: 400, color: T.text, lineHeight: 1.75, fontStyle: "italic", fontFamily: "'Literata',Georgia,serif"}}, msg)
 )
 ),
 e("div", {style: {paddingBottom: 48, textAlign: "center"}},
