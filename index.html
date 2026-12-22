@@ -1461,7 +1461,6 @@ e("button", {onClick: onHome, style: {background: "none", border: "none", color:
 return e("div", {style: {minHeight: "100dvh", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 32px", background: T.bg}},
 e("div", {style: {textAlign: "center", maxWidth: 340, margin: "auto 0"}},
 e("div", {style: {fontSize: 21, fontWeight: 400, color: T.text, lineHeight: 1.9, fontStyle: "italic", fontFamily: "'Literata',Georgia,serif", marginBottom: "clamp(18px,5vh,48px)"}},
-props.tazza&&e("div",{style:{marginBottom:18}},props.lang==="en"?"Look at the bottom of the cup.":"Guarda il fondo della tazza."),
 (props.lang==="en"?"Ask an existential question. Do not seek an answer. Let it emerge.":"Poni una domanda esistenziale. Non cercare una risposta. Lascia che emerga.")
 ),
 e("button", {onClick: draw, style: {width: "100%", background: T.fill, border: "none", borderRadius: 8, padding: "18px 40px", color: T.onFill, fontSize: 17, cursor: "pointer", fontWeight: 500, letterSpacing: 1}}, (props.lang==="en"?"reveal":"rivela"))
@@ -2292,7 +2291,7 @@ e("div",{style:{fontFamily:"inherit",fontSize:30,fontWeight:600,textAlign:"cente
 e(ParolaPanel,{lang:lang,onChange:setParola}),
 !sc.rito&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"done"}),
 e("div",{"data-fondo":"1",style:{borderTop:"1px solid "+T.border,paddingTop:18,marginTop:6,textAlign:"center"}},
-e("div",{style:{fontSize:20,lineHeight:1.45,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",color:T.text,marginBottom:14}},en?"Drink it to the last drop. Look at what is left.":"Bevi fino in fondo. Guarda quel che resta."),
+e("div",{style:{fontSize:20,lineHeight:1.45,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",color:T.text,marginBottom:14}},en?"When the cup is empty.":"Quando la tazza è vuota."),
 e("button",{onClick:()=>setShowVentura(true),"data-ventura":"1",style:{width:"100%",minHeight:54,padding:"14px 16px",background:"transparent",border:"1.5px solid "+T.accent,borderRadius:10,color:T.text,fontSize:18,cursor:"pointer",fontWeight:500,fontFamily:"'Literata',Georgia,serif"}},en?"Look for a message of chance":"Cerca un messaggio di ventura")),
 e("div",{style:{display:"flex",gap:10,marginTop:8}},
 e("button",{onClick:save,"data-salva":"1",style:{flex:1,padding:"16px",borderRadius:10,border:"none",background:T.fill,color:T.onFill,fontSize:17,fontWeight:600,cursor:"pointer"}},(en?"Save":"Salva")),
