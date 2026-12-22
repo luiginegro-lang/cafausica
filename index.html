@@ -1444,87 +1444,39 @@ setMsg((props.ven||VENTURA)[DECK.next("ventura",(props.ven||VENTURA).length)]);
 setPhase("reveal");
 };
 if (phase === "reveal") return e("div", {style: {minHeight: "100dvh", display: "flex", flexDirection: "column", background: T.bg, padding: "0 32px"}},
-e("div", {style: {flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center"}},
-e("div", {key: msg, style: {animation: "venturaAppear 3s ease-out", textAlign: "center", maxWidth: 380}},
-e("div", {style: {fontSize: 24, fontWeight: 400, color: T.text, lineHeight: 2, fontStyle: "italic", fontFamily: "'Literata',Georgia,serif"}}, msg)
+e("div", {style: {flex: "1 0 auto", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", padding: "24px 0"}},
+e("div", {key: msg, style: {animation: "venturaAppear 3s ease-out", textAlign: "center", maxWidth: "min(100%,15.8em)", fontSize: "clamp(24px,min(5vw,6.5vh),44px)"}},
+e("div", {style: {fontSize: "1em", textWrap: "balance", fontWeight: 400, color: T.text, lineHeight: 1.75, fontStyle: "italic", fontFamily: "'Literata',Georgia,serif"}}, msg)
 )
 ),
 e("div", {style: {paddingBottom: 48, textAlign: "center"}},
 e("div", {style: {fontSize: 14, color: T.textDim, marginBottom: 20}}, (lang==="en"?"messages of chance \u00b7 Lu Cafausu":"messaggi di ventura \u00b7 Lu Cafausu")),e("button",{onClick:function(){setVInfo(!vInfo);},"aria-label":(props.lang==="en"?"About these messages":"Informazioni su questi messaggi"),style:{background:"none",border:"none",color:T.textDim,fontSize:15,cursor:"pointer",marginTop:4,width:44,height:44,padding:0,opacity:vInfo?0:0.7,transition:"opacity 0.3s",fontFamily:"inherit"}},e("span",{style:{display:"inline-block",width:22,height:22,lineHeight:"20px",borderRadius:"50%",border:"1px solid "+T.textDim}},"i")),vInfo&&e("div",{onClick:function(){setVInfo(false);},style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.6,maxWidth:320,margin:"10px auto",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",cursor:"pointer",animation:"fadeInstruction 0.6s ease-in"}},(props.lang==="en"?"From Messaggi di ventura. Phrases born from the decomposition of selected tarot cards (curated by Tresia) and cafausic practices. 12th edition of La Festa dei Vivi (reflecting on death).":"Da Messaggi di ventura. Frasi nate dalla scomposizione di alcune carte scelte dei tarocchi (a cura di Tresia) e delle pratiche cafausiche. XII edizione della Festa dei Vivi (che riflettono sulla morte).")),
 e("div",{style:{height:16}}),e("div",{style:{height:16}}),e("a", {href: "https://amzn.eu/d/070XfOUq", target: "_blank", rel: "noopener", style: {display: "inline-block", fontSize: 15, color: T.red, marginBottom: 24, textDecoration: "none"}}, (props.lang==="en"?"the book":"il libro")),
 e("div", {style: {display: "flex", gap: 24, justifyContent: "center"}},
-e("button", {onClick: onBack, style: {background: "none", border: "none", color: T.accent, fontSize: 17, fontWeight: 600, minHeight: 44, padding: "8px 10px", cursor: "pointer", fontFamily: "inherit"}}, "\u2190 "+(lang==="en"?"diary":"diario")),
+e("button", {onClick: onBack, style: {background: "none", border: "none", color: T.accent, fontSize: 17, fontWeight: 600, minHeight: 44, padding: "8px 10px", cursor: "pointer", fontFamily: "inherit"}}, "\u2190 "+(props.tazza?(lang==="en"?"cup":"tazza"):(lang==="en"?"diary":"diario"))),
 e("button", {onClick: onHome, style: {background: "none", border: "none", color: T.accent, fontSize: 17, fontWeight: 600, minHeight: 44, padding: "8px 10px", cursor: "pointer", fontFamily: "inherit"}}, "\u2190 home")
 )
 )
 );
-return e("div", {style: {minHeight: "100dvh", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", padding: "48px 32px", background: T.bg}},
-e("div", {style: {textAlign: "center", maxWidth: 340}},
-e("div", {style: {fontSize: 21, fontWeight: 400, color: T.text, lineHeight: 1.9, fontStyle: "italic", fontFamily: "'Literata',Georgia,serif", marginBottom: 48}},
+return e("div", {style: {minHeight: "100dvh", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 32px", background: T.bg}},
+e("div", {style: {textAlign: "center", maxWidth: 340, margin: "auto 0"}},
+e("div", {style: {fontSize: 21, fontWeight: 400, color: T.text, lineHeight: 1.9, fontStyle: "italic", fontFamily: "'Literata',Georgia,serif", marginBottom: "clamp(18px,5vh,48px)"}},
 (props.lang==="en"?"Ask an existential question. Do not seek an answer. Let it emerge.":"Poni una domanda esistenziale. Non cercare una risposta. Lascia che emerga.")
 ),
 e("button", {onClick: draw, style: {width: "100%", background: T.fill, border: "none", borderRadius: 8, padding: "18px 40px", color: T.onFill, fontSize: 17, cursor: "pointer", fontWeight: 500, letterSpacing: 1}}, (props.lang==="en"?"reveal":"rivela"))
 ),
-e("div", {style: {position: "absolute", bottom: 32, display: "flex", gap: 24}},
-e("button", {onClick: onBack, style: {background: "none", border: "none", color: T.accent, fontSize: 17, fontWeight: 600, minHeight: 44, padding: "8px 10px", cursor: "pointer", fontFamily: "inherit"}}, "\u2190 "+(lang==="en"?"diary":"diario")),
+e("div", {style: {display: "flex", gap: 24, flexShrink: 0, paddingTop: 16}},
+e("button", {onClick: onBack, style: {background: "none", border: "none", color: T.accent, fontSize: 17, fontWeight: 600, minHeight: 44, padding: "8px 10px", cursor: "pointer", fontFamily: "inherit"}}, "\u2190 "+(props.tazza?(lang==="en"?"cup":"tazza"):(lang==="en"?"diary":"diario"))),
 e("button", {onClick: onHome, style: {background: "none", border: "none", color: T.accent, fontSize: 17, fontWeight: 600, minHeight: 44, padding: "8px 10px", cursor: "pointer", fontFamily: "inherit"}}, "\u2190 home")
 )
 );
 }
 
-const CupDone=({dark,lang})=>{
-var _info=useState(false),showInfo=_info[0],setShowInfo=_info[1];
-const phrases=[
-["Il muso di Beth si curva\ne mi indica dove andare,\nsembra sorridere.","Lu Negro"],
-["Lu Cafausu sar\u00e0 il nostro\nponte provvisorio.","Emilio Vavarella"],
-["Per sempre.","Mirko Rizzi"],
-["Luce.","Sara Alberani"],
-["Silenzio.","Eugenio Percossi"],
-["Cambiamento.","Elena Abbiatici"],
-["Metamorphosis.","Angelika Middendorf"],
-["Casa.","Antonella Muzi"],
-["Empty.","Veronica Vitali"],
-["Care.","Maurizio Cavazzoni"],
-["Fu.","anonimo"],
-["Perturbante.","Giulia Gabrielli"],
-["Ultimamente mi sveglio felice.","Lisa Corva"],
-["A perdita di vista.","Denicolai & Provoost"],
-["Certezzamisteriosa.","suite-case"],
-["Libero, libero, libero!","Arianna Fantin"],
-["Cielo Dorato.","Chiara Piliego"],
-["Spazio comune.","Lara Castrigan\u00f2"],
-["Quel che resta di te\n\u00e8 una cura.","Patrizia Emma Scialpi"],
-["Dipingeva sempre al buio.","Ettore Favini"],
-["I miei morti\nmi accompagnano ovunque.","Barbara F\u00e4ssler"],
-["Si pu\u00f2 vivere due vite.","Rebecca Demarchi"],
-["Non temere.","Valeria Mariotti"],
-["Riconciliati.","Agnese Ricchi"],
-["Niente.","Emilio Corti"],
-["Giglio.","Daniela Spagna Musso"],
-];
-const[pi,setPi]=useState(()=>DECK.next("festa",phrases.length));
-useEffect(()=>{const iv=setInterval(()=>setPi(DECK.next("festa",phrases.length)),10000);return()=>clearInterval(iv);},[]);
-const[txt,author]=phrases[pi];
+const CupDone=({dark})=>{
 const fg=dark?"rgba(237,237,236,":"rgba(27,27,24,";
-const puff=function(delay,dur,x,size){
-return e("div",{key:delay,style:{
-position:"absolute",bottom:0,left:"50%",
-width:size,height:size,borderRadius:"50%",
-background:"radial-gradient(circle,"+fg+"0.25) 0%,"+fg+"0.08) 40%,"+fg+"0) 70%)",
-animation:"smokeUp "+dur+"s ease-out "+delay+"s infinite",
-marginLeft:x,filter:"blur(10px)",
-}});
-};
-return e("div",{style:{animation:"cupAppear 1.2s ease-out",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:20,minHeight:"50vh",padding:"0 32px"}},
-e("div",{style:{position:"relative",width:140,height:160,overflow:"hidden"}},
-puff(0,4,"-30px",60),puff(0.5,3.5,"-10px",50),puff(1,4.5,"5px",70),
-puff(1.5,3.8,"-20px",45),puff(2,4.2,"15px",55),puff(2.5,3.2,"-5px",65),puff(3,4.8,"10px",40)
-),
-e("div",{key:pi,style:{animation:"fadeInstruction 1.2s ease-out",textAlign:"center",minHeight:100}},
-e("div",{style:{fontSize:20,fontWeight:400,color:T.text,lineHeight:1.35,whiteSpace:"pre-line",fontFamily:"'Literata',Georgia,serif"}},txt),
-e("div",{style:{fontSize:15,color:T.textDim,marginTop:14,fontWeight:400}},author,e("button",{onClick:function(){setShowInfo(!showInfo);},"aria-label":(lang==="en"?"About this quotation":"Informazioni sulla citazione"),style:{background:"none",border:"none",color:T.textDim,fontSize:15,cursor:"pointer",marginLeft:2,width:44,height:44,padding:0,verticalAlign:"middle",opacity:showInfo?0:0.7,transition:"opacity 0.3s",fontFamily:"inherit"}},e("span",{style:{display:"inline-block",width:22,height:22,lineHeight:"20px",borderRadius:"50%",border:"1px solid "+T.textDim}},"i"))),showInfo&&e("div",{onClick:function(){setShowInfo(false);},style:{fontSize:15,color:T.textDim,marginTop:12,lineHeight:1.6,textAlign:"center",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",cursor:"pointer"}},(lang==="en"?"Word for La Festa dei Vivi (reflecting on death), 3rd ed., 2012. Fresco on the walls of Lu Cafausu, San Cesario di Lecce.":"Parola per la Festa dei Vivi (che riflettono sulla morte), III ed., 2012. Affresco sulle pareti de Lu Cafausu, San Cesario di Lecce."))
-)
-);
+const puff=(delay,dur,x,size)=>e("div",{key:delay,style:{position:"absolute",bottom:0,left:"50%",width:size,height:size,borderRadius:"50%",background:"radial-gradient(circle,"+fg+"0.25) 0%,"+fg+"0.08) 40%,"+fg+"0) 70%)",animation:"smokeUp "+dur+"s ease-out "+delay+"s infinite",marginLeft:x,filter:"blur(10px)"}});
+return e("div",{"aria-hidden":"true",style:{animation:"cupAppear 1.2s ease-out",position:"relative",width:240,maxWidth:"100%",height:160,overflow:"hidden"}},
+puff(0,4,"-30px",60),puff(0.5,3.5,"-10px",50),puff(1,4.5,"5px",70),puff(1.5,3.8,"-20px",45),puff(2,4.2,"15px",55),puff(2.5,3.2,"-5px",65),puff(3,4.8,"10px",40));
 };
 
 // SOGLIA — l'ingresso. Tav. I: il vapore sale per conto suo, tazza e parole restano ferme.
@@ -2329,14 +2281,18 @@ const sc=gS();if(!sc)return null;const pIT=passiIT(sc);const rito=!!sc.rito;cons
 let cW=0;for(let i=0;i<=cs;i++)cW=Math.round((cW+sc.steps[i].waterAdd)*10)/10;
 
 if(done)return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
+showVentura&&e("div",{"data-ventura-fine":"1",role:"dialog","aria-modal":"true","aria-label":(en?"Messages of chance":"Messaggi di ventura"),style:{position:"fixed",inset:0,zIndex:70,background:T.bg,overflowY:"auto"}},e(VenturaView,{tazza:true,dark:dm==="dark",onBack:()=>setShowVentura(false),onHome:()=>{setShowVentura(false);home();},ven:VEN,lang:lang})),
 e("div",{"data-fine":"1",style:{minHeight:"100dvh",background:T.bg,color:T.text,display:"flex",flexDirection:"column",overflowY:"auto",alignItems:"center"}},
 e("div",{style:{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"24px 20px 8px",width:"100%",boxSizing:"border-box"}},
-e(CupDone,{dark:dm==="dark",lang:lang})
+e(CupDone,{dark:dm==="dark"})
 ),
 e("div",{style:{padding:"0 24px 24px",display:"flex",flexDirection:"column",gap:10,maxWidth:440,width:"100%",margin:"0 auto",boxSizing:"border-box"}},
 e("div",{style:{fontFamily:"inherit",fontSize:30,fontWeight:600,textAlign:"center",margin:"2px 0 4px"}},en?"Taste.":"Assaggia."),
 e(ParolaPanel,{lang:lang,onChange:setParola}),
 !sc.rito&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"done"}),
+e("div",{"data-fondo":"1",style:{borderTop:"1px solid "+T.border,paddingTop:18,marginTop:6,textAlign:"center"}},
+e("div",{style:{fontSize:20,lineHeight:1.45,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",color:T.text,marginBottom:14}},en?"When the cup is empty.":"Quando la tazza è vuota."),
+e("button",{onClick:()=>setShowVentura(true),"data-ventura":"1",style:{width:"100%",minHeight:54,padding:"14px 16px",background:"transparent",border:"1.5px solid "+T.accent,borderRadius:10,color:T.text,fontSize:18,cursor:"pointer",fontWeight:500,fontFamily:"'Literata',Georgia,serif"}},en?"Look for a message of chance":"Cerca un messaggio di ventura")),
 e("div",{style:{display:"flex",gap:10,marginTop:8}},
 e("button",{onClick:save,"data-salva":"1",style:{flex:1,padding:"16px",borderRadius:10,border:"none",background:T.fill,color:T.onFill,fontSize:17,fontWeight:600,cursor:"pointer"}},(en?"Save":"Salva")),
 e("button",{onClick:home,style:{flex:1,padding:"16px",borderRadius:10,border:"1px solid "+T.border,background:"transparent",color:T.text,fontSize:17,fontWeight:500,cursor:"pointer"}},"Home")),
