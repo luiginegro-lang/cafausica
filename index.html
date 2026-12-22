@@ -1573,7 +1573,11 @@ const ROMANI=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XII
 const TAV_HOLD=8000,TAV_IN=2500,TAV_FUORI=2000,TAV_PAN=9000,TAV_SIZE=125,TAV_PAN_R=16,TAV_BG="#0B0B0A";
 const tavRiga=(k,en)=>(en?"Plate ":"Tav. ")+ROMANI[k]+". "+(en?TAVOLE[k].en:TAVOLE[k].it);
 const tavEtichetta=(k,en)=>en?TAVOLE[k].le:TAVOLE[k].l;
+// Fasce sopra e sotto la pagina (ora, batteria, barra in basso): prendono il colore della schermata a tutto schermo, poi tornano al tema.
+const FASCIA={pila:[],tema:null,mostra(){const c=this.pila[this.pila.length-1]||this.tema;if(!c)return;NB({t:"fascia",bg:c.bg,dark:c.dark});try{const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c.bg);}catch(x){}}};
+const useFascia=(attiva,bg)=>useEffect(()=>{if(!attiva)return;const c={bg:bg,dark:true};FASCIA.pila.push(c);FASCIA.mostra();return()=>{FASCIA.pila=FASCIA.pila.filter(x=>x!==c);FASCIA.mostra();};},[attiva,bg]);
 function Soglia({via,entra}){
+useFascia(!via,TAV_BG);
 const c=window.__caf||{};const en=c.lang==="en";
 const box=useRef(null),cap=useRef(null),lab=useRef(null),imgs=useRef([]);
 const N=TAVOLE.length;
@@ -1947,7 +1951,8 @@ const onVis=()=>{if(document.visibilityState==="visible"){webAvvisiVia();tick();
 document.addEventListener("visibilitychange",onVis);
 return()=>{clearInterval(ir.current);document.removeEventListener("visibilitychange",onVis);NB({t:"cancel"});};
 },[run,cs,gS]);
-useEffect(()=>{NB({t:"theme",bg:T.bg,dark:dm==="dark"});},[dm]);
+useEffect(()=>{NB({t:"theme",bg:T.bg,dark:dm==="dark"});FASCIA.tema={bg:T.bg,dark:dm==="dark"};FASCIA.mostra();},[dm]);
+useFascia(view==="assaggio",CT.bg);
 const scrollMem=useRef({});const scrollKeyRef=useRef("");
 useEffect(()=>{const on=()=>{scrollMem.current[scrollKeyRef.current]=window.scrollY;};window.addEventListener("scroll",on,{passive:true});return()=>window.removeEventListener("scroll",on);},[]);
 React.useLayoutEffect(()=>{const k=view+"|"+(view==="method"?selM:"");scrollKeyRef.current=k;const keep=view==="home"||view==="method";window.scrollTo(0,keep?(scrollMem.current[k]||0):0);},[view,selM,selR&&selR.id]);
@@ -2064,7 +2069,7 @@ const freccia=(dir)=>{const off=dir<0?carI<=0:carI>=CAR_N-carVis;if(off)return n
 e("svg",{width:30,height:52,viewBox:"0 0 26 44",fill:"none",stroke:"#FFFFFF",strokeWidth:4.6,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:dir<0?"M19 6 L7 22 L19 38":"M7 6 L19 22 L7 38"})));};
 return e("div",{"data-carosello":"1",style:{position:"relative",marginTop:10}},
 e("div",{ref:carRef,className:"caf-car",onScroll:carScroll,style:{display:"flex",overflowX:"auto",overflowY:"hidden",scrollSnapType:"x mandatory",WebkitOverflowScrolling:"touch",overscrollBehaviorX:"contain"}},
-CAR.map((c,i)=>e("div",{key:c.id,style:{flex:"0 0 "+base,minWidth:0,scrollSnapAlign:"start",scrollSnapStop:"always",boxSizing:"border-box",borderLeft:(i>0&&per>1)?"4px solid #F2232B":"none"}},
+CAR.map((c,i)=>e("div",{key:c.id,style:{flex:"0 0 "+base,minWidth:0,scrollSnapAlign:"start",scrollSnapStop:"always",boxSizing:"border-box",borderLeft:(i>0&&per>1)?"4px solid "+T.bg:"none"}},
 e("button",{onClick:()=>apriMetodo(c.id),className:"caf-quadro","aria-label":c.name+", "+nRic(c.n),"data-metodo":c.id,style:{display:"block",width:"100%",height:H,padding:0,margin:0,border:"none",cursor:"pointer",background:"#0B0B0B",position:"relative",overflow:"hidden"}},
 c.img?e("img",{src:c.img,alt:"",loading:Math.abs(i-carI)<=carVis?"eager":"lazy",decoding:"async",draggable:false,style:{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:c.fx+" 50%"}})
 :e("div",{style:{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"0 10%"}},e("div",{style:{textAlign:"center"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(28px,7.6vw,42px)",letterSpacing:"0.16em",color:"#E4E3E0",lineHeight:1.1}},lang==="en"?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:17,color:"#9A958F",marginTop:8}},lang==="en"?"(with coffee)":"(con il caffè)")),e("div",{style:{width:36,height:1,background:"#6E6A66"}}),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:17,color:"#9A958F",textAlign:"center",lineHeight:1.5}},lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti")),e("span",{className:"caf-velina"})),

@@ -1,15 +1,22 @@
-name: cerca-duo
+name: prova-ios
 on:
   push:
     branches: [prova-ios]
+permissions:
+  contents: write
 jobs:
-  c:
-    strategy:
-      fail-fast: false
-      matrix: {os: [macos-26, macos-latest, macos-27, macos-27-arm64, macos-26-xlarge]}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 5
+  prova:
+    runs-on: macos-latest
+    timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          X=$(ls -d /Applications/Xcode*.app | tr '\n' ' '); D=$(xcrun simctl list devicetypes | grep -i duo | tr '\n' ' '); R=$(xcrun simctl list runtimes | grep iOS | tr '\n' ' ')
-          echo "::notice title=${{ matrix.os }}::$X || DUO: $D || $R"
+          mkdir -p ios/Cafausica/web /tmp/esiti
+          for f in $(cat prova/web.txt); do mkdir -p "ios/Cafausica/web/$(dirname $f)"; cp "$f" "ios/Cafausica/web/$f"; done
+          python3 prova/prepara.py nuova
+          xcodebuild -project ios/Cafausica.xcodeproj -target Cafausica -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO SYMROOT=/tmp/sim > /tmp/sim.log 2>&1 || (grep -E "error:|BUILD" /tmp/sim.log | tail -20 | tee /tmp/esiti/errore.txt)
+          bash prova/prova.sh nuova mini
+      - if: always()
+        run: |
+          mkdir -p /tmp/w && cd /tmp/w && git init -q . && cp -R /tmp/esiti/* . && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "esiti fasce"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:prova-ios-esiti-nuova"

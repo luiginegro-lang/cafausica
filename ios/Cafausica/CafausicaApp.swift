@@ -307,6 +307,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             view.window?.overrideUserInterfaceStyle = dark ? .dark : .light
             UserDefaults.standard.set(hex, forKey: "cafThemeBackground")
             UserDefaults.standard.set(dark, forKey: "cafThemeDark")
+        case "fascia":
+            // schermate a tutto schermo (Contemplare, tavole dell'ingresso): anche le fasce sopra e sotto prendono il loro colore.
+            // Non si salva: il colore del tema resta quello scelto.
+            let hex = (body["bg"] as? String) ?? "#E4E3E0"
+            let dark = (body["dark"] as? Bool) ?? false
+            UIView.animate(withDuration: 0.25) { self.view.backgroundColor = WebViewController.color(fromHex: hex) }
+            view.window?.overrideUserInterfaceStyle = dark ? .dark : .light
         case "share":
             share(text: (body["text"] as? String) ?? "", file: body["file"] as? [String: Any])
         case "scanLabel":
