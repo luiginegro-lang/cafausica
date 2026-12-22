@@ -1573,7 +1573,11 @@ const ROMANI=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XII
 const TAV_HOLD=8000,TAV_IN=2500,TAV_FUORI=2000,TAV_PAN=9000,TAV_SIZE=125,TAV_PAN_R=16,TAV_BG="#0B0B0A";
 const tavRiga=(k,en)=>(en?"Plate ":"Tav. ")+ROMANI[k]+". "+(en?TAVOLE[k].en:TAVOLE[k].it);
 const tavEtichetta=(k,en)=>en?TAVOLE[k].le:TAVOLE[k].l;
+// Fasce sopra e sotto la pagina (ora, batteria, barra in basso): prendono il colore della schermata a tutto schermo, poi tornano al tema.
+const FASCIA={pila:[],tema:null,mostra(){const c=this.pila[this.pila.length-1]||this.tema;if(!c)return;NB({t:"fascia",bg:c.bg,dark:c.dark});try{const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c.bg);}catch(x){}}};
+const useFascia=(attiva,bg)=>useEffect(()=>{if(!attiva)return;const c={bg:bg,dark:true};FASCIA.pila.push(c);FASCIA.mostra();return()=>{FASCIA.pila=FASCIA.pila.filter(x=>x!==c);FASCIA.mostra();};},[attiva,bg]);
 function Soglia({via,entra}){
+useFascia(!via,TAV_BG);
 const c=window.__caf||{};const en=c.lang==="en";
 const box=useRef(null),cap=useRef(null),lab=useRef(null),imgs=useRef([]);
 const N=TAVOLE.length;
@@ -1947,7 +1951,8 @@ const onVis=()=>{if(document.visibilityState==="visible"){webAvvisiVia();tick();
 document.addEventListener("visibilitychange",onVis);
 return()=>{clearInterval(ir.current);document.removeEventListener("visibilitychange",onVis);NB({t:"cancel"});};
 },[run,cs,gS]);
-useEffect(()=>{NB({t:"theme",bg:T.bg,dark:dm==="dark"});},[dm]);
+useEffect(()=>{NB({t:"theme",bg:T.bg,dark:dm==="dark"});FASCIA.tema={bg:T.bg,dark:dm==="dark"};FASCIA.mostra();},[dm]);
+useFascia(view==="assaggio",CT.bg);
 const scrollMem=useRef({});const scrollKeyRef=useRef("");
 useEffect(()=>{const on=()=>{scrollMem.current[scrollKeyRef.current]=window.scrollY;};window.addEventListener("scroll",on,{passive:true});return()=>window.removeEventListener("scroll",on);},[]);
 React.useLayoutEffect(()=>{const k=view+"|"+(view==="method"?selM:"");scrollKeyRef.current=k;const keep=view==="home"||view==="method";window.scrollTo(0,keep?(scrollMem.current[k]||0):0);},[view,selM,selR&&selR.id]);
