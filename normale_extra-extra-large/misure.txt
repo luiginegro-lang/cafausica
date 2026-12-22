@@ -1,0 +1,15 @@
+ESCE 01_home pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} 
+ESCE 02_carosello_switch pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok
+ESCE 03_carosello_origami pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok,ok
+ESCE 04_home_fondo pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok
+ESCE 05_metodo pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok
+ESCE 06_ricetta pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok,ok
+ESCE 07_brew pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok,ok,ok
+ESCE 08_contemplare pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok
+ESCE 09_contemplare_dentro pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok,ok
+ESCE 10_laboratorio pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok
+ESCE 11_macinatura pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok,ok
+ESCE 12_crea pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok,ok
+ESCE 13_diario pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} manca Il tuo diario
+ESCE 14_tuo_caffe pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":413} ok
+ESCE 15_che_cos_e pagina=483 schermo=402 zoom=1.2 {"inner":335,"client":335,"scroll":403,"body":403} ok
