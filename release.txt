@@ -1,0 +1,4 @@
+release exit 0
+** BUILD SUCCEEDED **
+1.5
+8

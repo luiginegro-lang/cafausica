@@ -1,0 +1,15 @@
+ESCE 01_home pagina=980 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":980,"scroll":980,"body":980} 
+ESCE 02_carosello_switch pagina=980 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":980,"scroll":980,"body":980} manca
+ok   03_carosello_origami pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} ok,ok
+ok   04_home_fondo pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} ok
+ok   05_metodo pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} ok
+ok   06_ricetta pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} ok,ok
+ok   07_brew pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} ok,ok,ok
+ok   08_contemplare pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} ok
+ok   09_contemplare_dentro pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} ok,ok
+ok   10_laboratorio pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} ok
+ok   11_macinatura pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} ok,ok
+ok   12_crea pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} ok,ok
+ok   13_diario pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} manca Il tuo diario
+ok   14_tuo_caffe pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":385} ok
+ok   15_che_cos_e pagina=375 schermo=375 testo=UICTContentSizeCategoryXXL scala=1.0 zoom=1.0 {"inner":375,"client":375,"scroll":375,"body":375} ok
