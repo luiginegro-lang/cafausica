@@ -1,0 +1,15 @@
+import sys,shutil,os,subprocess
+# mette la cartella web nel progetto e aggiunge la prova alla copia di lavoro
+src='ios/Cafausica/CafausicaApp.swift'
+if sys.argv[1]=='vecchia':
+    open(src,'w').write(subprocess.check_output(['git','show','c6561cd:'+src],text=True))
+s=open(src).read()
+load='        wv.load(URLRequest(url: URL(string: "cafausica://localhost/index.html")!))'
+assert s.count(load)==1
+seed='''        config.userContentController.addUserScript(languageScript)'''
+assert s.count(seed)==1
+s=s.replace(seed,seed+'''
+        config.userContentController.addUserScript(WKUserScript(source: "(()=>{const d=new Date();localStorage.setItem('caf-benv','1');localStorage.setItem('caf-soglia',JSON.stringify(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()));localStorage.setItem('cafausica-lang','it');localStorage.setItem('cafausica-theme','dark');})()", injectionTime: .atDocumentStart, forMainFrameOnly: true))''')
+s=s.replace(load,load+'\n        avviaProva(wv)')
+s+=open('prova/Prova.swift.txt').read()
+open(src,'w').write(s)

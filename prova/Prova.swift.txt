@@ -1,0 +1,60 @@
+
+// Solo per la prova nel simulatore: apre le schermate, misura se la pagina esce dallo schermo, salva le immagini.
+extension WebViewController {
+    func avviaProva(_ wv: WKWebView) {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let log = docs.appendingPathComponent("misure.txt")
+        try? "".write(to: log, atomically: true, encoding: .utf8)
+        func clicTesto(_ t: String) -> String {
+            "(()=>{const l=[...document.querySelectorAll('button,[role=button],a,div')].filter(x=>x.textContent.includes('\(t)')&&x.getBoundingClientRect().height>0);const b=l[l.length-1];if(b){b.click();return 'ok'}return 'manca \(t)'})()"
+        }
+        func clic(_ s: String) -> String {
+            "(()=>{const b=document.querySelector('\(s)');if(b){b.click();return 'ok'}return 'manca'})()"
+        }
+        let avanti = "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Successivo/i.test(x.getAttribute('aria-label')||''));if(b){b.click();return 'ok'}return 'manca'})()"
+        let fondo = "(()=>{window.scrollTo(0,document.body.scrollHeight);return 'ok'})()"
+        let passi: [(String, [String])] = [
+            ("01_home", []),
+            ("02_carosello_switch", [avanti]),
+            ("03_carosello_origami", [avanti, avanti]),
+            ("04_home_fondo", [fondo]),
+            ("05_metodo", [clic("[data-metodo=v60]")]),
+            ("06_ricetta", [clic("[data-metodo=v60]"), clic("[data-comincia-qui]")]),
+            ("07_brew", [clic("[data-metodo=v60]"), clic("[data-comincia-qui]"), clicTesto("Inizia")]),
+            ("08_contemplare", [clic("[data-metodo=__assaggio]")]),
+            ("09_contemplare_dentro", [clic("[data-metodo=__assaggio]"), clic("[data-comincia]")]),
+            ("10_laboratorio", [clicTesto("Laboratorio")]),
+            ("11_macinatura", [clicTesto("Laboratorio"), clicTesto("La macinatura")]),
+            ("12_crea", [clicTesto("Laboratorio"), clicTesto("Crea la tua ricetta")]),
+            ("13_diario", [clicTesto("Il tuo diario")]),
+            ("14_tuo_caffe", [clicTesto("Il tuo caffè")]),
+            ("15_che_cos_e", [clic("[data-che-cos-e]")])
+        ]
+        @MainActor func js(_ s: String) async -> String {
+            await withCheckedContinuation { c in
+                wv.evaluateJavaScript(s) { r, e in c.resume(returning: r.map { "\($0)" } ?? "errore \(String(describing: e))") }
+            }
+        }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            for (nome, azioni) in passi {
+                _ = wv.load(URLRequest(url: URL(string: "cafausica://localhost/index.html")!))
+                try? await Task.sleep(nanoseconds: 2_200_000_000)
+                var esiti: [String] = []
+                for a in azioni { esiti.append(await js(a)); try? await Task.sleep(nanoseconds: 1_000_000_000) }
+                try? await Task.sleep(nanoseconds: 800_000_000)
+                let m = await js("JSON.stringify({inner:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth})")
+                let sv = wv.scrollView
+                let fuori = sv.contentSize.width > sv.bounds.width + 1
+                let riga = "\(fuori ? "ESCE" : "ok  ") \(nome) pagina=\(Int(sv.contentSize.width)) schermo=\(Int(sv.bounds.width)) zoom=\(wv.pageZoom) \(m) \(esiti.joined(separator: ","))\n"
+                if let h = try? FileHandle(forWritingTo: log) { h.seekToEndOfFile(); h.write(riga.data(using: .utf8)!); try? h.close() }
+                if let w = self.view.window {
+                    let f = UIGraphicsImageRendererFormat(); f.scale = 1
+                    let im = UIGraphicsImageRenderer(bounds: w.bounds, format: f).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: true) }
+                    try? im.jpegData(compressionQuality: 0.8)?.write(to: docs.appendingPathComponent("\(nome).jpg"))
+                }
+            }
+            try? "fine".write(to: docs.appendingPathComponent("fine.txt"), atomically: true, encoding: .utf8)
+        }
+    }
+}
