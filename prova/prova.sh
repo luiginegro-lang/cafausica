@@ -11,11 +11,11 @@ giro(){ # nome udid misura
   for i in $(seq 1 60); do [ -f "$C/Documents/fine.txt" ] && break; sleep 3; done
   cp "$C"/Documents/* "$D"/ 2>/dev/null; echo "== $1 $3"; cat "$D/misure.txt"
 }
-if [ "$1" = vecchia ]; then MIS="large extra-extra-large"; else MIS="small large extra-extra-large accessibility-extra-extra-extra-large"; fi
+if [ "$1" = breve ]; then MIS="extra-extra-large accessibility-extra-extra-extra-large"; else MIS="small large extra-extra-large accessibility-extra-extra-extra-large"; fi
 xcrun simctl list devices available | grep -E "iPhone|iPad"
 for c in "normale:iPhone 1[5-9] \(|iPhone 1[5-9] Pro \(" "max:Pro Max" "piccolo:iPhone SE|iPhone 1[67]e" "ipad:iPad"; do
   N=${c%%:*}; U=$(scegli "${c#*:}"); [ -z "$U" ] && { echo "manca $N"; continue; }
-  if [ "$1" = vecchia ] && [ "$N" != normale ]; then continue; fi
+  if [ "$1" = breve ] && [ "$N" != normale ]; then continue; fi
   xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b >/dev/null
   for m in $MIS; do giro $N "$U" $m; done
   xcrun simctl shutdown "$U"

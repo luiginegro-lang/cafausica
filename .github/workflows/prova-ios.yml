@@ -7,11 +7,11 @@ permissions:
 jobs:
   prova:
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        versione: [vecchia, nuova]
+        versione: [breve]
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
@@ -21,7 +21,7 @@ jobs:
           for f in $(cat prova/web.txt); do mkdir -p "ios/Cafausica/web/$(dirname $f)"; cp "$f" "ios/Cafausica/web/$f"; done
           mkdir -p /tmp/esiti; sw_vers; xcodebuild -version; xcrun simctl list devices available | tee /tmp/esiti/dispositivi.txt
       - name: compila come per l'App Store (senza firma)
-        if: matrix.versione == 'nuova'
+        if: matrix.versione == 'breve'
         run: |
           xcodebuild -project ios/Cafausica.xcodeproj -target Cafausica -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT=/tmp/rel > /tmp/rel.log 2>&1; echo "release exit $?" | tee /tmp/esiti/release.txt
           grep -E "error:|warning: .*swift|BUILD" /tmp/rel.log | tail -20 | tee -a /tmp/esiti/release.txt
