@@ -1,23 +1,23 @@
 APP=/tmp/sim/Debug-iphonesimulator/Cafausica.app
 ID=it.lucafausu.cafausica
 [ -d "$APP" ] || { echo "app non compilata"; exit 1; }
-scegli(){ xcrun simctl list devices available | grep -E "$1" | head -1 | grep -oE "[0-9A-F-]{36}"; }
-giro(){ # nome udid misura
-  D=/tmp/esiti/$1_$3; mkdir -p "$D"
-  xcrun simctl ui "$2" content_size "$3"
-  xcrun simctl terminate "$2" $ID 2>/dev/null; xcrun simctl uninstall "$2" $ID 2>/dev/null
-  xcrun simctl install "$2" "$APP"; xcrun simctl launch "$2" $ID
-  C=$(xcrun simctl get_app_container "$2" $ID data)
-  for i in $(seq 1 60); do [ -f "$C/Documents/fine.txt" ] && break; sleep 3; done
-  cp "$C"/Documents/* "$D"/ 2>/dev/null; echo "== $1 $3"; cat "$D/misure.txt"
-}
-if [ "$1" = breve ]; then MIS="extra-extra-large accessibility-extra-extra-extra-large"; else MIS="small large extra-extra-large accessibility-extra-extra-extra-large"; fi
-xcrun simctl list devices available | grep -E "iPhone|iPad"
-for c in "normale:iPhone 1[5-9] \(|iPhone 1[5-9] Pro \(" "max:Pro Max" "piccolo:iPhone SE|iPhone 1[67]e" "ipad:iPad"; do
-  N=${c%%:*}; U=$(scegli "${c#*:}"); [ -z "$U" ] && { echo "manca $N"; continue; }
-  if [ "$1" = breve ] && [ "$N" != normale ]; then continue; fi
-  xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b >/dev/null
-  for m in $MIS; do giro $N "$U" $m; done
-  xcrun simctl shutdown "$U"
+MIS="large extra-extra-large accessibility-extra-extra-extra-large"
+[ "$1" = forzata ] && MIS="large"
+[ "$1" = vecchia ] && MIS="large extra-extra-large"
+RT=$(xcrun simctl list runtimes | grep iOS | tail -1 | grep -oE "com\.apple\.CoreSimulator\.SimRuntime\.iOS[-0-9]+"); echo "runtime $RT"
+case "$2" in
+ mini) T="iPhone-13-mini iPhone-12-mini iPhone-11-Pro";; max) T="iPhone-16-Pro-Max iPhone-17-Pro-Max";;
+ se) T="iPhone-SE-3rd-generation iPhone-16e";; ipad) T="iPad-Pro-11-inch-M4-8GB iPad-Air-11-inch-M3 iPad-A16 iPad-10th-generation";; esac
+for t in $T; do U=$(xcrun simctl create prova com.apple.CoreSimulator.SimDeviceType.$t $RT 2>/dev/null) && break; done
+echo "dispositivo $t $U" | tee /tmp/esiti/dispositivo.txt
+xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b >/dev/null
+for m in $MIS; do
+  D=/tmp/esiti/$2_$m; mkdir -p "$D"
+  xcrun simctl ui "$U" content_size "$m"
+  xcrun simctl terminate "$U" $ID 2>/dev/null; xcrun simctl uninstall "$U" $ID 2>/dev/null
+  xcrun simctl install "$U" "$APP"; xcrun simctl launch "$U" $ID
+  C=$(xcrun simctl get_app_container "$U" $ID data)
+  for i in $(seq 1 80); do [ -f "$C/Documents/fine.txt" ] && break; sleep 3; done
+  cp "$C"/Documents/*.* "$D"/; xcrun simctl io "$U" screenshot "$D/schermo.png"; cat "$D/misure.txt"
 done
 exit 0

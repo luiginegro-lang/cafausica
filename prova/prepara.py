@@ -11,5 +11,5 @@ assert s.count(seed)==1
 s=s.replace(seed,seed+'''
         config.userContentController.addUserScript(WKUserScript(source: "(()=>{const d=new Date();localStorage.setItem('caf-benv','1');localStorage.setItem('caf-soglia',JSON.stringify(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()));localStorage.setItem('cafausica-lang','it');localStorage.setItem('cafausica-theme','dark');})()", injectionTime: .atDocumentStart, forMainFrameOnly: true))''')
 s=s.replace(load,load+'\n        avviaProva(wv)')
-s+=open('prova/Prova.swift.txt').read()
+s+=open('prova/Prova.swift.txt').read().replace('FORZA','true' if sys.argv[1]=='forzata' else 'false')
 open(src,'w').write(s)

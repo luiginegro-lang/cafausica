@@ -39,14 +39,15 @@ extension WebViewController {
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             for (nome, azioni) in passi {
                 _ = wv.load(URLRequest(url: URL(string: "cafausica://localhost/index.html")!))
-                try? await Task.sleep(nanoseconds: 2_200_000_000)
+                try? await Task.sleep(nanoseconds: 1_600_000_000)
+                if FORZA { wv.pageZoom = 1.2; try? await Task.sleep(nanoseconds: 700_000_000) }
                 var esiti: [String] = []
-                for a in azioni { esiti.append(await js(a)); try? await Task.sleep(nanoseconds: 1_000_000_000) }
+                for a in azioni { esiti.append(await js(a)); try? await Task.sleep(nanoseconds: 700_000_000) }
                 try? await Task.sleep(nanoseconds: 800_000_000)
                 let m = await js("JSON.stringify({inner:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth})")
                 let sv = wv.scrollView
                 let fuori = sv.contentSize.width > sv.bounds.width + 1
-                let riga = "\(fuori ? "ESCE" : "ok  ") \(nome) pagina=\(Int(sv.contentSize.width)) schermo=\(Int(sv.bounds.width)) zoom=\(wv.pageZoom) \(m) \(esiti.joined(separator: ","))\n"
+                let riga = "\(fuori ? "ESCE" : "ok  ") \(nome) pagina=\(Int(sv.contentSize.width)) schermo=\(Int(sv.bounds.width)) testo=\(self.traitCollection.preferredContentSizeCategory.rawValue) scala=\(sv.zoomScale) zoom=\(wv.pageZoom) \(m) \(esiti.joined(separator: ","))\n"
                 if let h = try? FileHandle(forWritingTo: log) { h.seekToEndOfFile(); h.write(riga.data(using: .utf8)!); try? h.close() }
                 if let w = self.view.window {
                     let f = UIGraphicsImageRendererFormat(); f.scale = 1
