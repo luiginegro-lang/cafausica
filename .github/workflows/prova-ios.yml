@@ -1,47 +1,18 @@
-name: prova-ios
+name: prova-web
 on:
   push:
     branches: [prova-ios]
 permissions:
   contents: write
 jobs:
-  prova:
-    runs-on: macos-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {versione: vecchia, disp: mini}
-          - {versione: nuova, disp: mini}
-          - {versione: nuova, disp: max}
-          - {versione: nuova, disp: se}
-          - {versione: nuova, disp: ipad}
-          - {versione: forzata, disp: mini}
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 0}
-      - name: cartella web
+      - run: pip install playwright && playwright install --with-deps chromium webkit firefox
+      - run: python3 prova/web.py
+      - if: always()
         run: |
-          mkdir -p ios/Cafausica/web
-          for f in $(cat prova/web.txt); do mkdir -p "ios/Cafausica/web/$(dirname $f)"; cp "$f" "ios/Cafausica/web/$f"; done
-          mkdir -p /tmp/esiti; sw_vers; xcodebuild -version; xcrun simctl list devices available | tee /tmp/esiti/dispositivi.txt
-      - name: compila come per l'App Store (senza firma)
-        if: matrix.versione == 'nuova' && matrix.disp == 'mini'
-        run: |
-          xcodebuild -project ios/Cafausica.xcodeproj -target Cafausica -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT=/tmp/rel > /tmp/rel.log 2>&1; echo "release exit $?" | tee /tmp/esiti/release.txt
-          grep -E "error:|warning: .*swift|BUILD" /tmp/rel.log | tail -20 | tee -a /tmp/esiti/release.txt
-          /usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" -c "Print CFBundleVersion" /tmp/rel/Release-iphoneos/Cafausica.app/Info.plist | tee -a /tmp/esiti/release.txt || true
-      - name: compila per il simulatore con la prova
-        run: |
-          python3 prova/prepara.py ${{ matrix.versione }}
-          xcodebuild -project ios/Cafausica.xcodeproj -target Cafausica -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO SYMROOT=/tmp/sim > /tmp/sim.log 2>&1 || (grep -E "error:|BUILD" /tmp/sim.log | tail -20 | tee /tmp/esiti/errore.txt; tail -30 /tmp/sim.log >> /tmp/esiti/errore.txt)
-      - name: prova
-        run: bash prova/prova.sh ${{ matrix.versione }} ${{ matrix.disp }}
-      - name: salva esiti
-        if: always()
-        run: |
-          git config user.name Claude; git config user.email noreply@anthropic.com
-          git checkout -q --orphan "prova-ios-esiti-${{ matrix.versione }}-${{ matrix.disp }}"; git rm -rfq --cached . ; 
-          mkdir -p /tmp/w && cd /tmp/w && git init -q . && cp -R /tmp/esiti/* . && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "esiti ${{ matrix.versione }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:prova-ios-esiti-${{ matrix.versione }}-${{ matrix.disp }}"
+          cd esiti && git init -q . && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "esiti web"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:prova-ios-esiti-nuova"
