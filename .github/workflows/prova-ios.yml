@@ -6,7 +6,11 @@ permissions:
   contents: write
 jobs:
   prova:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-26]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
