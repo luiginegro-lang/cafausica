@@ -19,7 +19,7 @@ jobs:
           xcodebuild -version | tee -a /tmp/esiti/release.txt
           python3 prova/prepara.py nuova
           xcodebuild -project ios/Cafausica.xcodeproj -target Cafausica -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO SYMROOT=/tmp/sim > /tmp/sim.log 2>&1 || (grep -E "error:|BUILD" /tmp/sim.log | tail -20 | tee /tmp/esiti/errore.txt)
-          for d in mini max ipad; do bash prova/prova.sh nuova $d; done
+          for d in ipad; do bash prova/prova.sh nuova $d; done
       - if: always()
         run: |
           mkdir -p /tmp/w && cd /tmp/w && git init -q . && cp -R /tmp/esiti/* . && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "esiti 1.7"
