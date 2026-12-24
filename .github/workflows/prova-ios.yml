@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   prova:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
