@@ -1857,11 +1857,11 @@ return()=>{clearTimeout(asDim.current);clearTimeout(tA);};},[view,asI]);
 const[bkMsg,setBkMsg]=useState(null);
 const[caf,setCafRaw]=useState(()=>Object.assign({testo:"",origine:"",processo:"",tostatura:"",data:"",obiettivo:"",varieta:"",strumenti:[]},LS.get("il_mio_caffe")||{}));
 const setCaf=(patch)=>{setCafRaw(prev=>{const n=Object.assign({},prev,patch);LS.set("il_mio_caffe",n);return n;});};
-const[cafMsg,setCafMsg]=useState(null);
+const[cafMsg,setCafMsg]=useState(null);const[cafApri,setCafApri]=useState(false);
 const[sorsoInvio,setSorsoInvioRaw]=useState(()=>{try{return localStorage.getItem("cafausica-sorso-invio")==="1";}catch(x){return false;}});
 const setSorsoInvio=(v)=>{setSorsoInvioRaw(v);try{localStorage.setItem("cafausica-sorso-invio",v?"1":"0");}catch(x){}};
 const cafApplica=(t,en)=>{const f=cafRiconosci(t);const k=Object.keys(f);
-if(!k.length){setCafMsg(en?"I couldn't recognise anything: choose below.":"Non ho riconosciuto nulla: scegli tu qui sotto.");return;}
+if(!k.length){setCafMsg(en?"I couldn't recognise anything: choose below.":"Non ho riconosciuto nulla: scegli tu qui sotto.");setCafApri(true);return;}
 setCaf(Object.assign({origine:"",processo:"",tostatura:"",data:"",varieta:""},f));const parti=[];
 if(f.origine){const o=cafOrig(f.origine);parti.push(en?o[2]:o[1]);}
 if(f.processo){const p=CAF_PROCESSI.find(x=>x[0]===f.processo);parti.push((en?p[2]:p[1]).toLowerCase());}
@@ -2073,7 +2073,7 @@ if(view==="home")return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:{padding:"22px 20px 6px"}},
 e("div",{style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12,flexWrap:"wrap"}},
 e("div",{style:{minWidth:0}},
-e("h1",{"data-titolo":"1",style:{margin:0,fontSize:34,lineHeight:1.1,fontWeight:800,letterSpacing:"-0.01em",color:T.text}},"Cafausica")),
+e("h1",{"data-titolo":"1",style:{margin:0,fontSize:34,lineHeight:1.1,fontWeight:800,letterSpacing:"-0.01em",color:T.text}},e("button",{onClick:()=>{try{window.dispatchEvent(new Event("caf-soglia"));}catch(x){}},"aria-label":lang==="en"?"Cafausica, see the artworks again":"Cafausica, rivedi le opere","data-rivedi":"1",style:{font:"inherit",letterSpacing:"inherit",color:"inherit",background:"none",border:"none",padding:0,margin:0,cursor:"pointer",WebkitTapHighlightColor:"transparent"}},"Cafausica"))),
 e("div",{style:{display:"flex",gap:8,paddingTop:6}},
 e("button",{onClick:toggleLang,"aria-label":lang==="it"?"English":"Italiano",style:{width:44,height:44,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:15,fontWeight:700,color:T.textSec}},lang==="it"?"EN":"IT"),
 e("button",{onClick:togTh,"aria-label":dm==="dark"?(lang==="en"?"Light theme":"Tema chiaro"):(lang==="en"?"Dark theme":"Tema scuro"),style:{width:44,height:44,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:18,color:T.accentLight}},dm==="dark"?"\u2600":"\u263D"))),
@@ -2135,7 +2135,7 @@ e("div",{style:{padding:"4px 16px 6px"}},e("div",{style:{...S.cd,background:T.su
 e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},"Backup"),
 e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5,marginTop:2,marginBottom:12}},(lang==="en"?"Diary, personal recipes and chosen music, in one file to keep.":"Diario, ricette personali e musiche scelte, in un file da conservare.")),
 e("div",{style:{display:"flex",gap:8}},
-e("button",{onClick:exportBackup,style:{flex:1,padding:"12px 10px",borderRadius:10,border:"1px solid "+T.fill,background:T.fill,color:T.onFill,fontWeight:700,fontSize:16,cursor:"pointer"}},(lang==="en"?"Export":"Esporta")),
+e("button",{onClick:exportBackup,style:{flex:1,padding:"12px 10px",borderRadius:10,border:"1px solid "+T.accent,background:"transparent",color:T.accent,fontWeight:700,fontSize:16,cursor:"pointer"}},(lang==="en"?"Export":"Esporta")),
 e("label",{style:{flex:1,padding:"12px 10px",borderRadius:10,border:"1px solid "+T.accent,background:"transparent",color:T.accent,fontWeight:700,fontSize:16,cursor:"pointer",textAlign:"center",boxSizing:"border-box"}},(lang==="en"?"Import":"Importa"),
 e("input",{type:"file",accept:".json,application/json,text/plain",onChange:importBackup,style:{display:"none"}}))
 ),
@@ -2219,17 +2219,21 @@ const primo=lista[0];const ad1=primo?cafAggiusta(caf,primo,lang):null;
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},(en?"Your coffee":"Il tuo caffè"))),
 e("div",{style:{padding:20}},
-e("div",{style:{fontSize:17,color:T.textSec,lineHeight:1.5,marginBottom:12}},(en?"Photograph the label, or type the coffee you have at home: I'll recognise origin, process, roast and date.":"Fotografa l'etichetta, oppure scrivi il caffè che hai in casa: riconosco origine, lavorazione, tostatura e data.")),
-e("button",{onClick:cafScan,style:{...S.bt(T.surface,T.accent),border:"2px solid "+T.accent,marginBottom:12,display:"flex",alignItems:"center",justifyContent:"center",gap:10}},e("svg",{width:24,height:24,viewBox:"0 0 24 24",fill:"none",stroke:T.accent,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5})),en?"Photograph the label":"Fotografa l'etichetta"),
+e("div",{style:{fontSize:17,color:T.textSec,lineHeight:1.5,marginBottom:12}},(en?"Photograph the label, or type the coffee you have at home.":"Fotografa l'etichetta, oppure scrivi il caffè che hai in casa.")),
+e("button",{onClick:cafScan,style:{...S.bt(T.fill,T.onFill),marginBottom:8,display:"flex",alignItems:"center",justifyContent:"center",gap:10}},e("svg",{width:24,height:24,viewBox:"0 0 24 24",fill:"none",stroke:T.onFill,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5})),en?"Photograph the label":"Fotografa l'etichetta"),
+e("div",{style:{fontSize:15,color:T.textDim,margin:"0 0 18px",lineHeight:1.5}},NATIVE?(en?"The photo is read on your phone: it is not saved and not sent anywhere.":"La foto viene letta sul telefono: non viene salvata né inviata."):(en?"The photo is read here, in your browser: it is not saved and not sent anywhere. The first time, the site downloads the reader (about 9 MB).":"La foto viene letta qui, nel tuo browser: non viene salvata né inviata. La prima volta il sito scarica il lettore (circa 9 MB).")),
 e("textarea",{value:caf.testo,onChange:ev=>setCaf({testo:ev.target.value}),rows:3,placeholder:en?"e.g. Ethiopia Yirgacheffe washed, light roast, roasted 15/10/2026":"Es: Etiopia Yirgacheffe lavato, tostatura chiara, tostato il 15/10/2026",style:{width:"100%",boxSizing:"border-box",padding:"12px 14px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,lineHeight:1.4,fontFamily:"inherit",resize:"vertical"}}),
-e("button",{onClick:riconosci,style:{...S.bt(T.fill,T.onFill),marginTop:10}},en?"Recognise":"Riconosci"),
+(caf.testo||"").trim()&&e("button",{onClick:riconosci,style:{...S.bt(T.surface,T.accent),border:"2px solid "+T.accent,marginTop:10}},en?"Recognise":"Riconosci"),
 cafMsg&&e("div",{style:{fontSize:16,color:T.text,marginTop:10,lineHeight:1.5,fontWeight:600}},cafMsg),
 (()=>{const asp=cafAspetta(caf,lang);if(!asp.length)return null;return e("div",{"data-aspetta":"1",style:{marginTop:14,padding:"16px 18px",borderRadius:12,background:T.surface,border:"1px solid "+T.border}},
 e("div",{style:{fontSize:17,color:T.text,fontWeight:700,marginBottom:10}},en?"What to expect in the cup":"Cosa aspettarti in tazza"),
 asp.map((s,i)=>e("div",{key:i,style:{fontSize:17,color:T.text,lineHeight:1.55,marginBottom:8,fontFamily:"'Literata',Georgia,serif"}},s)),
 e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5,marginTop:6,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif"}},en?"That is what the label promises. Then taste: the cup may say something else, and what you find there is what counts.":"Questo è ciò che promette l'etichetta. Poi assaggia: la tazza può dire altro, e conta quello che ci trovi tu."),
-lista.length>0&&e("button",{onClick:()=>{const el=document.getElementById("caf-ricetta");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},style:{marginTop:12,background:"none",border:"none",padding:"6px 0",color:T.accent,fontWeight:700,fontSize:17,cursor:"pointer",fontFamily:"inherit"}},en?"The recipe I suggest ↓":"La ricetta che ti propongo ↓"));})(),
-e("div",{style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.5}},NATIVE?(en?"The photo is read on your phone: it is not saved and not sent anywhere.":"La foto viene letta sul telefono: non viene salvata né inviata."):(en?"The photo is read here, in your browser: it is not saved and not sent anywhere. The first time, the site downloads the reader (about 9 MB).":"La foto viene letta qui, nel tuo browser: non viene salvata né inviata. La prima volta il sito scarica il lettore (circa 9 MB).")),
+cafApri&&lista.length>0&&e("button",{onClick:()=>{const el=document.getElementById("caf-ricetta");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},style:{marginTop:12,background:"none",border:"none",padding:"6px 0",color:T.accent,fontWeight:700,fontSize:17,cursor:"pointer",fontFamily:"inherit"}},en?"The recipe I suggest ↓":"La ricetta che ti propongo ↓"));})(),
+e("button",{onClick:()=>setCafApri(!cafApri),"aria-expanded":cafApri,"data-precisa":"1",style:{...S.cd,width:"100%",boxSizing:"border-box",textAlign:"left",fontFamily:"inherit",color:T.text,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer",marginTop:20,marginBottom:0}},
+e("div",{style:{minWidth:0}},e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},en?"Refine":"Precisa"),e("div",{style:{fontSize:16,color:T.textSec}},en?"Origin, process, roast, taste, brewers":"Origine, lavorazione, tostatura, gusto, strumenti")),
+e("div",{style:{marginLeft:"auto",flexShrink:0,transform:cafApri?"rotate(90deg)":"none",transition:"transform .2s"}},ICO.right(16))),
+cafApri&&e("div",{"data-questionario":"1"},
 e("div",{style:{marginTop:24}},etichetta("Origine","Origin"),
 e("select",{value:caf.origine,onChange:ev=>setCaf({origine:ev.target.value}),style:{width:"100%",padding:"12px 14px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,fontFamily:"inherit",minHeight:48}},
 e("option",{value:""},en?"Don't know / other":"Non so / altro"),CAF_ORIGINI.map(o=>e("option",{key:o[0],value:o[0]},en?o[2]:o[1])))),
@@ -2239,8 +2243,8 @@ e("div",{style:{marginTop:20}},etichetta("Data di tostatura","Roast date"),
 e("input",{type:"date",value:caf.data||"",onChange:ev=>setCaf({data:ev.target.value}),style:{width:"100%",boxSizing:"border-box",padding:"12px 14px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,fontFamily:"inherit",minHeight:48}}),
 giorni!==null&&giorni>=0&&e("div",{style:{fontSize:16,color:T.textSec,marginTop:6}},giorni===0?(en?"Roasted today":"Tostato oggi"):(giorni+(en?" days ago":" giorni fa")))),
 e("div",{style:{marginTop:20}},etichetta("Cosa cerchi in tazza","What you want in the cup"),e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},CAF_OBIETTIVI.map(q=>e("button",{key:q[0],onClick:()=>setCaf({obiettivo:caf.obiettivo===q[0]?"":q[0]}),style:chip(caf.obiettivo===q[0])},en?q[2]:q[1])))),
-e("div",{style:{marginTop:20}},etichetta("I tuoi strumenti (se non scegli nulla, li considero tutti)","Your brewers (choose none to consider all)"),e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},METHODS.map(mt=>{const on=(caf.strumenti||[]).indexOf(mt.id)>=0;return e("button",{key:mt.id,onClick:()=>setCaf({strumenti:on?caf.strumenti.filter(x=>x!==mt.id):(caf.strumenti||[]).concat([mt.id])}),style:chip(on)},mt.name);}))),
-e("div",{style:{marginTop:32}},
+e("div",{style:{marginTop:20}},etichetta("I tuoi strumenti (se non scegli nulla, li considero tutti)","Your brewers (choose none to consider all)"),e("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},METHODS.map(mt=>{const on=(caf.strumenti||[]).indexOf(mt.id)>=0;return e("button",{key:mt.id,onClick:()=>setCaf({strumenti:on?caf.strumenti.filter(x=>x!==mt.id):(caf.strumenti||[]).concat([mt.id])}),style:chip(on)},mt.name);})))),
+(cafApri||lista.length>0||caf.origine||caf.processo||caf.tostatura||caf.obiettivo)&&e("div",{style:{marginTop:24}},
 !lista.length?e("div",{style:{color:T.textSec,fontSize:17,lineHeight:1.6,padding:"8px 0"}},(caf.origine||caf.processo||caf.tostatura||caf.obiettivo)?(en?"No recipe matches these choices: add a brewer or change what you want in the cup.":"Nessuna ricetta corrisponde a queste scelte: aggiungi uno strumento o cambia quello che cerchi in tazza."):(en?"Choose at least origin, process, roast or what you want in the cup.":"Scegli almeno origine, lavorazione, tostatura o quello che cerchi in tazza.")):
 e("div",null,
 descr.length>0&&e("div",{style:{fontSize:16,color:T.textSec,marginBottom:10}},(en?"For your coffee: ":"Per il tuo caffè: ")+descr.join(", ")),
@@ -2253,7 +2257,7 @@ e("button",{onClick:()=>apri(primo),style:{...S.bt(T.fill,T.onFill),marginTop:14
 lista.length>1&&e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,margin:"20px 0 10px"}},en?"Also suited":"Adatte anche queste"),
 lista.slice(1).map(r=>{const ad=cafAggiusta(caf,r,lang);return e("div",{...KB,key:r.id,onClick:()=>apri(r),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,marginBottom:8}},
 Ic(mObj(r.method)?.icon,36),e("div",{style:{flex:1}},e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},rName(r,lang)),e("div",{style:{fontSize:16,color:T.textSec}},r.baseCoffee+"g, "+r.baseWater+"ml"+(ad.newT>0?", "+ad.newT+"°C":"")+", "+ad.clicks+" click")),e("div",{style:{marginLeft:"auto"}},ICO.right(16)));}),
-e("button",{onClick:()=>{setCaf({testo:"",origine:"",processo:"",tostatura:"",data:"",obiettivo:"",varieta:""});setCafMsg(null);},style:{...S.bt(T.surface,T.textSec),marginTop:12,border:"1px solid "+T.border,fontSize:16}},en?"Start over":"Ricomincia")
+e("button",{onClick:()=>{setCaf({testo:"",origine:"",processo:"",tostatura:"",data:"",obiettivo:"",varieta:""});setCafMsg(null);setCafApri(false);try{window.scrollTo(0,0);}catch(x){}},style:{...S.bt(T.surface,T.textSec),marginTop:12,border:"1px solid "+T.border,fontSize:16}},en?"Start over":"Ricomincia")
 ))));
 }
 
@@ -2286,7 +2290,7 @@ e("div",{style:{position:"sticky",top:76}},quadro,testa),lista)
 if(view==="gesti"&&selR&&window.GESTI&&GESTI.ha(selR.method)){const en=lang==="en";
 return e(GestiView,{key:selR.method,metodo:selR.method,nome:mObj(selR.method).name,riga:selR.baseCoffee+" g · "+selR.baseWater+(en?" g of water":" g d’acqua"),lang:lang,scuro:dm==="dark",onEsci:()=>{setView("recipe");}});}
 
-if(view==="recipe"&&selR){const sc=gS();if(!sc)return null;const pIT=passiIT(sc);const rliv=sc.rito?0:ritiroLivello(selR.id);const rn=ritiroConta(selR.id);const ren=lang==="en";const ricBtn={...S.cd,display:"block",width:"100%",textAlign:"center",background:T.surfaceHi,border:"1px dashed "+T.accentDim,color:T.textSec,fontSize:17,lineHeight:1.5,padding:"18px 16px",cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box"};const mo=mObj(sc.method);let cW=0;const sbtn=e("button",{onClick:start,style:{...S.bt(T.green,T.onGreen),boxShadow:"0 4px 20px "+T.green+"33",letterSpacing:0.5,width:"100%"}},e("span",{style:{display:"flex",alignItems:"center",justifyContent:"center",gap:10}},ICO.play(16,T.onGreen),(lang==="en"?" Start":" Inizia")));
+if(view==="recipe"&&selR){const sc=gS();if(!sc)return null;const pIT=passiIT(sc);const rliv=sc.rito?0:ritiroLivello(selR.id);const rn=ritiroConta(selR.id);const ren=lang==="en";const ricBtn={...S.cd,display:"block",width:"100%",textAlign:"center",background:T.surfaceHi,border:"1px dashed "+T.accentDim,color:T.textSec,fontSize:17,lineHeight:1.5,padding:"18px 16px",cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box"};const mo=mObj(sc.method);let cW=0;const sbtn=e("button",{onClick:start,style:{...S.bt(T.fill,T.onFill),letterSpacing:0.5,width:"100%"}},e("span",{style:{display:"flex",alignItems:"center",justifyContent:"center",gap:10}},ICO.play(16,T.onFill),(lang==="en"?" Start":" Inizia")));
 const gbtn=(window.GESTI&&STARTER[selR.method]===selR.id&&GESTI.ha(selR.method))?e("button",{onClick:()=>setView("gesti"),"data-mai-fatto":"1",style:{display:"block",width:"100%",marginTop:10,minHeight:52,padding:"12px 16px",borderRadius:16,border:"1.5px solid "+T.accent,background:"none",color:T.accent,fontSize:18,fontWeight:600,lineHeight:1.3,cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box"}},ren?"Never made it? Watch the steps":"Mai fatto prima? Guarda i gesti"):null;
 return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:()=>setView(fromAdv?"advisor":"method"),style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md(),flex:1}},rName(sc,lang))),
@@ -2536,7 +2540,7 @@ style:{width:"100%",padding:"8px 10px",borderRadius:8,border:"1px solid "+T.bord
 ),
 )),
 e("button",{onClick:addStep,style:{...S.bt(T.surface,T.accent),width:"100%",marginBottom:16,border:"1px dashed "+T.accent}},(lang==="en"?"+ Add Step":"+ Aggiungi passo")),
-e("button",{onClick:saveR,style:{...S.bt(T.green,T.onGreen),width:"100%",marginBottom:10,fontSize:18,fontWeight:600}},isEdit?(lang==="en"?"\u2713 Save Changes":"\u2713 Salva modifiche"):(lang==="en"?"\u2713 Save Recipe":"\u2713 Salva ricetta")),
+e("button",{onClick:saveR,style:{...S.bt(T.fill,T.onFill),width:"100%",marginBottom:10,fontSize:18,fontWeight:600}},isEdit?(lang==="en"?"\u2713 Save Changes":"\u2713 Salva modifiche"):(lang==="en"?"\u2713 Save Recipe":"\u2713 Salva ricetta")),
 isEdit&&e("button",{onClick:delR,style:{...S.bt(T.surface,T.red),width:"100%",border:"1px solid "+T.border,display:"flex",alignItems:"center",justifyContent:"center",gap:8}},ICO.trash(16),(lang==="en"?" Delete Recipe":" Elimina Ricetta")),
 ));
 }
