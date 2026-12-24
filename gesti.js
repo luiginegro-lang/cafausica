@@ -532,11 +532,17 @@ const TRAD={
 "È un concentrato: aggiungi acqua fredda o ghiaccio, a piacere. In frigo dura 3 o 4 giorni.": "It is a concentrate: add cold water or ice to taste. It keeps for 3 or 4 days in the fridge."
 };
 const traduci=(s,en)=>!en?s:TRAD[s]||(/^Metti \d+ g di caffè$/.test(s)?s.replace(/^Metti (\d+) g di caffè$/,'Put in $1 g of coffee'):s);
+// sui browser più vecchi (iOS 15 e prima) manca roundRect: lo si disegna a mano
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+  r=Math.min(r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 window.GESTI={
   ha:id=>METODI.some(m=>m.id===id),
   metodi:METODI.map(m=>m.id),
   passi:(id,en)=>METODI.find(m=>m.id===id).p.map(s=>({t:traduci(s.t,en),s:traduci(s.s,en),d:s.d})),
   // disegna il passaggio i al secondo t; ctx è il contesto della tela, larga px punti
-  disegna:(ctx,px,id,i,t,o)=>{g=ctx;EN=o&&o.en?1:0;tema(o&&o.chiaro?'chiaro':'scuro');const k=px/W;g.setTransform(k,0,0,k,0,0);g.globalAlpha=1;g.setLineDash([]);g.fillStyle=BG;g.fillRect(0,0,W,H);METODI.find(m=>m.id===id).p[i].f(t)}
+  disegna:(ctx,px,id,i,t,o)=>{g=ctx;EN=o&&o.en?1:0;tema(o&&o.chiaro?'chiaro':'scuro');const k=px/W;g.setTransform(k,0,0,k,0,0);g.globalAlpha=1;g.setLineDash([]);g.fillStyle=BG;g.fillRect(0,0,W,H);
+    // un errore in un disegno non deve mai chiudere l'app: il testo del passaggio resta leggibile
+    g.save();try{METODI.find(m=>m.id===id).p[i].f(t)}catch(x){ROT=0;SW=1;if(window.console)console.warn('gesti',id,i,x)}
+    g.restore()}
 };
 })();

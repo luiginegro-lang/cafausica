@@ -40,6 +40,13 @@ img[src*='metodi/']{image-rendering:crisp-edges;image-rendering:pixelated}
 @media (hover:hover){.caf-lato:hover svg{opacity:1;transform:scale(1.12)}.caf-quadro:hover .caf-velina{opacity:.42}}
 .caf-lato:active svg{transform:scale(.88)}
 .caf-velina{position:absolute;inset:0;background:#A3C9C7;mix-blend-mode:multiply;opacity:0;transition:opacity .35s;pointer-events:none}
+.caf-quadro{-webkit-tap-highlight-color:transparent}
+.caf-quadro:active .caf-velina{opacity:1;transition:opacity .14s .05s}
+.caf-bollo{position:absolute;right:10px;bottom:10px;width:60px;height:60px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;pointer-events:none;animation:bolloSu .32s cubic-bezier(.2,.8,.3,1) both}
+.caf-bollo.nuovo::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #A3C9C7;opacity:0;animation:bolloOnda 1.5s ease-out .55s 1 both}
+.caf-quadro:active .caf-bollo{transform:scale(.92)}
+@keyframes bolloSu{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+@keyframes bolloOnda{0%{opacity:0;transform:scale(1)}15%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
 @keyframes smokeUp{0%{opacity:0.8;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(1.8)}}
 @keyframes cupAppear{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
 @keyframes fadeInstruction{0%{opacity:0}100%{opacity:1}}
@@ -631,6 +638,7 @@ const tTime=r=>r.steps.reduce((a,s)=>a+s.duration,0);
 const mObj=id=>METHODS.find(m=>m.id===id);
 
 // LocalStorage helper
+/* su iPhone la reazione al tocco si vede solo se la pagina ascolta i tocchi */document.addEventListener("touchstart",()=>{},{passive:true});
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 // Mazzo: ogni elenco di frasi viene mescolato e pescato senza ripetizioni; finito il giro si rimescola.
 // Lo stato resta sul telefono, così il giro continua anche dopo aver chiuso l'app.
@@ -1758,7 +1766,7 @@ const carPer=carPageW>=1100?3:(carPageW>=700?2:1);
 // i dipinti restano verticali (4:5): se lo schermo è basso (telefono in orizzontale, iPhone piccoli) si stringono in larghezza e il successivo si affaccia
 const carCap=wsz.h*(carPer>1?0.62:(wsz.h<760?0.54:0.66));let carSW=carPageW/carPer,carH=carSW*1.25;const carStretto=carH>carCap&&wsz.w>wsz.h;if(carStretto){carH=carCap;carSW=carH/1.25;}else if(carH>carCap){carH=Math.max(carCap,carSW);}
 const carVis=Math.max(1,Math.floor(carPageW/carSW+0.05));
-const carRef=useRef(null),rulRef=useRef(null);
+const [carFermo,setCarFermo]=useState(true);const carFermoRef=useRef(0);const carRef=useRef(null),rulRef=useRef(null);
 const[carI,setCarI]=useState(0);
 // All'apertura (e a ogni passaggio dalla soglia) la home riparte dal primo metodo, in alto.
 useEffect(()=>{const f=()=>{setCarI(0);try{const sc=carRef.current;if(sc)sc.scrollLeft=0;window.scrollTo(0,0);}catch(x){}};window.addEventListener("caf-entrato",f);return()=>window.removeEventListener("caf-entrato",f);},[]);
@@ -2049,9 +2057,11 @@ const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR
 const CAR_N=CAR.length;
 const nRic=n=>n===null?(lang==="en"?"(with coffee) · a practice":"(con il caffè) · una pratica"):n+" "+(lang==="en"?(n===1?"recipe":"recipes"):(n===1?"ricetta":"ricette"));
 const carW=()=>{const sc=carRef.current;return sc&&sc.firstChild?(sc.firstChild.getBoundingClientRect().width||1):1;};
-const carScroll=()=>{const sc=carRef.current;if(!sc)return;const i=Math.max(0,Math.min(CAR_N-1,Math.round(sc.scrollLeft/carW())));if(i!==carI)setCarI(i);};
+const carScroll=()=>{const sc=carRef.current;if(!sc)return;if(carFermo)setCarFermo(false);clearTimeout(carFermoRef.current);carFermoRef.current=setTimeout(()=>setCarFermo(true),160);const i=Math.max(0,Math.min(CAR_N-1,Math.round(sc.scrollLeft/carW())));if(i!==carI)setCarI(i);};
 const carGo=i=>{const sc=carRef.current;if(!sc)return;i=Math.max(0,Math.min(CAR_N-1,i));sc.scrollTo({left:i*carW(),behavior:"smooth"});setCarI(i);};
-const apriMetodo=id=>{if(id==="__assaggio"){setAsI(-1);setAsParola("");setView("assaggio");return;}setSelM(id);setView("method");try{window.scrollTo(0,0);}catch(x){}};
+const bollo=(c,on)=>on?e("span",{"aria-hidden":"true","data-bollo":c.id,className:"caf-bollo"+(LS.get("caf-aperto")?"":" nuovo"),style:{background:T.fill,color:T.onFill,...(c.id==="__riti"?{right:"auto",left:10}:{})}},c.n===null?e("span",{style:{fontSize:16,fontWeight:700}},lang==="en"?"enter":"entra"):[e("span",{key:"n",style:{fontSize:23,fontWeight:800}},c.n),e("span",{key:"r",style:{fontSize:lang==="en"?12:13,fontWeight:700,marginTop:2}},lang==="en"?(c.n===1?"recipe":"recipes"):(c.n===1?"ricetta":"ricette"))]):null;
+const rigaTx=c=>c.id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0]):c.n===null?(lang==="en"?"with coffee":"con il caffè"):"";
+const apriMetodo=id=>{LS.set("caf-aperto",1);if(id==="__assaggio"){setAsI(-1);setAsParola("");setView("assaggio");return;}setSelM(id);setView("method");try{window.scrollTo(0,0);}catch(x){}};
 
 // HOME
 if(view==="home")return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
@@ -2066,21 +2076,21 @@ e("button",{onClick:togTh,"aria-label":dm==="dark"?(lang==="en"?"Light theme":"T
 e("button",{onClick:()=>setBenv(true),"data-che-cos-e":"1",style:{background:"none",border:"none",padding:"8px 0",marginTop:0,minHeight:44,fontSize:17,fontWeight:600,color:T.accentLight,lineHeight:1.3,fontFamily:"inherit",cursor:"pointer",textAlign:"left"}},lang==="en"?"What is it? \u203A":"Che cos'è? \u203A"),
 ),
 (()=>{const per=carPer;const H=Math.round(carH);const base=carStretto?Math.round(carSW)+"px":(100/per)+"%";
-const freccia=(dir)=>{const off=dir<0?carI<=0:carI>=CAR_N-carVis;if(off)return null;return e("button",{onClick:()=>carGo(carI+dir),className:"caf-lato "+(dir<0?"sx":"dx"),"aria-label":dir<0?(lang==="en"?"Previous":"Precedente"):(lang==="en"?"Next":"Successivo"),"data-freccia":dir<0?"sx":"dx",style:{height:H,[dir<0?"left":"right"]:0}},
+const freccia=(dir)=>{const off=dir<0?carI<=0:carI>=CAR_N-carVis;if(off)return null;return e("button",{onClick:()=>carGo(carI+dir),className:"caf-lato "+(dir<0?"sx":"dx"),"aria-label":dir<0?(lang==="en"?"Previous":"Precedente"):(lang==="en"?"Next":"Successivo"),"data-freccia":dir<0?"sx":"dx",style:{height:H,clipPath:"inset(0 0 84px 0)",[dir<0?"left":"right"]:0}},
 e("svg",{width:30,height:52,viewBox:"0 0 26 44",fill:"none",stroke:"#FFFFFF",strokeWidth:4.6,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:dir<0?"M19 6 L7 22 L19 38":"M7 6 L19 22 L7 38"})));};
 return e("div",{"data-carosello":"1",style:{position:"relative",marginTop:10}},
 e("div",{ref:carRef,className:"caf-car",onScroll:carScroll,style:{display:"flex",overflowX:"auto",overflowY:"hidden",scrollSnapType:"x mandatory",WebkitOverflowScrolling:"touch",overscrollBehaviorX:"contain"}},
 CAR.map((c,i)=>e("div",{key:c.id,style:{flex:"0 0 "+base,minWidth:0,scrollSnapAlign:"start",scrollSnapStop:"always",boxSizing:"border-box",borderLeft:(i>0&&per>1)?"4px solid "+T.bg:"none"}},
 e("button",{onClick:()=>apriMetodo(c.id),className:"caf-quadro","aria-label":c.name+", "+nRic(c.n),"data-metodo":c.id,style:{display:"block",width:"100%",height:H,padding:0,margin:0,border:"none",cursor:"pointer",background:"#0B0B0B",position:"relative",overflow:"hidden"}},
 c.img?e("img",{src:c.img,alt:"",loading:Math.abs(i-carI)<=carVis?"eager":"lazy",decoding:"async",draggable:false,style:{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:c.fx+" 50%"}})
-:e("div",{style:{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"0 10%"}},e("div",{style:{textAlign:"center"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(28px,7.6vw,42px)",letterSpacing:"0.16em",color:"#E4E3E0",lineHeight:1.1}},lang==="en"?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:17,color:"#9A958F",marginTop:8}},lang==="en"?"(with coffee)":"(con il caffè)")),e("div",{style:{width:36,height:1,background:"#6E6A66"}}),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:17,color:"#9A958F",textAlign:"center",lineHeight:1.5}},lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti")),e("span",{className:"caf-velina"})),
-per>1?e("div",{style:{padding:"12px 14px 4px"}},e("div",{style:{fontFamily:"inherit",fontSize:21,fontWeight:700,color:T.text,lineHeight:1.2}},c.name),e("div",{style:{fontSize:15,color:T.textSec,marginTop:2}},(c.id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0])+" · ":"")+nRic(c.n))):null))),
+:e("div",{style:{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"0 10%"}},e("div",{style:{textAlign:"center"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(28px,7.6vw,42px)",letterSpacing:"0.16em",color:"#E4E3E0",lineHeight:1.1}},lang==="en"?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:17,color:"#9A958F",marginTop:8}},lang==="en"?"(with coffee)":"(con il caffè)")),e("div",{style:{width:36,height:1,background:"#6E6A66"}}),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:17,color:"#9A958F",textAlign:"center",lineHeight:1.5}},lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti")),e("span",{className:"caf-velina"}),bollo(c,per>1||(carFermo&&i===carI))),
+per>1?e("div",{style:{padding:"12px 14px 4px"}},e("div",{style:{fontFamily:"inherit",fontSize:21,fontWeight:700,color:T.text,lineHeight:1.2}},c.name),rigaTx(c)?e("div",{style:{fontSize:15,color:T.textSec,marginTop:2}},rigaTx(c)):null):null))),
 freccia(-1),freccia(1),
 per===1?e("div",{ref:rulRef,className:"caf-rul","data-righello":"1",style:{display:"flex",alignItems:"baseline",gap:24,overflowX:"auto",whiteSpace:"nowrap",padding:"14px 0 2px"}},
 e("span",{style:{flex:"0 0 40%"}}),
 CAR.map((c,i)=>e("button",{key:c.id,onClick:()=>{if(i===carI)apriMetodo(c.id);else carGo(i);},style:{flex:"0 0 auto",background:"none",border:"none",padding:"8px 0",minHeight:44,minWidth:44,cursor:"pointer",fontFamily:"inherit",fontSize:i===carI?23:17,fontWeight:i===carI?700:500,color:i===carI?T.text:T.textDim,transition:"font-size .25s, color .25s"}},c.name)),
 e("span",{style:{flex:"0 0 40%"}})):null,
-per===1?e("div",{style:{textAlign:"center",fontSize:15,color:T.textSec,padding:"0 0 4px"}},CAR[carI]?((CAR[carI].id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0])+" · ":"")+nRic(CAR[carI].n)):""):null);})(),
+per===1?e("div",{style:{textAlign:"center",fontSize:15,lineHeight:"20px",minHeight:20,color:T.textSec,padding:"0 0 4px"}},CAR[carI]?rigaTx(CAR[carI]):""):null);})(),
 e("div",{style:{padding:"10px 16px 2px"}},(()=>{const som=cafSommario(caf,lang);return e("div",{...KB,"data-tuo-caffe":"1",onClick:()=>setView("advisor"),style:{...S.cd,padding:16,border:"1.5px solid "+T.accent,display:"flex",alignItems:"center",gap:14,marginBottom:0}},
 e("button",{onClick:ev=>{ev.stopPropagation();cafScan();},"aria-label":lang==="en"?"Photograph the label":"Fotografa l'etichetta","data-scatta":"1",className:"caf-scatta",style:{width:54,height:54,borderRadius:"50%",border:"none",background:T.fill,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,cursor:"pointer",padding:0}},e("svg",{width:26,height:26,viewBox:"0 0 24 24",fill:"none",stroke:T.onFill,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5}))),
 e("div",{style:{minWidth:0,flex:1}},e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.text}},lang==="en"?"Your coffee":"Il tuo caffè"),
