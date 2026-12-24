@@ -17,7 +17,7 @@ for m in $MIS; do
   xcrun simctl terminate "$U" $ID 2>/dev/null; xcrun simctl uninstall "$U" $ID 2>/dev/null
   xcrun simctl install "$U" "$APP"; xcrun simctl launch "$U" $ID
   C=$(xcrun simctl get_app_container "$U" $ID data)
-  for i in $(seq 1 110); do [ -f "$C/Documents/fine.txt" ] && break; sleep 3; done
+  for i in $(seq 1 170); do [ -f "$C/Documents/fine.txt" ] && break; sleep 3; done
   cp "$C"/Documents/*.* "$D"/; xcrun simctl io "$U" screenshot "$D/schermo.png"; cat "$D/misure.txt"
 done
 exit 0
