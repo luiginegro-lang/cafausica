@@ -1703,7 +1703,10 @@ i===N-1?e("button",{onClick:leggi,"data-schede-leggi":"1",style:{display:"block"
 
 // ===== I GESTI: guida animata per chi usa un metodo per la prima volta (disegni in gesti.js) =====
 // Ogni gesto si ripete due volte e poi si ferma; un tocco sul disegno lo mette in pausa o lo fa ripartire.
-function GestiView({metodo,nome,riga,lang,scuro,onEsci}){
+function GestiMini({metodo,scuro}){const ref=useRef(null);useEffect(()=>{const k=ref.current;if(!k||!window.GESTI)return;const px=Math.round(84*Math.min(3,window.devicePixelRatio||1));k.width=px;k.height=Math.round(px*250/240);const P=GESTI.passi(metodo,false);const still=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);let i=Math.min(3,P.length-1),t0=0,raf=0,ult=0,giri=0,fine=false;const g=k.getContext("2d");
+const f=n=>{if(!t0)t0=n;if(n-ult<30&&!still){raf=requestAnimationFrame(f);return;}ult=n;let t=(n-t0)/1000;if(t>P[i].d){giri++;if(giri>P.length){fine=true;t=P[i].d*.55;}else{i=(i+1)%P.length;t0=n;t=0;}}try{GESTI.disegna(g,px,metodo,i,still?P[i].d*.55:t,{chiaro:!scuro});}catch(x){return;}if(!still&&!fine)raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);return()=>cancelAnimationFrame(raf);},[metodo,scuro]);
+return e("canvas",{ref,"aria-hidden":"true",style:{width:84,height:88,flexShrink:0,display:"block",borderRadius:10}});}
+function GestiView({metodo,nome,riga,lang,scuro,onEsci,onFine}){
 const still=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);const en=lang==="en";const passi=GESTI.passi(metodo,en);const N=passi.length;
 const[i,setI]=useState(0);const[run,setRun]=useState(false);const[fine,setFine]=useState(false);
 const cv=useRef(null),box=useRef(null),st=useRef({acc:0,px:0}),tocco=useRef(null);
@@ -1730,7 +1733,7 @@ const fr=(p)=>e("svg",{width:30,height:30,viewBox:"0 0 30 30",fill:"none",stroke
 const ultimo=i===N-1;
 return e("div",{"data-gesti":metodo,style:{position:"fixed",inset:0,zIndex:40,background:T.bg,color:T.text,display:"flex",flexDirection:"column",padding:"env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)",boxSizing:"border-box"}},
 e("div",{style:{display:"flex",alignItems:"center",gap:4,padding:"6px 16px 0 6px",flexShrink:0}},
-e("button",{onClick:onEsci,"data-back":"1","aria-label":en?"Back to the recipe":"Torna alla ricetta",style:{...btn,color:T.accent}},fr("M19 5 9 15l10 10")),
+e("button",{onClick:onEsci,"data-back":"1","aria-label":en?"Back":"Indietro",style:{...btn,color:T.accent}},fr("M19 5 9 15l10 10")),
 e("div",{style:{fontSize:17,color:T.textSec,flex:1,minWidth:0}},e("b",{style:{color:T.text}},nome)," · "+riga),
 e("div",{"data-gesti-n":"1",style:{fontSize:17,color:T.textSec,whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums"}},(i+1)+(en?" of ":" di ")+N)),
 e("div",{style:{flex:1,minHeight:0,display:"flex",flexDirection:largo?"row":"column",width:"100%",maxWidth:largo?1080:640,margin:"0 auto"}},
@@ -1745,7 +1748,7 @@ e("p",{style:{fontSize:largo&&!basso?21:19,lineHeight:1.45,margin:0,color:T.text
 e("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",margin:largo?"20px -10px 0":"2px -10px 6px"}},
 e("button",{onClick:()=>vai(i-1),disabled:i===0,"data-gesti-prec":"1","aria-label":en?"Previous step":"Passaggio precedente",style:{...btn,opacity:i===0?0.25:1}},fr("M19 5 9 15l10 10")),
 e("button",{onClick:tocca,"data-gesti-re":"1",style:{...btn,color:T.accent}},run?(en?"Pause":"Pausa"):fine||(still&&!st.current.acc)?(en?"Watch again":"Rivedi il gesto"):(en?"Resume":"Riprendi")),
-ultimo?e("button",{onClick:onEsci,"data-gesti-fine":"1",style:{...btn,color:T.accent}},en?"To the recipe":"Alla ricetta")
+ultimo?e("button",{onClick:onFine||onEsci,"data-gesti-fine":"1",style:{...btn,color:T.accent}},en?"To the recipe":"Alla ricetta")
 :e("button",{onClick:()=>vai(i+1),"data-gesti-succ":"1","aria-label":en?"Next step":"Passaggio successivo",style:btn},fr("m11 5 10 10-10 10"))))));
 }
 
@@ -2101,7 +2104,7 @@ CAR.map((c,i)=>e("button",{key:c.id,onClick:()=>{if(i===carI)apriMetodo(c.id);el
 e("span",{style:{flex:"0 0 40%"}})):null,
 per===1?e("div",{style:{textAlign:"center",fontSize:15,lineHeight:"20px",minHeight:20,color:T.textSec,padding:"0 0 4px"}},CAR[carI]?rigaTx(CAR[carI]):""):null);})(),
 e("div",{style:{padding:"4px 16px 6px"}},(()=>{const som=cafSommario(caf,lang);return e("div",{...KB,"data-tuo-caffe":"1",onClick:()=>setView("advisor"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
-e("div",{style:{minWidth:0}},e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},lang==="en"?"Your coffee":"Il tuo caffè"),e("div",{style:{fontSize:16,color:T.textSec}},som||(lang==="en"?"From the label to the recipe":"Dall'etichetta alla ricetta"))),
+e("div",{style:{minWidth:0}},e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},lang==="en"?"What coffee do you have?":"Che caffè hai?"),e("div",{style:{fontSize:16,color:T.textSec}},som||(lang==="en"?"From the label to the recipe":"Dall'etichetta alla ricetta"))),
 e("div",{style:{marginLeft:"auto",flexShrink:0}},ICO.right(16)));})()),
 e(InstallaCard,{lang,place:"home"}),
 e("div",{style:wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",alignItems:"start",paddingTop:8}:null},
@@ -2222,7 +2225,7 @@ if(caf.tostatura){const q=CAF_TOSTATURE.find(x=>x[0]===caf.tostatura);if(q)descr
 if(giorni!==null&&giorni>=0)descr.push(giorni+(en?" days from roast":" giorni dalla tostatura"));
 const primo=lista[0];const ad1=primo?cafAggiusta(caf,primo,lang):null;
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},(en?"Your coffee":"Il tuo caffè"))),
+e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},(en?"What coffee do you have?":"Che caffè hai?"))),
 e("div",{style:{padding:20}},
 e("div",{style:{fontSize:17,color:T.textSec,lineHeight:1.5,marginBottom:12}},(en?"Photograph the label, or type the coffee you have at home.":"Fotografa l'etichetta, oppure scrivi il caffè che hai in casa.")),
 e("button",{onClick:cafScan,style:{...S.bt(T.fill,T.onFill),marginBottom:8,display:"flex",alignItems:"center",justifyContent:"center",gap:10}},e("svg",{width:24,height:24,viewBox:"0 0 24 24",fill:"none",stroke:T.onFill,strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:"M4 8h3l2-3h6l2 3h3v11H4z"}),e("circle",{cx:12,cy:13,r:3.5})),en?"Photograph the label":"Fotografa l'etichetta"),
@@ -2277,8 +2280,10 @@ e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"start"
 isRiti&&e("div",{style:{fontSize:16,color:T.textDim,fontWeight:700,marginBottom:4}},mObj(r.method)?.name),e("div",{style:{fontSize:TF.bMd(),color:T.textSec,marginBottom:8,lineHeight:1.5}},(en?enDesc(r):itTesto(r.description))),
 e("div",{style:{display:"flex",gap:14,flexWrap:"wrap",fontSize:16,color:T.textDim,alignItems:"center"}},e("span",null,r.baseCoffee+"g"),e("span",null,r.baseWater+"ml"),e("span",null,r.temperature>0?r.temperature+"°C":(en?"Cold":"Fredda")),e("span",null,r.rito?(en?"no timer":"senza timer"):"~"+fmt(tTime(r))),
 r.custom&&e("button",{onClick:ev=>{ev.stopPropagation();setSelR(r);initForm(r);setView("editrecipe");},style:{marginLeft:"auto",fontSize:16,color:T.accent,fontWeight:700,background:"none",border:"1px solid "+T.accent+"66",padding:"4px 12px",borderRadius:8,cursor:"pointer"}},(en?"\u270E Edit":"\u270E Modifica"))));
+const st=!isRiti&&window.GESTI&&GESTI.ha(selM)?ALL_R.find(r=>r.id===STARTER[selM]):null;
+const comeSiFa=st?e("button",{onClick:()=>{setSelR(st);setCc(st.baseCoffee);setFromAdv(false);setView("gesti");},"data-mai-fatto":"1",style:{...S.cd,display:"flex",alignItems:"center",gap:14,width:"100%",textAlign:"left",padding:"10px 16px 10px 10px",cursor:"pointer",fontFamily:"inherit",color:T.text,boxSizing:"border-box"}},e(GestiMini,{metodo:selM,scuro:dm==="dark"}),e("span",{style:{minWidth:0,flex:1}},e("span",{style:{display:"block",fontWeight:700,fontSize:TF.md(),lineHeight:1.25}},en?"How it's made":"Come si fa"),e("span",{style:{display:"block",fontSize:16,color:T.textSec,marginTop:3}},GESTI.passi(selM,en).length+(en?" drawn steps":" gesti disegnati"))),ICO.right(16)):null;
 const lista=e("div",{style:{padding:wide?"4px 0 20px":"16px 20px 20px"}},
-prime.map(scheda),
+comeSiFa,prime.map(scheda),
 altre.length>0&&!vediAltre&&e("button",{onClick:()=>setAltreAperte(true),"data-altre":"1",style:{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",padding:"16px 18px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,fontWeight:600,cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box",marginBottom:12}},e("span",null,(en?"Other recipes":"Altre ricette")+" ("+altre.length+")"),ICO.right(16)),
 vediAltre&&altre.length>0&&e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,margin:"14px 2px 10px"}},en?"Other recipes":"Altre ricette"),
 vediAltre&&altre.map(scheda));
@@ -2291,12 +2296,12 @@ e("div",{style:{position:"sticky",top:76}},quadro,testa),lista)
 :e("div",null,quadro,testa,lista));}
 
 // RECIPE
-// I GESTI: si aprono dalla ricetta «per cominciare» e riportano lì
+// I GESTI: si aprono dalla pagina del metodo («Come si fa») e riportano lì
 if(view==="gesti"&&selR&&window.GESTI&&GESTI.ha(selR.method)){const en=lang==="en";
-return e(GestiView,{key:selR.method,metodo:selR.method,nome:mObj(selR.method).name,riga:selR.baseCoffee+" g · "+selR.baseWater+(en?" g of water":" g d’acqua"),lang:lang,scuro:dm==="dark",onEsci:()=>{setView("recipe");}});}
+return e(GestiView,{key:selR.method,metodo:selR.method,nome:mObj(selR.method).name,riga:selR.baseCoffee+" g · "+selR.baseWater+(en?" g of water":" g d’acqua"),lang:lang,scuro:dm==="dark",onEsci:()=>{setView("method");},onFine:()=>{setView("recipe");}});}
 
 if(view==="recipe"&&selR){const sc=gS();if(!sc)return null;const pIT=passiIT(sc);const rliv=sc.rito?0:ritiroLivello(selR.id);const rn=ritiroConta(selR.id);const ren=lang==="en";const ricBtn={...S.cd,display:"block",width:"100%",textAlign:"center",background:T.surfaceHi,border:"1px dashed "+T.accentDim,color:T.textSec,fontSize:17,lineHeight:1.5,padding:"18px 16px",cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box"};const mo=mObj(sc.method);let cW=0;const sbtn=e("button",{onClick:start,style:{...S.bt(T.fill,T.onFill),letterSpacing:0.5,width:"100%"}},e("span",{style:{display:"flex",alignItems:"center",justifyContent:"center",gap:10}},ICO.play(16,T.onFill),(lang==="en"?" Start":" Inizia")));
-const gbtn=(window.GESTI&&STARTER[selR.method]===selR.id&&GESTI.ha(selR.method))?e("button",{onClick:()=>setView("gesti"),"data-mai-fatto":"1",style:{display:"block",width:"100%",marginTop:10,minHeight:52,padding:"12px 16px",borderRadius:16,border:"1.5px solid "+T.accent,background:"none",color:T.accent,fontSize:18,fontWeight:600,lineHeight:1.3,cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box"}},ren?"Never made it? Watch the steps":"Mai fatto prima? Guarda i gesti"):null;
+const gbtn=null;
 return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:()=>setView(fromAdv?"advisor":"method"),style:S.ibBack,"aria-label":(lang==="en"?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md(),flex:1}},rName(sc,lang))),
 !wide&&e("div",{style:{padding:"12px 20px 0"}},sbtn,gbtn),
