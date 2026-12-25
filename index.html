@@ -1752,6 +1752,40 @@ ultimo?e("button",{onClick:onFine||onEsci,"data-gesti-fine":"1",style:{...btn,co
 :e("button",{onClick:()=>vai(i+1),"data-gesti-succ":"1","aria-label":en?"Next step":"Passaggio successivo",style:btn},fr("m11 5 10 10-10 10"))))));
 }
 
+// ===== I LUOGHI: tre punti di San Cesario di Lecce che riconoscono chi arriva. Il confronto avviene sul telefono: la posizione non esce e non viene salvata. =====
+const LUOGHI=[{k:"lu",lat:40.2997626,lon:18.1615093,r:60},{k:"lac",lat:40.3063971,lon:18.1739372,r:150},{k:"casa",lat:40.3062095,lon:18.1662979,r:80}];
+const luoghiOk=()=>{try{return !NATIVE&&"geolocation" in navigator&&window.isSecureContext;}catch(x){return false;}};
+const metri=(a,b,L)=>{const q=Math.PI/180,x=(L.lon-b)*q*Math.cos((L.lat+a)/2*q),y=(L.lat-a)*q;return 6371000*Math.sqrt(x*x+y*y);};
+const dove=(si,no)=>{try{navigator.geolocation.getCurrentPosition(p=>si(p.coords),x=>no&&no(x),{enableHighAccuracy:true,timeout:20000,maximumAge:30000});}catch(x){no&&no(x);}};
+// dove sei? il nome del luogo, null se sei altrove, undefined se il telefono non è abbastanza preciso
+const luogoDi=c=>{const v=LUOGHI.map(L=>({L,d:metri(c.latitude,c.longitude,L)})).sort((a,b)=>a.d-b.d)[0],a=c.accuracy||0;if(v.d<=v.L.r+Math.min(a,40)&&a<=150)return v.L.k;return v.d>v.L.r+a+60?null:undefined;};
+// ciò che accade: nessun messaggio, nessun gesto richiesto; un tocco riporta subito l'app
+let APPARE=null;
+const apparizione=(k,en)=>{const root=document.querySelector("[data-home]");if(!root||APPARE)return false;
+const q="img[src*='metodi/']",parti=[],figure=[...root.querySelectorAll(q)];const cerca=n=>{[...n.children].forEach(x=>{if(x.matches(q))return;if(x.querySelector(q))cerca(x);else parti.push(x);});};cerca(root);
+const velo=document.createElement("div");velo.setAttribute("data-apparizione",k);velo.setAttribute("aria-live","polite");
+velo.style.cssText="position:fixed;inset:0;z-index:35;display:grid;place-items:center;text-align:center;padding:24px;font:italic 400 34px/1.2 'Literata',Georgia,serif;color:"+T.text+";background:"+(k==="casa"?"#FFFFFF":"transparent")+";opacity:"+(k==="casa"?"0":"1")+";transition:opacity 3.4s ease-in-out;touch-action:none;cursor:default";
+const par=document.createElement("span");par.style.cssText="opacity:0;transition:opacity 2.4s";velo.appendChild(par);document.body.appendChild(velo);
+const tutti=k==="lac"?parti:k==="lu"?parti.concat(figure,[...root.querySelectorAll(".caf-quadro")]):[];const T0=[];const dopo=(t,f)=>T0.push(setTimeout(f,t));
+const metti=(v,t)=>tutti.forEach(x=>{x.style.setProperty("transition","opacity "+t+"s ease-in-out","important");x.style.setProperty("opacity",v,"important");});
+const pulisci=()=>{tutti.forEach(x=>{x.style.removeProperty("transition");x.style.removeProperty("opacity");});velo.remove();APPARE=null;document.removeEventListener("visibilitychange",via);};
+const fine=t=>{T0.forEach(clearTimeout);T0.length=0;if(t>1)velo.style.pointerEvents="none";velo.style.transitionDuration=t+"s";par.style.transitionDuration=Math.min(t,.4)+"s";par.style.opacity=0;if(k==="casa")velo.style.opacity=0;metti("1",t);setTimeout(pulisci,t*1000+80);};
+const via=()=>{if(document.visibilityState==="hidden")fine(.05);};document.addEventListener("visibilitychange",via);
+velo.addEventListener("click",ev=>{ev.preventDefault();ev.stopPropagation();fine(.35);});
+APPARE=k;tutti.forEach(x=>x.style.setProperty("opacity","1","important"));void root.offsetWidth;
+if(k==="lac"){metti("0",3);dopo(9000,()=>fine(3));}
+else if(k==="lu"){metti("0",3.6);dopo(4800,()=>{par.textContent=en?"It exists.":"Esiste.";void par.offsetWidth;par.style.opacity=1;});dopo(9400,()=>{par.style.opacity=0;});dopo(12600,()=>fine(3));}
+else{velo.style.opacity=1;dopo(6200,()=>fine(3.4));}
+return true;};
+// una volta per ogni arrivo: si riarma quando te ne vai, o dopo dodici ore
+const controllaLuoghi=(en,vivo)=>{if(!LS.get("caf-luoghi")||!luoghiOk())return;dove(c=>{const k=luogoDi(c),u=LS.get("caf-luogo");if(k===undefined)return;if(k===null){if(u)LS.set("caf-luogo",null);return;}
+if(u&&u.k===k&&Date.now()-u.t<12*3600*1000)return;if(vivo()&&apparizione(k,en))LS.set("caf-luogo",{k:k,t:Date.now()});});};
+function LuoghiRiga({lang}){const en=lang==="en";const[on,setOn]=useState(()=>!!LS.get("caf-luoghi"));const[no,setNo]=useState(false);const[att,setAtt]=useState(false);if(!luoghiOk())return null;
+const cambia=()=>{setNo(false);if(on){LS.set("caf-luoghi",false);LS.set("caf-luogo",null);setOn(false);return;}setAtt(true);dove(()=>{setAtt(false);LS.set("caf-luoghi",true);setOn(true);},x=>{setAtt(false);if(x&&x.code===1)setNo(true);else{LS.set("caf-luoghi",true);setOn(true);}});};
+return e("div",{"data-luoghi":"1",style:{margin:"0 0 22px",padding:"16px 0 0",borderTop:"1px solid "+T.border,display:"flex",flexWrap:"wrap",alignItems:"center",gap:"12px 16px"}},
+e("div",{style:{flex:"1 1 220px",minWidth:0}},e("div",{style:{fontSize:19,lineHeight:1.5,fontFamily:"'Literata',Georgia,serif",color:T.text}},en?"Three places in San Cesario di Lecce recognise those who arrive.":"Tre luoghi, a San Cesario di Lecce, riconoscono chi arriva."),e("div",{role:no?"alert":undefined,style:{fontSize:16,lineHeight:1.45,color:T.textSec,marginTop:4}},no?(en?"The phone said no. You can allow location in its settings.":"Il telefono ha detto di no. Puoi consentire la posizione dalle sue impostazioni."):(en?"Your position stays on the phone.":"La posizione resta sul telefono."))),
+e("button",{onClick:cambia,disabled:att,role:"switch","aria-checked":on,"aria-label":en?"Let the places recognise me":"Lascia che i luoghi mi riconoscano",style:{width:64,height:44,border:"none",background:"none",padding:0,cursor:"pointer",flexShrink:0,opacity:att?.5:1}},e("span",{style:{display:"block",width:60,height:34,borderRadius:17,border:"2px solid "+(on?T.fill:T.textDim),background:on?T.fill:"transparent",boxSizing:"border-box",position:"relative",transition:"background .2s"}},e("span",{style:{position:"absolute",top:4,left:on?30:4,width:22,height:22,borderRadius:11,background:on?T.onFill:T.textDim,transition:"left .2s"}}))));}
+
 // ===== IL CAFFÈ DEI MORTI: un rito con due caffè. Comincia al buio e finisce di giorno; niente timer, niente diario, nessun nome conservato. =====
 const MORTI_P=(en,alc,casa)=>[
 {k:"tavola",d:7,t:en?"Lay the table for one more":"Apparecchia per uno in più",s:en?"A cup each, and one for the person who is absent. Light a candle: outside it is still dark.":"Una tazza a testa e una per chi manca. Accendi una candela: fuori è ancora buio."},
@@ -1839,6 +1873,8 @@ const[ingresso,setIngresso]=useState(()=>sogliaDovuta());
 useEffect(()=>{let t=0;const su=()=>{clearTimeout(t);setIngresso(true);};const giu=()=>{t=setTimeout(()=>setIngresso(false),650);};const v=()=>{if(document.visibilityState==="visible"&&sogliaDovuta())su();};
 window.addEventListener("caf-soglia",su);window.addEventListener("caf-entrato",giu);document.addEventListener("visibilitychange",v);
 return()=>{clearTimeout(t);window.removeEventListener("caf-soglia",su);window.removeEventListener("caf-entrato",giu);document.removeEventListener("visibilitychange",v);};},[]);
+// i luoghi: si controlla quando la home è davanti agli occhi, dopo l'ingresso e il benvenuto
+useEffect(()=>{if(view!=="home"||ingresso||benv)return;let vivo=true;const ok=()=>vivo&&viewNow.current==="home"&&document.visibilityState==="visible";const va=()=>{if(document.visibilityState==="visible")controllaLuoghi(lang==="en",ok);};const t=setTimeout(va,900);document.addEventListener("visibilitychange",va);return()=>{vivo=false;clearTimeout(t);document.removeEventListener("visibilitychange",va);};},[view,ingresso,benv,lang]);
 const[avviso,setAvviso]=useState("");
 useEffect(()=>{if(!avviso)return;const t=setTimeout(()=>setAvviso(""),5200);return()=>clearTimeout(t);},[avviso]);
 useEffect(()=>{if(view!=="home")return;const sc=carRef.current;if(!sc||!sc.firstChild)return;sc.scrollLeft=carI*sc.firstChild.getBoundingClientRect().width;},[view,wsz.w,wsz.h]);
@@ -2132,7 +2168,7 @@ const rigaTx=c=>c.id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0]):c.n===null?(l
 const apriMetodo=id=>{LS.set("caf-aperto",1);if(id==="__assaggio"){setAsI(-1);setAsParola("");setView("assaggio");return;}setSelM(id);setView("method");try{window.scrollTo(0,0);}catch(x){}};
 
 // HOME
-if(view==="home")return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
+if(view==="home")return e("div",{"data-home":"1",style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:{padding:"22px 20px 6px"}},
 e("div",{style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12,flexWrap:"wrap"}},
 e("div",{style:{minWidth:0}},
@@ -2624,6 +2660,7 @@ e("div",{style:{padding:"8px 22px 0"}},
 P.map((t,i)=>e("p",{key:i,style:{fontSize:19,lineHeight:1.65,color:i===0?T.text:T.textSec,fontFamily:"'Literata',Georgia,serif",margin:"0 0 18px"}},t)),
 e("div",{"data-righe":"1",style:{margin:"6px 0 22px",padding:"16px 0 4px",borderTop:"1px solid "+T.border}},(en?["It is for making coffee. The rest comes with practice.","It works offline and without an account: what you write stays on your phone, except the sip, if you choose to send it.","No notifications calling you back, no scores, no rankings.","Taste is found together: a word becomes everyone's when others find it in the cup.","Some parts serve no purpose. That is deliberate."]:["Serve a fare il caffè. Il resto arriva con la pratica.","Funziona senza rete e senza account: quello che scrivi resta sul tuo telefono, tranne il sorso, se scegli di inviarlo.","Niente notifiche che richiamano, punteggi o classifiche.","Il gusto si trova insieme: una parola diventa di tutti quando altri la ritrovano nella tazza.","Alcune parti non servono a niente. È voluto."]).map((r,i)=>e("div",{key:i,style:{fontSize:17,lineHeight:1.55,color:T.text,margin:"0 0 10px"}},r))),
 e("div",{"data-dedica":"1",style:{fontSize:16,lineHeight:1.6,color:T.textSec,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",margin:"0 0 22px"}},en?"The word to look for in the cup, and the question that comes before the answer, grow out of Kenneth Liberman's research on coffee tasters and on the debates of Tibetan monks. To Kenneth, a friend to whom the whole coffee community owes a great deal.":"La parola da cercare nella tazza e la domanda che viene prima della risposta nascono dalle ricerche di Kenneth Liberman su chi assaggia il caffè e sui dibattiti dei monaci tibetani. A Kenneth, amico a cui tutta la comunità del caffè deve molto."),
+e(LuoghiRiga,{lang}),
 e(InstallaCard,{lang,place:"cafausica"}),
 e("div",{style:{margin:"8px 0 22px"}},
 e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default",background:"linear-gradient(135deg,"+T.surface+" 0%,"+T.surfaceHi+" 100%)",border:"1px solid "+T.red+"44"}},
