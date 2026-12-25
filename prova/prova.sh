@@ -1,7 +1,7 @@
 APP=/tmp/sim/Debug-iphonesimulator/Cafausica.app
 ID=it.lucafausu.cafausica
 [ -d "$APP" ] || { echo "app non compilata"; exit 1; }
-MIS="extra-extra-large large"
+MIS="extra-extra-large"
 [ "$1" = forzata ] && MIS="large"
 [ "$1" = vecchia ] && MIS="large extra-extra-large"
 RT=$(xcrun simctl list runtimes | grep iOS | tail -1 | grep -oE "com\.apple\.CoreSimulator\.SimRuntime\.iOS[-0-9]+"); echo "runtime $RT"
