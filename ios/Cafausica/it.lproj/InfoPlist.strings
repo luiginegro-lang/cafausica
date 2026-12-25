@@ -1,2 +1,3 @@
 /* Testi di sistema in italiano */
 "NSCameraUsageDescription" = "La fotocamera serve a leggere l'etichetta del caffè per proporti la ricetta adatta. La foto resta sul telefono: non viene salvata né inviata.";
+"NSLocationWhenInUseUsageDescription" = "La posizione serve a riconoscere il tuo arrivo in tre luoghi di San Cesario di Lecce. Viene letta solo con l'app aperta e resta sul telefono.";
