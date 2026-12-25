@@ -1,2 +1,3 @@
 /* System texts in English */
 "NSCameraUsageDescription" = "The camera reads your coffee label to suggest the right recipe. The photo stays on your phone: it is neither saved nor sent.";
+"NSLocationWhenInUseUsageDescription" = "Your location is used to recognise your arrival in three places in San Cesario di Lecce. It is read only while the app is open and stays on your phone.";

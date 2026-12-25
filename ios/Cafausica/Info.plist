@@ -13,6 +13,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>La fotocamera serve a leggere l'etichetta del caffè per proporti la ricetta adatta. La foto resta sul telefono: non viene salvata né inviata.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>La posizione serve a riconoscere il tuo arrivo in tre luoghi di San Cesario di Lecce. Viene letta solo con l'app aperta e resta sul telefono.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

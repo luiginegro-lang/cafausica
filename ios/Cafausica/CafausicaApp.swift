@@ -7,6 +7,7 @@ import AudioToolbox
 import PhotosUI
 import Vision
 import ActivityKit
+import CoreLocation
 
 // The Cafausica Brew Guide — contenitore iOS.
 // L'app web completa sta nella cartella "web" dentro l'app e funziona anche senza rete.
@@ -173,7 +174,7 @@ func recognizeLabelText(cgImage: CGImage, orientation: CGImagePropertyOrientatio
 
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate,
                                UIImagePickerControllerDelegate, UINavigationControllerDelegate, PHPickerViewControllerDelegate,
-                               UIGestureRecognizerDelegate {
+                               UIGestureRecognizerDelegate, CLLocationManagerDelegate {
     private var webView: WKWebView!
     private var notificationGeneration = 0
     private var players: [AVAudioPlayer] = []
@@ -181,6 +182,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private var audioReady = false
     private var scanLang = "it"
     private var scanOverlay: UIView?
+    private var posizioneAttesa = false
+    private lazy var posizione: CLLocationManager = {
+        let manager = CLLocationManager()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        return manager
+    }()
     private lazy var readerDelegate = ReaderNavigationDelegate()
     private let webRoot = Bundle.main.resourceURL!.appendingPathComponent("web")
     private var prefersEnglish: Bool {
@@ -200,7 +208,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let deviceLanguage = (Locale.preferredLanguages.first ?? "it")
             .replacingOccurrences(of: "\"", with: "")
             .replacingOccurrences(of: "\\", with: "")
-        let languageScript = WKUserScript(source: "window.CAF_DEVICE_LANG=\"\(deviceLanguage)\";",
+        let languageScript = WKUserScript(source: "window.CAF_DEVICE_LANG=\"\(deviceLanguage)\";window.CAF_LUOGHI=1;",
                                           injectionTime: .atDocumentStart,
                                           forMainFrameOnly: true)
         config.userContentController.addUserScript(languageScript)
@@ -316,11 +324,62 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             view.window?.overrideUserInterfaceStyle = dark ? .dark : .light
         case "share":
             share(text: (body["text"] as? String) ?? "", file: body["file"] as? [String: Any])
+        case "where":
+            leggiPosizione(chiedi: (body["ask"] as? Bool) ?? false)
         case "scanLabel":
             startLabelScan(lang: (body["lang"] as? String) ?? "it")
         default:
             break
         }
+    }
+
+    // MARK: i luoghi
+    // Una sola lettura della posizione, con l'app aperta, e solo se chi usa l'app ha acceso i luoghi.
+    // Il confronto con i tre punti avviene nella pagina, sul telefono: qui non si salva e non si invia nulla.
+
+    private func leggiPosizione(chiedi: Bool) {
+        switch posizione.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways:
+            posizioneAttesa = true
+            posizione.requestLocation()
+        case .notDetermined:
+            if chiedi {
+                posizioneAttesa = true
+                posizione.requestWhenInUseAuthorization()
+            } else {
+                mandaPosizione("{code:1}")
+            }
+        default:
+            mandaPosizione("{code:1}")
+        }
+    }
+
+    private func mandaPosizione(_ risposta: String) {
+        posizioneAttesa = false
+        webView.evaluateJavaScript("window.cafDove && window.cafDove(\(risposta));", completionHandler: nil)
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        guard posizioneAttesa else { return }
+        switch manager.authorizationStatus {
+        case .notDetermined:
+            break
+        case .authorizedWhenInUse, .authorizedAlways:
+            manager.requestLocation()
+        default:
+            mandaPosizione("{code:1}")
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard posizioneAttesa, let ultima = locations.last else { return }
+        let c = ultima.coordinate
+        mandaPosizione("{latitude:\(c.latitude),longitude:\(c.longitude),accuracy:\(max(0, ultima.horizontalAccuracy))}")
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        guard posizioneAttesa else { return }
+        mandaPosizione("{code:2}")
     }
 
     // MARK: fotografa l'etichetta
