@@ -198,7 +198,7 @@ function kettle(x,y,on,end,front){filo(x,y+3,on,end,front);const s=KZ<1?.56:x>11
 function bollitore(s){g.save();g.scale(s,s);g.translate(-9.4,-32);g.c.fillStyle=PIENO;g.c.fill(pz('bollitore','corpo'));ink('bollitore',s);g.restore()}
 // brocca d'acqua fredda: versa da x,y
 function brocca(x,y,on,end,front){filo(x,y+2,on,end,front);
-  const p=()=>poly([[0,0],[40,2],[37,62],[4,62]],1);g.save();g.translate(x,y);g.rotate(-1.15);tube(()=>{g.beginPath();g.moveTo(40,12);g.bezierCurveTo(62,10,60,52,38,50)},ON,9);p();fl(PIENO);const o=ROT;ROT=-1.15;cont(p,12,18,20,H2O);ROT=o;p();st(ON);g.restore()}
+  const p=()=>cil(20.5,1,20.5,59,16.5,5),b=()=>{g.beginPath();g.ellipse(20.5,1,20.5,5.6,0,0,TAU)};g.save();g.translate(x,y);g.rotate(-1.15);tube(()=>{g.beginPath();g.moveTo(40,12);g.bezierCurveTo(62,10,60,52,38,50)},ON,9);p();fl(PIENO);const o=ROT;ROT=-1.15;cont(p,12,18,20,H2O);p();st(ON);b();fl(BUCO);cont(b,12,18,20,H2O);ROT=o;b();st(ON);g.restore()}
 function drops(t,rate,l,water,x=CX,top=DT,bot=JB,tp=JT){const end=mix(bot-2,tp,l);for(let i=0;i<2;i++){const k=(t*rate+i*.5)%1;goccia(x,top+3+(end-top-6)*k*k,.95,water?H2O[0]:COF[1])}}
 // ---------- vista dall'alto ----------
 const TX=196,TY=164,TR=37;
@@ -213,15 +213,17 @@ function alto({sp=null,ctr=0,bub=0,turn=null,t=0,cap=L('dall’alto','from above
   if(turn!==null)for(let i=0;i<2;i++){const a=turn+i*Math.PI,r=TR*.56,e=a+1.95;g.beginPath();g.arc(TX,TY,r,a,a+1.8);st('#FFFFFF',4.5);arrow(TX+Math.cos(e)*r,TY+Math.sin(e)*r,e+Math.PI/2,8,'#FFFFFF')}
   g.restore();txt(cap,TX,TY+TR+18,11.5,TESTO)}
 // ---------- piccoli oggetti ----------
+// tronco di cono con la base curva: x centro, y0/r0 in alto, y1/r1 in basso, e = quanto curva la base
+const cil=(x,y0,r0,y1,r1,e)=>{g.beginPath();g.moveTo(x-r0,y0);g.lineTo(x-r1,y1);g.ellipse(x,y1,r1,e,0,Math.PI,0,true);g.lineTo(x+r0,y0);g.closePath()};
 function dose(t,x,end,y=34){ // bicchierino che versa il macinato, da 0,4 a 2,8 s
   if(t>.4&&t<2.8)for(let i=0;i<12;i++){const k=(t*1.3+i*.137)%1;ell(x+10-k*10+Math.sin(i*7)*4,y+8+k*k*(end-y-8),1.7,1.7,COF[1])}
-  if(t<3.4){const o=ph(t,2.8,3.4);g.save();g.globalAlpha=1-o;g.translate(x+32+o*20,y);g.rotate(-1);pieno(()=>poly([[-14,-14],[-11,18],[13,18],[16,-14]],1));ell(1,-14,15,4.5,COF[0],ON,2.2);g.restore()}}
+  if(t<3.4){const o=ph(t,2.8,3.4);g.save();g.globalAlpha=1-o;g.translate(x+32+o*20,y);g.rotate(-1);pieno(()=>cil(1,-14,15,15.5,12,4));ell(1,-14,15,4.8,COF[0],ON,2.2);g.restore()}}
 function flame(x,on,t,y=236){ // fornello
-  if(on>.03)for(let i=-3;i<=3;i++){const h=(9+2*Math.sin(t*9+i*2))*on*(1-Math.abs(i)*.07);g.beginPath();g.moveTo(x+i*9-3.4,y-2);g.quadraticCurveTo(x+i*9-3.4,y-2-h*.6,x+i*9,y-2-h);g.quadraticCurveTo(x+i*9+3.4,y-2-h*.6,x+i*9+3.4,y-2);fl(FUOCO)}
-  pieno(()=>{g.beginPath();g.roundRect(x-42,y-1,84,6,3)},OFF,PIENO,2)}
+  pieno(()=>{g.beginPath();g.ellipse(x,y,42,5.2,0,Math.PI,TAU);g.lineTo(x+42,y+3.4);g.ellipse(x,y+3.4,42,5.2,0,0,Math.PI);g.closePath()},OFF,PIENO,2);arco(x,y,42,5.2,.06,Math.PI-.06,OFF,1.5);ell(x,y,31,3.3,null,OFF,1.1);
+  if(on>.03)for(let i=-3;i<=3;i++){const h=(9+2*Math.sin(t*9+i*2))*on*(1-Math.abs(i)*.07),Y=y+.6+3*Math.sqrt(1-Math.pow(i*9/31,2));g.beginPath();g.moveTo(x+i*9-3.4,Y);g.quadraticCurveTo(x+i*9-3.4,Y-h*.6,x+i*9,Y-h-1.5);g.quadraticCurveTo(x+i*9+3.4,Y-h*.6,x+i*9+3.4,Y);g.quadraticCurveTo(x+i*9,Y+1.6,x+i*9-3.4,Y);fl(FUOCO)}}
 function steam(x,y,t,k=1){if(k<.03)return;for(let i=0;i<3;i++){const p=(t*.45+i/3)%1,X=x+(i-1)*9,Y=y-p*30;g.globalAlpha=Math.sin(p*Math.PI)*.9*k;g.beginPath();g.moveTo(X,Y);g.bezierCurveTo(X+5,Y-5,X-5,Y-10,X,Y-15);st(ON,2)}g.globalAlpha=1}
 function spoon(x,y,a,c=ON){g.save();g.translate(x,y);g.rotate(a);tube(()=>{g.beginPath();g.moveTo(0,-4);g.lineTo(0,-72)},c,6.6);ell(0,4,7,10,PIENO,c);arco(0,4,4,6.6,-.9,1.2,c);g.restore()}
-function cup(x,l,y=236,k=COF,r=22){const p=()=>{g.beginPath();g.moveTo(x-r,y-25);g.quadraticCurveTo(x-r+1,y,x-r*.45,y);g.lineTo(x+r*.45,y);g.quadraticCurveTo(x+r-1,y,x+r,y-25);g.closePath()};
+function cup(x,l,y=236,k=COF,r=22){const p=()=>{g.beginPath();g.moveTo(x-r,y-25);g.quadraticCurveTo(x-r+1,y-3,x-r*.5,y-1.6);g.ellipse(x,y-1.6,r*.5,2.6,0,Math.PI,0,true);g.quadraticCurveTo(x+r-1,y-3,x+r,y-25);g.closePath()};
   tube(()=>{g.beginPath();g.moveTo(x+r-2,y-20);g.quadraticCurveTo(x+r+13,y-20,x+r-5,y-7)},ON,8);p();fl(PIENO);if(l>.02){const q=y-3-l*17;cont(p,x,q,r-1,k,0)}p();st(ON);ell(x,y-25,r,4,l>.8?k[1]:BUCO,ON,2.2)}
 // inclina un oggetto attorno al suo beccuccio e versa. f disegna l'oggetto con livello residuo r
 function versa(t,{t0=0,t1=6,tip,a=1,to=[64,118],k=COF,f,cupL=1,noCup,y1=236,dx=0}){
@@ -238,13 +240,13 @@ function mokaBase({w=0,c=ON,bed=0,fil=0,fy=0,k=H2O}){
   corpo('moka','mokabase');ell(120,150,29,4.6,BUCO,c);
   if(w>.01){const C=cava('moka','mokaB'),y=mix(210,175,w);riempi(C,y,k,0);pelo(C,y)}
   maschera('moka',Array.from({length:14},(_,i)=>[42.6+Math.cos(i/14*TAU)*5.6,128.5+Math.sin(i/14*TAU)*6]));
-  if(fil)at(0,fy,()=>{const im=()=>poly([[99,149],[102,164],[115.5,172],[117,203],[123,203],[124.5,172],[138,164],[141,149]],1);im();fl(PIENO);if(bed>.01){const q=()=>poly([[99,147],[102,164.5],[138,164.5],[141,147]],1);cont(q,120,164.5-bed*14,20,COF,0);granelli(q,100,165-bed*14,40,15,20)}im();st(c,1.9);ell(120,149.5,21,3.4,bed>.8?COF[1]:null,c,1.7)});
+  if(fil)at(0,fy,()=>{const im=()=>{poly([[99,149],[102,164],[115.5,172],[117,202]]);g.ellipse(120,202,3,1.5,0,Math.PI,0,true);g.lineTo(124.5,172);g.lineTo(138,164);g.lineTo(141,149);g.closePath()};im();fl(PIENO);if(bed>.01){const q=()=>poly([[99,147],[102,164.5],[138,164.5],[141,147]],1);cont(q,120,164.5-bed*14,20,COF,0);granelli(q,100,165-bed*14,40,15,20)}im();st(c,1.9);ell(120,149.5,21,3.4,bed>.8?COF[1]:null,c,1.7)});
   linea('moka','mokabase');arco(120,150,29,4.6,0,Math.PI,c,LINEA)}
 function mokaTop({l=0,c=ON,lid=1,flow=0,t=0}){ // lid 1 = aperto
   const chiusa=lid<.02,n=chiusa?'mokatop':'mokacorpo',C=cava('moka','mokaS');corpo('moka',n);
   if(!chiusa)pieno(()=>{g.beginPath();g.moveTo(75,75.5);g.quadraticCurveTo(100,70,122,70);g.quadraticCurveTo(146,71,160.5,77.5);g.quadraticCurveTo(142,82.5,120,83);g.quadraticCurveTo(100,83,75,75.5);g.closePath()},c,BUCO);
   if(l>.01){const y=mix(134,96,l);riempi(C,y,COF,0);pelo(C,y)}
-  if(l>.01||!chiusa)pieno(()=>poly([[116.6,135],[118,99],[122,99],[123.4,135]],1),c,PIENO,1.8);
+  if(l>.01||!chiusa){pieno(()=>poly([[116.6,135],[117.8,99],[122.2,99],[123.4,135]],1),c,PIENO,1.8);ell(120,99,2.4,1.2,BUCO,c,1.4)}
   if(flow)for(const s of[-1,1]){g.beginPath();g.moveTo(120+s*2,97);g.bezierCurveTo(120+s*8,92,120+s*9,101,120+s*8,mix(133,98,l));st(COF[1],3)}
   linea('moka',n);
   if(!chiusa){g.save();g.translate(160,79);g.rotate(2.3*lid);g.translate(-160,-79);corpo('moka','mokalid');linea('moka','mokalid');g.restore()}}
@@ -268,7 +270,7 @@ function apress({w=0,bed=0,pl=null,k=H2O,cap=0,paper=0,pp=0,c=ON}){
   if(w>.01)riempi(C,y,k);if(bed>.01){const q=fondo-bed*13;riempi(C,q,COF,0);g.save();poly(C,1);g.clip();granelli(()=>{g.beginPath();g.rect(97,q,46,30)},98,q,44,13,24);g.restore();pelo(C,q)}
   if(pl!==null){const S=113+(pl+2)*.706,T=S-64-13.6;
     g.save();g.beginPath();g.rect(90,-60,60,160.5);g.rect(98.6,100,42.8,80);g.clip();g.beginPath();g.rect(101.5,S-40,37,34);fl(PIENO);line([[101.6,S-37],[101.6,S-6]],c);line([[138.4,S-37],[138.4,S-6]],c);
-    pieno(()=>{g.beginPath();g.moveTo(103,S-9);g.lineTo(137,S-9);g.lineTo(141.6,S-4);g.lineTo(141.6,S+1);g.quadraticCurveTo(120,S+5,98.4,S+1);g.lineTo(98.4,S-4);g.closePath()},c,PIENO,1.8);g.restore();
+    pieno(()=>{g.beginPath();g.moveTo(103,S-10);g.quadraticCurveTo(120,S-5.5,137,S-10);g.lineTo(141.6,S-4);g.lineTo(141.6,S+1);g.quadraticCurveTo(120,S+5,98.4,S+1);g.lineTo(98.4,S-4);g.closePath()},c,PIENO,1.8);g.restore();
     at(0,T-53.8,()=>{corpo('ae','aestantuffo');linea('ae','aestantuffo')})}
   linea('ae','aecamera');arco(120,100,22,3.6,0,Math.PI,c,LINEA);
   at(0,cap,()=>{corpo('ae','aecap');if(cap>.5){pieno(()=>{g.beginPath();g.moveTo(97,189);g.lineTo(98,193);g.quadraticCurveTo(120,197,142,193);g.lineTo(143,189);g.closePath()},c);for(let i=0;i<9;i++)line([[101+i*4.8,191],[101+i*4.8,194]],c,1.3);ell(120,189,23,3.8,BUCO,c,1.9);for(let i=-2;i<3;i++)ell(120+i*7,189.4,1.4,.8,c)}else linea('ae','aecap')});
@@ -296,9 +298,11 @@ function cucc({w=0,l=0,flip=0,bed=0,fil=0,fy=0,topY=null,c=ON}){
   if(w>.01)liq(cuA,flip>.5?mix(136,84,w):mix(209,168,w)-Math.sin(A)*6,H2O);
   if(topY!==null)at(0,topY,()=>{tv('cuccB',0);if(l>.01)liq(cuB,mix(211,160,l),COF);tv('cuccB',1)});
   // filtro: scomparto del caffè in alto, sotto un tubo aperto
-  if(fil)giro(A,()=>at(0,fy,()=>{const s=()=>{g.beginPath();g.roundRect(99,140,42,23,2)};line([[99,162],[99,200]],c,1.7);line([[141,162],[141,200]],c,1.7);
-    s();fl(PIENO);if(bed>.01){g.save();s();g.clip();g.fillStyle=COF[0];g.fillRect(90,163-bed*20,60,30);g.restore();granelli(s,99,163-bed*20,42,20,30)}s();st(c,1.8);
-    g.setLineDash([.5,4.6]);line([[103,163],[137,163]],PIENO,2.4);g.setLineDash([])}));
+  if(fil)giro(A,()=>at(0,fy,()=>{const su=flip>.5,s=()=>{g.beginPath();g.moveTo(99,161);g.lineTo(99,142);g.ellipse(120,142,21,3.6,0,Math.PI,TAU);g.lineTo(141,161);g.ellipse(120,161,21,3.6,0,0,Math.PI);g.closePath()};line([[99,162],[99,199]],c,1.7);line([[141,162],[141,199]],c,1.7);
+    su?ell(120,199,21,3.6,null,c,1.5):arco(120,199,21,3.6,0,Math.PI,c,1.7);
+    s();fl(PIENO);if(bed>.01){const q=162-bed*20;g.save();s();g.clip();g.fillStyle=COF[0];g.fillRect(90,q,60,40);if(su){g.fillRect(90,130,60,40);ell(120,161,21,3.6,COF[1])}else ell(120,q,21,3.6,COF[1],ON,1.1);g.restore();granelli(s,99,q+3,42,18,30)}s();st(c,1.8);
+    su?arco(120,161,21,3.6,Math.PI,TAU,c,1.5):arco(120,142,21,3.6,0,Math.PI,c,1.5);
+    g.setLineDash([.5,4.6]);arco(120,161,21,3.6,su?Math.PI+.2:.2,su?TAU-.2:Math.PI-.2,PIENO,2.4);g.setLineDash([])}));
   fondo(1);tv('cuccA',1);giro(A,()=>{ell(143,157,2.2,2.2,BUCO,c,1.6);if(topY===null&&!fil)ell(120,141,30,4.8,BUCO,c)})}
 // ---------- ibrik (centro 104) ----------
 const ibP=()=>{g.beginPath();g.moveTo(80,118);g.quadraticCurveTo(86,140,70,176);g.quadraticCurveTo(62,204,80,209);g.quadraticCurveTo(104,215,128,209);g.quadraticCurveTo(146,204,138,176);g.quadraticCurveTo(122,140,128,118);g.closePath()};
@@ -422,7 +426,7 @@ const METODI=[
  {d:6,t:'Incastra sopra l’altra parte',s:'Va a testa in giù, con il beccuccio rivolto in basso. Poi fuoco medio.',f:t=>{flame(120,ph(t,3.4,4),t);const y=mix(-58,0,ph(t,.4,2.6));becco(0,y);cucc({w:1,fil:1,bed:1,topY:y})}},
  {d:6.5,t:'Aspetta il vapore',s:'Circa 5 minuti. Quando esce dal forellino l’acqua bolle: spegni.',f:t=>{const k=ph(t,2.4,3.4);flame(120,spegni(t,5.2,5.8),t);becco(0,0);cucc({w:1,fil:1,bed:1,topY:0});if(k>.02){g.globalAlpha=k;for(let i=0;i<3;i++){const p=(t*.7+i/3)%1;g.globalAlpha=k*Math.sin(p*Math.PI);g.beginPath();g.moveTo(152+p*22,157-p*6);g.bezierCurveTo(158+p*22,152-p*6,162+p*22,162-p*6,168+p*22,156-p*6);st(TESTO,2.8)}g.globalAlpha=1;occhio(143,157,t)}}},
  {d:5,t:'Capovolgi in un gesto solo',s:'Lontano dal fuoco, un canovaccio, una mano sopra e una sotto. Tienile strette insieme.',f:t=>{const k=ph(t,1,2.6);becco(k,0);cucc({w:1,fil:1,bed:1,topY:0,flip:k});if(k<.05||k>.98){}g.beginPath();g.arc(120,140,102,-.75,.55);st(k<1?ON:OFF,4);arrow(120+Math.cos(.62)*102,140+Math.sin(.62)*102,.62+Math.PI/2,9,k<1?ON:OFF)}},
- {d:9,t:'Lascia scendere',s:'Da 5 a 8 minuti. Un cono di carta sul beccuccio, il cuppetiello, trattiene l’aroma.',f:t=>{const k=ph(t,1.4,8.2);becco(1,0);cucc({w:1-k,l:k*.95,fil:1,bed:1,topY:0,flip:1});if(t<8.2)drops(t,1.4,k*.95,0,120,144,210,162);at(mix(-26,0,ph(t,.2,1.2)),mix(-26,0,ph(t,.2,1.2)),()=>{poly([[51,132],[61,158],[77,143]],1);fl(PIENO);st(ON,2.2)})}},
+ {d:9,t:'Lascia scendere',s:'Da 5 a 8 minuti. Un cono di carta sul beccuccio, il cuppetiello, trattiene l’aroma.',f:t=>{const k=ph(t,1.4,8.2);becco(1,0);cucc({w:1-k,l:k*.95,fil:1,bed:1,topY:0,flip:1});if(t<8.2)drops(t,1.4,k*.95,0,120,144,210,162);at(mix(-26,0,ph(t,.2,1.2)),mix(-26,0,ph(t,.2,1.2)),()=>{g.beginPath();g.moveTo(61,158);g.lineTo(51,132);g.lineTo(77,143);g.quadraticCurveTo(72.5,154.5,61,158);g.closePath();fl(PIENO);st(ON,2.2)})}},
  {d:6.5,t:'Togli la parte di sopra e servi',s:'Con il canovaccio: è ancora calda.',f:t=>{const o=ph(t,.1,1.1);if(t<1.3){at(0,-o*50,()=>{g.globalAlpha=1-ph(t,.5,1.1);cucc({fil:1,bed:1,flip:1});g.globalAlpha=1});becco(1,0);cuB1(.95)}else versa(t,{t0:1.3,t1:6.4,tip:[60,142],a:.8,to:[66,112],f:r=>{becco(1,0);cuB1(.95*r+.02)}})}}]},
 
 {id:'ibrik',n:'Ibrik',r:'7 g · 70 g d’acqua',p:[
@@ -435,7 +439,7 @@ const METODI=[
 
 {id:'jebena',n:'Jebena',r:'30 g · 330 g d’acqua',p:[
  {d:7,t:'Scalda 330 g d’acqua',s:'Nella jebena, a fuoco medio. È pronta quando dal collo sale il vapore, prima del bollore.',f:t=>{flame(116,1,t);steam(116,56,t,ph(t,3,4.2));jebena({w:1})}},
- {d:6,t:'Fuori dal fuoco, 30 g di caffè',s:'Macinato fine. Con un imbuto scende nel collo senza cadere fuori.',f:t=>{const b=ph(t,1,3.6);if(t>.4&&t<4)dose(t-.4,116,46,22);jebena({w:1,k:t>2.4?TE:H2O,bed:b,ring:1});if(t<5)at(0,-ph(t,4.2,5)*50,()=>{{const q=()=>poly([[98,40],[111,60],[111,76],[121,76],[121,60],[134,40]],1);q();fl(PIENO);q();st(ON)};ell(116,40,18,4,b>.05&&b<.98?COF[0]:BUCO,ON,2.6)})}},
+ {d:6,t:'Fuori dal fuoco, 30 g di caffè',s:'Macinato fine. Con un imbuto scende nel collo senza cadere fuori.',f:t=>{const b=ph(t,1,3.6);if(t>.4&&t<4)dose(t-.4,116,46,22);jebena({w:1,k:t>2.4?TE:H2O,bed:b,ring:1});if(t<5)at(0,-ph(t,4.2,5)*50,()=>{{const q=()=>{poly([[98,40],[111,60],[111,75]]);g.ellipse(116,75,5,1.8,0,Math.PI,0,true);g.lineTo(121,60);g.lineTo(134,40);g.closePath()};q();fl(PIENO);q();st(ON)};ell(116,40,18,4,b>.05&&b<.98?COF[0]:BUCO,ON,2.6)})}},
  {d:7,t:'Rimetti sul fuoco e guarda il collo',s:'Circa un minuto e mezzo. Appena salgono vapore e schiuma, togli: non deve bollire.',f:t=>{const f=ph(t,1,4.2)-ph(t,5.4,6.8)*.9,o=ph(t,4.3,5.1);flame(116,1-ph(t,5,5.5),t);steam(116,56,t,ph(t,3,4)-ph(t,5.4,6.4));at(0,-o*14,()=>jebena({w:1,k:TE,foam:Math.max(.001,f),bed:.6}))}},
  {d:6,t:'Lasciala riposare 3 minuti',s:'Appoggiata sul suo anello. La polvere scende nella pancia.',f:t=>{const k=ph(t,.4,5);jebena({w:1,k:TE,bed:mix(.3,1.5,k),ring:1});for(let i=0;i<14;i++){const u=(i*.7549)%1,v=(t*.22+i*.29)%1;g.globalAlpha=(1-k)*.9;ell(88+u*56,152+v*44,1.8,1.8,COF[1])}g.globalAlpha=1}},
  {d:7,t:'Versa in un filo unico',s:'Senza fermarti da una tazzina all’altra: così il fondo resta dentro.',f:t=>versa(t,{t0:.4,t1:6.6,tip:[49,124],a:.8,to:[52,122],dx:18,k:TE,f:r=>jebena({w:r*.9+.05,k:TE})})}]},
@@ -462,7 +466,7 @@ const METODI=[
  {d:5,t:'Copri e metti in frigo',s:'Un coperchio o della pellicola.',f:t=>{const f=ph(t,2.2,3.2);g.globalAlpha=f;g.beginPath();g.roundRect(48,26,144,212,10);fl(PIENO);st(OFF,3);line([[50,222],[190,222]],OFF,2);line([[182,120],[182,160]],OFF,4);g.globalAlpha=1;vaso({w:1,bed:.4,mixd:1,lid:mix(-44,0,ph(t,.4,1.7))})}},
  {d:8,t:'Aspetta da 12 a 16 ore',s:'Una notte. L’acqua si scurisce piano, senza che tu faccia niente.',f:t=>{const k=cl((t-.4)/7),a=Math.PI*(1-k*1.0),x=120+Math.cos(a)*92,y=88-Math.sin(a)*56;ell(x,y,13,13,ON);ell(x+6,y-4,11,11,BG);vaso({w:1,bed:mix(.4,1,k),mixd:1-k,k:k<.12?H2O:k<.3?['#8C9A90','#AEB8AE']:k<.55?['#7D7360','#9C917C']:TE,lid:0});const n=Math.round(k*14);txt(n+(n===1?L(' ora',' hour'):L(' ore',' hours')),120,150,20,k<.3?'#1F1613':'#FFFFFF')}},
  {d:8,t:'Filtra due volte',s:'Prima con un colino fine, poi con un filtro di carta: niente polvere nella tazza.',f:t=>{versa(t,{t0:.4,t1:7.6,tip:[88,82],a:1.05,to:[48,104],k:TE,noCup:0,cupL:.95,y1:244,f:r=>vaso({w:r*.85+.05,k:TE})});poly([[22,176],[48,206],[74,176]],1);fl(PIENO);st(OFF,1.4);g.beginPath();g.ellipse(48,176,26,5,0,0,TAU);fl(PIENO);st(ON);if(t>1.6&&t<6.2){line([[48,108],[48,177]],TE[1],4)}}},
- {d:6.5,t:'Allungalo e bevi',s:'È un concentrato: aggiungi acqua fredda o ghiaccio, a piacere. In frigo dura 3 o 4 giorni.',f:t=>{const w=ph(t,1.8,4.2),on=ph(t,1.6,1.8)-ph(t,4.1,4.3),p=()=>poly([[84,110],[92,214],[148,214],[156,110]],1);p();fl(PIENO);const l=mix(172,128,w);cont(p,120,l,mix(30,34,w),w>.5?['#77543F','#96705A']:TE);for(const[i,[x,y]]of[[104,l+2],[128,l+7],[116,l+22]].entries()){const q=ph(t,.2+i*.3,.9+i*.3);at(x,mix(-20,y,q),()=>{g.rotate(.25*(i-1));g.beginPath();g.roundRect(-10,-10,20,20,4);g.fillStyle='rgba(203,228,226,.45)';g.fill();st(H2O[1],2.4)})}p();st(ON);ell(120,110,36,6,null,ON,2.8);if(t>1.4&&t<4.8)brocca(120,72,on,l,()=>{g.beginPath();g.ellipse(120,110,36,6,0,0,Math.PI);st(ON)})}}]}
+ {d:6.5,t:'Allungalo e bevi',s:'È un concentrato: aggiungi acqua fredda o ghiaccio, a piacere. In frigo dura 3 o 4 giorni.',f:t=>{const w=ph(t,1.8,4.2),on=ph(t,1.6,1.8)-ph(t,4.1,4.3),p=()=>cil(120,110,36,210,28,5.4);p();fl(PIENO);const l=mix(172,128,w);cont(p,120,l,mix(30,34,w),w>.5?['#77543F','#96705A']:TE);for(const[i,[x,y]]of[[104,l+2],[128,l+7],[116,l+22]].entries()){const q=ph(t,.2+i*.3,.9+i*.3);at(x,mix(-20,y,q),()=>{g.rotate(.25*(i-1));g.beginPath();g.roundRect(-10,-10,20,20,4);g.fillStyle='rgba(203,228,226,.45)';g.fill();st(H2O[1],2.4)})}p();st(ON);ell(120,110,36,6,null,ON,2.8);if(t>1.4&&t<4.8)brocca(120,72,on,l,()=>{g.beginPath();g.ellipse(120,110,36,6,0,0,Math.PI);st(ON)})}}]}
 ];
 function becco(){} // ora il beccuccio è dentro il pezzo della tavola
 // parte col beccuccio, dritta, da sola
@@ -629,7 +633,9 @@ const STELLA=(x,y,r,sq=1,rot=0,n=8)=>{g.save();g.translate(x,y);g.c.scale(1,sq);
     const p=()=>{g.beginPath();g.moveTo(...q(r*.1,0));g.quadraticCurveTo(...q(r*.55,w*1.7),...q(R,0));g.quadraticCurveTo(...q(r*.55,-w*1.7),...q(r*.1,0));g.closePath()};
     p();fl(PIENO);p();st(ON,Math.max(1.1,r*.075));if(r>9){g.beginPath();const[e,f]=q(r*.56,0);g.ellipse(e,f,r*.13,r*.075,a,0,TAU);fl(ON)}}
   ell(0,0,r*.12,r*.12,ON);g.restore()};
-const CANNELLA=(x,y,l,a,k=1)=>{g.save();g.translate(x,y);g.rotate(a);const h=4.6*k;pieno(()=>{g.beginPath();g.roundRect(-l/2,-h,l,h*2,h*.8)},ON,PIENO,1.7*k);line([[-l/2+3*k,-h*.1],[l/2-3*k,h*.05]],ON,1.1*k);g.restore()};
+const CANNELLA=(x,y,l,a,k=1)=>{g.save();g.translate(x,y);g.rotate(a);const h=4.6*k,e=h*.5,L=l/2-e;
+  pieno(()=>{g.beginPath();g.moveTo(L,-h);g.lineTo(-L,-h);g.ellipse(-L,0,e,h,0,-Math.PI/2,-Math.PI*1.5,true);g.lineTo(L,h);g.ellipse(L,0,e,h,0,Math.PI/2,-Math.PI/2,true);g.closePath()},ON,PIENO,1.7*k);
+  ell(L,0,e,h,BUCO,ON,1.5*k);g.beginPath();g.ellipse(L,0,e*.45,h*.48,0,-1.2,3.4);st(ON,1*k);line([[-L+1,-h*.2],[L-e*1.6,-h*.1]],ON,1*k);g.restore()};
 const BACCA=(x,y,k=1,a=0)=>{g.save();g.translate(x,y);g.rotate(a);const p=()=>{g.beginPath();g.moveTo(-8*k,0);g.quadraticCurveTo(-2*k,-6.5*k,8*k,0);g.quadraticCurveTo(-2*k,6.5*k,-8*k,0);g.closePath()};p();fl(PIENO);p();st(ON,1.5);line([[-6*k,0],[6*k,0]],ON,1);g.restore()};
 const CIELI=['#000000','#141D26','#33424E','#8FA6AE','#F0D9B4'];
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), cielo=v=>{const i=Math.min(3,Math.floor(v)),k=v-i,a=rgb(CIELI[i]),b=rgb(CIELI[i+1]);return`rgb(${a.map((q,j)=>Math.round(mix(q,b[j],k)))})`};
@@ -642,7 +648,11 @@ const sedia=(x,ass)=>{if(ass)g.setLineDash([2.2,4.4]);const w=ass?1.5:1.8;
 const tazza=(x,l,y=207,s=.66,k=TE)=>{g.save();g.translate(x,y);g.scale(s,s);cup(0,l,0,k);g.restore()};
 const fiammella=(x,y,t,on,h=1)=>{if(on<.03)return;const o=Math.sin(t*7)*.8+Math.sin(t*11.3)*.5;g.save();if(ON!=='#FFFFFF'||SENZALUCE)g.globalAlpha=0;const r=g.c.createRadialGradient(x,y-6,2,x,y-6,58*on);r.addColorStop(0,'rgba(232,182,90,.34)');r.addColorStop(1,'rgba(232,182,90,0)');g.c.fillStyle=r;g.c.fillRect(x-60,y-66,120,120);g.restore();
   g.beginPath();g.moveTo(x-3.8*h,y-1);g.quadraticCurveTo(x-5*h,y-8*h*on,x+o,y-17*h*on);g.quadraticCurveTo(x+5*h,y-8*h*on,x+3.8*h,y-1);g.quadraticCurveTo(x,y+2,x-3.8*h,y-1);g.closePath();fl(FUOCO)};
-const candela=(x,y,h,t,on,s=1)=>{pieno(()=>{g.beginPath();g.rect(x-5*s,y-h,10*s,h)},ON,PIENO,1.8*Math.min(1.2,s));pieno(()=>{g.beginPath();g.ellipse(x,y,12*s,2.8*s,0,0,TAU)},ON,PIENO,1.7);line([[x,y-h],[x,y-h-5*s]],ON,1.5);fiammella(x,y-h-4*s,t,on,s)};
+const candela=(x,y,h,t,on,s=1)=>{const w=Math.min(2.15,1.8*Math.max(1,s*.8));
+  // piattino, poi la cera: base e cima curve come le tazze
+  pieno(()=>{g.beginPath();g.ellipse(x,y,13*s,3.4*s,0,Math.PI,TAU);g.lineTo(x+13*s,y+1.8*s);g.ellipse(x,y+1.8*s,13*s,3.4*s,0,0,Math.PI);g.closePath()},ON,PIENO,w);arco(x,y,13*s,3.4*s,.08,Math.PI-.08,ON,w*.75);
+  pieno(()=>cil(x,y-h,5*s,y-.4*s,5*s,1.9*s),ON,PIENO,w);ell(x,y-h,5*s,1.9*s,BUCO,ON,w);
+  line([[x,y-h+.2*s],[x+.4*s,y-h-5*s]],ON,1.5*Math.min(1.5,s));fiammella(x,y-h-4*s,t,on,s)};
 const fumo=(x,y,t,k)=>{if(k<.03)return;g.globalAlpha=k;g.beginPath();g.moveTo(x,y);for(let i=1;i<=30;i++)g.lineTo(x+Math.sin(i*.32-t*1.6)*i*.32,y-i*2.5);st(ON,1.5);g.globalAlpha=1};
 function tavolo({l=[0,0,0,0],fuoco=0,t=0,v=0,sole=0,vap=0,fum=0,nov=0}){
   if(!nov)finestra(v,sole);
