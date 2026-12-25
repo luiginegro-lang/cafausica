@@ -1498,7 +1498,7 @@ puff(0,4,"-30px",60),puff(0.5,3.5,"-10px",50),puff(1,4.5,"5px",70),puff(1.5,3.8,
 // o mentre si crea una ricetta. Con «Riduci movimento» attivo la tavola resta ferma.
 const SOGLIA_KEY="caf-soglia";
 const sogliaOggi=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
-const sogliaDovuta=()=>{const c=window.__caf||{};if(c.view==="brew"||c.view==="addrecipe"||c.view==="editrecipe"||c.view==="assaggio"||c.view==="gesti")return false;return LS.get(SOGLIA_KEY)!==sogliaOggi();};
+const sogliaDovuta=()=>{const c=window.__caf||{};if(c.view==="brew"||c.view==="addrecipe"||c.view==="editrecipe"||c.view==="assaggio"||c.view==="gesti"||c.view==="morti")return false;return LS.get(SOGLIA_KEY)!==sogliaOggi();};
 // Le tavole dell'ingresso: opere d'arte sul caffè a schermo pieno, con il titolo dentro l'immagine.
 // Passaggio dei messaggi di ventura: ogni opera scorre piano e si allarga, la successiva compare sopra mentre questa svanisce.
 // Ogni giorno si comincia da un'opera diversa.
@@ -1589,8 +1589,8 @@ return e("div",{ref:box,role:"button",tabIndex:0,"aria-label":en?"Enter the guid
   TAVOLE.map((T_,k)=>e("img",{key:T_.f,ref:x=>{imgs.current[k]=x;},alt:"",draggable:false,decoding:"async",style:img}))),
  e("div",{"aria-hidden":true,style:{position:"absolute",inset:0,zIndex:900,pointerEvents:"none",background:"radial-gradient(ellipse at center, rgba(11,11,10,0) 38%, rgba(11,11,10,.72) 100%), linear-gradient(to bottom, rgba(11,11,10,.35) 0%, rgba(11,11,10,0) 22%, rgba(11,11,10,0) 60%, rgba(11,11,10,.78) 100%)"}}),
  e("div",{style:{position:"absolute",left:0,right:0,top:"50%",transform:"translateY(-50%)",zIndex:1000,textAlign:"center",padding:"0 24px",color:chiaro,textShadow:ombra,animation:"sogliaSu 2s .3s ease both"}},
-  en?e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.1}},"A strange recipe book",e("br"),"for the use of the living")
-    :e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.1}},"Strano ricettario",e("br"),"a uso dei vivi")),
+  en?e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.1}},"A strange recipe book",e("br"),"for the use of the living",e("span",{style:{display:"block",fontSize:"0.72em",marginTop:"0.35em",animation:"sogliaSu 2.6s ease-out 3.4s both"}},"(and of the dead)"))
+    :e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.1}},"Strano ricettario",e("br"),"a uso dei vivi",e("span",{style:{display:"block",fontSize:"0.72em",marginTop:"0.35em",animation:"sogliaSu 2.6s ease-out 3.4s both"}},"(e dei morti)"))),
  e("div",{style:{position:"absolute",left:0,right:0,bottom:"calc(env(safe-area-inset-bottom) + 50px)",zIndex:1000,textAlign:"center",padding:"0 28px",textShadow:ombra}},
   e("p",{ref:cap,style:{margin:"0 auto",maxWidth:560,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:"clamp(15px,1.6vw,19px)",lineHeight:1.4,color:chiaro,transition:"opacity .9s ease"}},tavRiga(primo.current,en)),
   e("p",{ref:lab,style:{margin:"6px auto 0",maxWidth:560,fontFamily:"'Atkinson Next',system-ui,sans-serif",fontSize:"clamp(12px,1.1vw,14px)",lineHeight:1.4,color:tenue,transition:"opacity .9s ease"}},tavEtichetta(primo.current,en))),
@@ -1633,9 +1633,9 @@ az&&e("button",{onClick:az,style:{width:"100%",padding:"12px 10px",borderRadius:
 // ===== TRE SCHEDE: cos'è, per chi, come si usa =====
 // Al primo avvio, e ogni volta che si tocca «Che cos'è?» sotto il titolo.
 const SCHEDE=[
-["Cos'è","Un ricettario per fare il caffè con le mani: tredici metodi, dalla moka al filtro giapponese, con il tempo che ti guida passo per passo. Ed è un laboratorio: il caffè come occasione per fare attenzione.","What it is","A recipe book for making coffee by hand: thirteen methods, from the moka pot to the Japanese dripper, with the time guiding you step by step. And a workshop: coffee as a chance to pay attention."],
+["Cos'è","Un'opera d'arte di Lu Cafausu che si usa per fare il caffè. Tredici metodi, dalla moka al filtro giapponese, con il tempo che ti guida passo per passo. Mentre l'acqua scende, resta posto per chi c'è e per chi manca.","What it is","A work of art by Lu Cafausu, used to make coffee. Thirteen methods, from the moka pot to the Japanese dripper, with the time guiding you step by step. While the water goes down, there is room for those who are here and those who are missing."],
 ["Per chi","Per chiunque: per chi non ha mai fatto un caffè filtro e per chi lo fa da anni. Si comincia dal semplice; il resto si apre con la pratica.","Who it is for","For anyone: for those who have never made a filter coffee and for those who have for years. You start simple; the rest opens up with practice."],
-["Come si usa","Scegli un metodo nel carosello e apri la ricetta segnata «per cominciare». Premi Inizia e segui il tempo. Alla fine assaggia: l'app ti propone una parola da cercare nella tazza.","How to use it","Choose a method in the carousel and open the recipe marked «to begin». Press Start and follow the time. At the end, taste: the app offers you a word to look for in the cup."]
+["Come si usa","Scegli un metodo nel carosello: «Come si fa» ti mostra i gesti. Poi apri la ricetta «per cominciare», premi Inizia e segui il tempo. Alla fine assaggia: l'app ti propone una parola da cercare nella tazza.","How to use it","Choose a method in the carousel: «How it's made» shows you the gestures. Then open the recipe «to begin», press Start and follow the time. At the end, taste: the app offers you a word to look for in the cup."]
 ];
 // IL FIORE DEL CAFFÈ — cinque petali che si aprono con l'inspirazione e si chiudono con l'espirazione.
 // Tre giri di petali in sequenza (dal centro verso fuori) e un alone che si allarga: l'espansione del petto.
@@ -1752,6 +1752,61 @@ ultimo?e("button",{onClick:onFine||onEsci,"data-gesti-fine":"1",style:{...btn,co
 :e("button",{onClick:()=>vai(i+1),"data-gesti-succ":"1","aria-label":en?"Next step":"Passaggio successivo",style:btn},fr("m11 5 10 10-10 10"))))));
 }
 
+// ===== IL CAFFÈ DEI MORTI: un rito con due caffè. Comincia al buio e finisce di giorno; niente timer, niente diario, nessun nome conservato. =====
+const MORTI_P=(en,alc,casa)=>[
+{k:"tavola",d:7,t:en?"Lay the table for one more":"Apparecchia per uno in più",s:en?"A cup each, and one for the person who is absent. Light a candle: outside it is still dark.":"Una tazza a testa e una per chi manca. Accendi una candela: fuori è ancora buio."},
+{k:"nome",d:5,t:en?"Say their name":"Di’ il suo nome",s:en?"Out loud, only once. The app does not ask for it and does not keep it.":"A voce, una volta sola. L’app non lo chiede e non lo conserva."},
+{k:"dose",d:5.5,t:en?"30 g of coffee":"30 g di caffè",s:en?"In the French press, coarsely ground.":"Nella French press, macinato grosso."},
+{k:"vesti",d:7,t:en?"The laying out":"La vestizione",s:en?((alc?"Lay half a star anise on the coffee":"Lay a whole star anise on the coffee")+", then half a cinnamon stick. By hand, one at a time."):((alc?"Posa sul caffè mezza stella di anice":"Posa sul caffè una stella di anice intera")+", poi mezza stecca di cannella. Con le mani, una alla volta.")},
+{k:"versa",d:8,t:en?"Water over the star":"L’acqua sulla stella",s:en?"500 g, just below boiling. The star floats up. Wait 5 minutes, without stirring.":"500 g, appena sotto il bollore. La stella sale a galla. Aspetta 5 minuti, senza mescolare."},
+{k:"premi",d:6,t:en?"Press down slowly":"Abbassa piano",s:en?"The grounds, the star and the cinnamon stay below. The coffee passes above.":"I fondi, la stella e la cannella restano sotto. Sopra passa il caffè."},
+{k:"servi",d:7.4,t:en?"Serve the absent one first":"Servi prima chi manca",s:en?("Then everyone else"+(alc?", and add two teaspoons of anisette to each cup":"")+". Nobody drinks."):("Poi tutti gli altri"+(alc?", e aggiungi in ogni tazza due cucchiaini di anisetta":"")+". Nessuno beve.")},
+{k:"esci",d:8.5,t:en?"Put out the candle and leave":"Spegni la candela e uscite",s:en?"Only the coffee stays in the room, with its smell. Outside, keep silent.":"Nella stanza resta soltanto il caffè, con il suo odore. Fuori si sta in silenzio.",a:en?"We leave":"Usciamo"},
+{k:"bevi",d:8,t:en?"Come back in and drink":"Rientrate e bevete",s:en?"The smell guides you. The coffee is lukewarm: drink it slowly, together. Their cup stays full.":"Vi guida l’odore. Il caffè è tiepido: bevetelo piano, insieme. La sua tazza resta piena."},
+{k:"getta",d:casa?5.6:8.4,t:en?"Throw their cup to the ground":"Getta a terra la sua tazza",s:en?(casa?"On the floor, in one gesture: the coffee, not the cup. The grounds and the star go into the soil of a pot.":"In one gesture: the coffee, not the cup. Then the grounds, the star, the cinnamon."):(casa?"Il caffè sul pavimento, in un gesto solo. I fondi e la stella vanno nella terra di un vaso.":"Il caffè, in un gesto solo. Poi i fondi, la stella, la cannella."),due:1},
+...(casa?[{k:"lava",d:7,t:en?"Wash the floor":"Lava il pavimento",s:en?"First a dry cloth, then water. By hand. Wood, terracotta and pale stone stain: there, use the soil of a pot.":"Prima un panno asciutto, poi acqua. A mano. Legno, cotto e pietra chiara si macchiano: lì usa la terra di un vaso."}]:[]),
+{k:"card",d:7.5,t:en?"Now the cuccumella":"Ora la cuccumella",s:en?"20 g of coffee and 2 crushed cardamom pods. 230 g of water, on the heat until it boils.":"20 g di caffè e 2 bacche di cardamomo schiacciate. 230 g d’acqua, sul fuoco finché bolle.",alba:1},
+{k:"gira",d:13.4,t:en?"Turn it over and talk":"Capovolgi e parlate",s:en?"The coffee drips for 5 to 8 minutes. Meanwhile, tell stories about the one who is absent.":"Il caffè scende in 5 o 8 minuti. Intanto raccontate di chi manca.",alba:1},
+{k:"vivi",d:8,t:en?"Drink, it is day":"Bevete, è giorno",s:en?"This coffee is only yours. The cup of the absent one stays empty.":"Questo caffè è solo vostro. La tazza di chi manca resta vuota.",alba:1,a:en?"The end":"Fine"}];
+const MORTI_LISTA=(en,alc)=>en?[["French press and cuccumella",""],["50 g of coffee"," from Ethiopia, medium roast: 30 g ground coarse, 20 g medium-fine"],[alc?"Half a star anise":"One star anise"," sold as food, never for babies"],["Half a cinnamon stick",""],["2 cardamom pods",""],...(alc?[["Anisette",", better dry: two teaspoons per cup, for adults"]]:[]),["A candle"," and one extra cup"],["Some soil",", or a floor you can wash"]]
+:[["French press e cuccumella",""],["50 g di caffè"," etiope, tostatura media: 30 g macinati grossi, 20 g medio-fini"],[alc?"Mezza stella di anice":"Una stella di anice"," alimentare, mai per i neonati"],["Mezza stecca di cannella",""],["2 bacche di cardamomo",""],...(alc?[["Anisetta",", meglio secca: due cucchiaini a tazza, per adulti"]]:[]),["Una candela"," e una tazza in più"],["Un po’ di terra",", o un pavimento che si lava"]];
+function MortiMini({scuro}){const ref=useRef(null);useEffect(()=>{const k=ref.current;if(!k)return;const px=Math.round(84*Math.min(3,window.devicePixelRatio||1));k.width=px;k.height=Math.round(px*250/240);const still=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);const g=k.getContext("2d");let id=0,t0=0,u=0;const f=n=>{if(!t0)t0=n;if(n-u>45){u=n;GESTI.scena(g,px,"mini",(n-t0)/1000,{chiaro:!scuro});}if(!still&&n-t0<20000)id=requestAnimationFrame(f);};id=requestAnimationFrame(f);return()=>cancelAnimationFrame(id);},[scuro]);
+return e("canvas",{ref,"aria-hidden":"true",style:{width:84,height:87,flex:"0 0 auto",display:"block"}});}
+function RitoMorti({lang,onEsci}){const en=lang==="en";const still=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const[i,setI]=useState(-2);const[alc,setAlc]=useState(0);const[casa,setCasa]=useState(0);const[buio,setBuio]=useState(0);const[scritta,setScritta]=useState(true);
+const P=MORTI_P(en,alc,casa),N=P.length,q=i>=0?P[i]:{k:"tavola",d:1e9};const alba=!!q.alba;
+const C=alba?{bg:"#E4E3E0",f:"#1F1613",g:"#5C514B",l:"#8f8780"}:{bg:"#000000",f:"#FFFFFF",g:"#D8D5D0",l:"#6a6662"};
+// fasce sopra e sotto lo schermo: nere di notte, chiare all'alba
+useEffect(()=>{const c={bg:C.bg,dark:!alba};FASCIA.pila.push(c);FASCIA.mostra();return()=>{FASCIA.pila=FASCIA.pila.filter(x=>x!==c);FASCIA.mostra();};},[alba]);
+const cv=useRef(null),box=useRef(null),st=useRef({px:0,t0:0}),dal=useRef(0);
+const segna=()=>{const c=cv.current;if(!c||!st.current.px)return;const x=(performance.now()-st.current.t0)/1000,g=q.d+1.8;const t=still?(i<0?3:q.d*.6):Math.min(q.d,x%g);GESTI.scena(c.getContext("2d"),st.current.px,q.k,i<0?x:t,{en:en,chiaro:alba,alcol:alc,casa:casa});};
+useEffect(()=>{st.current.t0=performance.now();},[i,casa]);
+useEffect(()=>{if(i===-1||buio)return;const b=box.current,c=cv.current;if(!b||!c)return;
+const misura=()=>{const l=Math.max(100,Math.min(b.clientWidth,b.clientHeight*.96,620)),px=Math.round(l*Math.min(3,window.devicePixelRatio||1));c.style.width=l+"px";c.style.height=(l*250/240)+"px";if(px!==st.current.px||c.width!==px){st.current.px=px;c.width=px;c.height=Math.round(px*250/240);}segna();};
+misura();let ro=null;if(window.ResizeObserver){ro=new ResizeObserver(misura);ro.observe(b);}window.addEventListener("resize",misura);
+let id=0;const giro=()=>{segna();id=requestAnimationFrame(giro);};if(!still)id=requestAnimationFrame(giro);else if(document.fonts&&document.fonts.ready)document.fonts.ready.then(segna);
+return()=>{cancelAnimationFrame(id);if(ro)ro.disconnect();window.removeEventListener("resize",misura);};},[i,alc,casa,lang,buio]);
+const avanti=()=>{if(q.k==="esci"){dal.current=Date.now();setScritta(true);setBuio(1);return;}if(i>=N-1){onEsci();return;}setI(i+1);};
+const indietro=()=>{if(buio){setBuio(0);return;}if(i<=-2)onEsci();else setI(i-1);};
+const rientra=()=>{if(Date.now()-dal.current<700)return;setBuio(0);setI(i+1);};
+useEffect(()=>{if(!buio)return;const t=setTimeout(()=>setScritta(false),2600);return()=>clearTimeout(t);},[buio]);
+useEffect(()=>{const k=ev=>{if(ev.key==="Escape")onEsci();else if(buio){if(ev.key==="ArrowRight")rientra();}else if(ev.key==="ArrowRight"&&i<N-1)avanti();else if(ev.key==="ArrowLeft"&&i>-2)indietro();};window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);});
+const largo=window.innerWidth>window.innerHeight&&window.innerWidth>=560;const basso=window.innerHeight<520;const stretto=window.innerHeight<620&&!largo;
+const lit="'Literata',Georgia,serif";
+const due=(a,b,v,f,nome)=>e("div",{role:"group","data-due":nome,style:{display:"flex",gap:8,marginTop:12}},[a,b].map((x,j)=>e("button",{key:j,onClick:()=>f(j),"aria-pressed":v===j,style:{flex:1,minHeight:46,borderRadius:12,border:"1.5px solid "+(v===j?C.f:C.l),background:v===j?C.f:"transparent",color:v===j?C.bg:C.f,fontSize:17,fontWeight:600,fontFamily:"inherit",cursor:"pointer",padding:"0 10px"}},x)));
+const h={fontFamily:lit,fontWeight:500,fontSize:largo&&!basso?34:stretto?24:27,lineHeight:1.16,margin:"4px 0 6px",textWrap:"balance"};const par={fontSize:largo&&!basso?21:stretto?17:19,lineHeight:1.42,margin:0,color:C.g,textWrap:"pretty"};
+const testo=i===-2?e("div",null,e("h2",{style:{...h,fontSize:largo&&!basso?42:stretto?29:34}},en?"The coffee of the dead":"Il caffè dei morti"),e("p",{style:par},en?"Two coffees, for those who are here and for the one who is absent. Begin half an hour before dawn.":"Due caffè, per chi c’è e per chi manca. Si comincia mezz’ora prima dell’alba."))
+:e("div",null,e("div",{"data-morti-n":"1",style:{fontSize:16,color:C.g,fontVariantNumeric:"tabular-nums"}},(i+1)+(en?" of ":" di ")+N),e("h2",{style:h},q.t),e("p",{style:par},q.s),q.due&&due(en?"Outdoors":"All’aperto",en?"At home":"In casa",casa,setCasa,"casa"));
+const tasti=e("div",{style:{display:"flex",gap:12,padding:largo&&i!==-1?"20px 0 0":"14px 0 16px",flexShrink:0}},i>-2&&e("button",{onClick:indietro,"data-morti-prec":"1","aria-label":en?"Previous step":"Passaggio precedente",style:{width:54,height:54,borderRadius:14,border:"1.5px solid "+C.l,background:"transparent",color:C.f,cursor:"pointer",padding:0,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}},ICO.chev(22,C.f)),e("button",{onClick:avanti,"data-morti-av":"1",style:{flex:1,height:54,borderRadius:14,border:"none",background:C.f,color:C.bg,fontSize:18,fontWeight:600,fontFamily:"inherit",cursor:"pointer"}},i===-2?(en?"Begin":"Comincia"):(q.a||(en?"Next":"Avanti"))));
+const elenco=i===-1&&e("div",{"data-morti-lista":"1",style:{flex:1,minHeight:0,overflowY:"auto",width:"100%",maxWidth:640,margin:"0 auto",padding:"4px 20px 30px",boxSizing:"border-box",WebkitMaskImage:"linear-gradient(#000 calc(100% - 44px),transparent)",maskImage:"linear-gradient(#000 calc(100% - 44px),transparent)"}},e("h2",{style:h},en?"What you need":"Cosa serve"),due(en?"No alcohol":"Senza alcol",en?"With anisette":"Con anisetta",alc,setAlc,"alcol"),e("ul",{style:{listStyle:"none",padding:0,margin:"14px 0 0"}},MORTI_LISTA(en,alc).map(([a,b],j)=>e("li",{key:j,style:{fontSize:18,lineHeight:1.38,padding:"11px 0",borderTop:"1px solid "+C.l+"88",color:C.g}},e("b",{style:{color:C.f,fontWeight:600}},a),b))));
+return e("div",{"data-rito-morti":"1",style:{position:"fixed",inset:0,zIndex:40,background:C.bg,color:C.f,transition:still?"none":"background 1.6s, color 1.6s",display:"flex",flexDirection:"column",padding:"env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)",boxSizing:"border-box"}},
+e("div",{style:{display:"flex",justifyContent:"flex-end",padding:"6px 10px 0",flexShrink:0}},e("button",{onClick:onEsci,"data-back":"1","aria-label":en?"Close":"Chiudi",style:{width:48,height:48,border:"none",background:"none",padding:0,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}},ICO.x(24,C.g))),
+elenco||e("div",{style:{flex:1,minHeight:0,display:"flex",flexDirection:largo?"row":"column",width:"100%",maxWidth:largo?1080:640,margin:"0 auto"}},
+e("div",{ref:box,style:{flex:"1 1 0",minHeight:0,minWidth:0,display:"flex",alignItems:"center",justifyContent:"center",margin:largo?"0 0 12px 20px":"0 20px",overflow:"hidden"}},e("canvas",{ref:cv,role:"img","aria-label":i<0?(en?"A table laid for four, one chair only outlined":"Una tavola per quattro, con una sedia soltanto accennata"):q.t,style:{display:"block"}})),
+e("div",{style:{flex:largo?"1 1 0":"0 0 auto",minWidth:0,display:"flex",flexDirection:"column",justifyContent:largo?"center":"flex-start",padding:largo?"0 24px 0 28px":"4px 20px 0"}},e("div",{"aria-live":"polite",style:{minHeight:largo?0:stretto?136:158}},testo),largo&&tasti)),
+(!largo||i===-1)&&e("div",{style:{width:"100%",maxWidth:640,margin:"0 auto",padding:"0 20px",boxSizing:"border-box"}},tasti),
+!!buio&&e("button",{onClick:rientra,"data-buio":"1","aria-label":en?"Touch when you come back in":"Tocca quando rientrate",style:{position:"fixed",inset:0,zIndex:50,width:"100%",height:"100%",background:"#000",border:"none",color:"#A7A39E",fontSize:18,fontFamily:"inherit",padding:24,cursor:"none"}},e("span",{style:{opacity:scritta?1:0,transition:"opacity 2.5s"}},en?"Touch when you come back in":"Tocca quando rientrate")));}
+
 function App(){
 const[dm,setDm]=useState(()=>{try{return localStorage.getItem("cafausica-theme")||"light"}catch(e){return"light"}});
 const togTh=()=>{const n=dm==="dark"?"light":"dark";setDm(n);T=THEMES[n];try{localStorage.setItem("cafausica-theme",n)}catch(e){};document.documentElement.setAttribute("data-theme",n);document.documentElement.style.background=T.bg;document.body.style.background=T.bg;try{var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribute("content",T.bg);}catch(e){}};
@@ -1804,8 +1859,8 @@ try{if(view!=="home"&&!H.su){history.pushState({caf:1},"");H.su=true;}
 else if(view==="home"&&H.su){H.su=false;H.salta=true;history.back();}}catch(x){}},[view]);
 
 // Schermo acceso anche sulla pagina della ricetta (mentre pesi, macini, scaldi l'acqua); si spegne uscendo.
-useEffect(()=>{if(view==="recipe"||view==="assaggio"||view==="gesti")wakeLockOn();else if(view!=="brew")wakeLockOff();},[view]);
-useEffect(()=>{let away=0;const on=()=>{if(document.visibilityState==="hidden"){away=Date.now();return;}if(!away)return;const t=Date.now()-away;away=0;const v=viewNow.current;if(t>=5*60*1000&&v!=="home"&&v!=="brew"&&v!=="addrecipe"&&v!=="assaggio"&&v!=="gesti"&&goHome.current){goHome.current();try{window.scrollTo(0,0);}catch(x){}}};document.addEventListener("visibilitychange",on);return()=>document.removeEventListener("visibilitychange",on);},[]);
+useEffect(()=>{if(view==="recipe"||view==="assaggio"||view==="gesti"||view==="morti")wakeLockOn();else if(view!=="brew")wakeLockOff();},[view]);
+useEffect(()=>{let away=0;const on=()=>{if(document.visibilityState==="hidden"){away=Date.now();return;}if(!away)return;const t=Date.now()-away;away=0;const v=viewNow.current;if(t>=5*60*1000&&v!=="home"&&v!=="brew"&&v!=="addrecipe"&&v!=="assaggio"&&v!=="gesti"&&v!=="morti"&&goHome.current){goHome.current();try{window.scrollTo(0,0);}catch(x){}}};document.addEventListener("visibilitychange",on);return()=>document.removeEventListener("visibilitychange",on);},[]);
 const[selM,setSelM]=useState(null);
 const[selR,setSelR]=useState(null);
 const[altreAperte,setAltreAperte]=useState(false);
@@ -2066,7 +2121,7 @@ const cafScan=()=>{setView("advisor");if(NATIVE)NB({t:"scanLabel",lang:lang});el
 
 // ===== CAROSELLO DEI METODI =====
 const CAR_FX={ibrik:"88%"};
-const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length},{id:"__assaggio",name:lang==="en"?"Contemplate":"Contemplare",img:"metodi/contemplare.webp",fx:"50%",n:null}]);
+const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length+(window.GESTI&&GESTI.scena?1:0)},{id:"__assaggio",name:lang==="en"?"Contemplate":"Contemplare",img:"metodi/contemplare.webp",fx:"50%",n:null}]);
 const CAR_N=CAR.length;
 const nRic=n=>n===null?(lang==="en"?"(with coffee) · a practice":"(con il caffè) · una pratica"):n+" "+(lang==="en"?(n===1?"recipe":"recipes"):(n===1?"ricetta":"ricette"));
 const carW=()=>{const sc=carRef.current;return sc&&sc.firstChild?(sc.firstChild.getBoundingClientRect().width||1):1;};
@@ -2110,7 +2165,7 @@ e(InstallaCard,{lang,place:"home"}),
 e("div",{style:wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",alignItems:"start",paddingTop:8}:null},
 hist.length>0&&e("div",{style:{padding:wide?"8px 16px 4px":"14px 16px 4px"}},e("div",{...KB,onClick:()=>setView("history"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12}},ICO.history(20),e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Your diary":"Il tuo diario")),e("div",{style:{fontSize:16,color:T.textSec}},hist.length+(lang==="en"?(hist.length===1?" page":" pages"):(hist.length===1?" pagina":" pagine")))),e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{...KB,onClick:()=>{setView("laboratorio");window.scrollTo(0,0);},"data-laboratorio":"1",style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
-e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},lang==="en"?"Workshop":"Laboratorio"),e("div",{style:{fontSize:16,color:T.textSec}},lang==="en"?"Grind · water · roasting · words · your recipes · backup":"Macinatura · acqua · tostatura · parole · ricette tue · backup")),
+e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},lang==="en"?"Existential workshop":"Laboratorio esistenziale"),e("div",{style:{fontSize:16,color:T.textSec}},lang==="en"?"Grind · water · roasting · words · your recipes · memory":"Macinatura · acqua · tostatura · parole · ricette tue · memoria")),
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
 ),
 e("div",{style:{padding:"16px 20px 32px",textAlign:"center"}},e("div",{style:{fontSize:16,color:T.textDim+"99",marginTop:8,letterSpacing:2}},"Lu Cafausu")),
@@ -2122,7 +2177,7 @@ avviso&&e("div",{"data-avviso":"1",onClick:()=>setAvviso(""),style:{position:"fi
 if(view==="laboratorio"){const en=lang==="en";
 const voce=(titolo,sotto,go,k)=>e("div",{key:k,style:{padding:"4px 16px 6px"}},e("div",{...KB,onClick:go,"data-lab":k,style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},titolo),e("div",{style:{fontSize:16,color:T.textSec}},sotto)),e("div",{style:{marginLeft:"auto"}},ICO.right(16))));
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},en?"Workshop":"Laboratorio")),
+e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},en?"Existential workshop":"Laboratorio esistenziale")),
 e("div",{style:{padding:"4px 0 28px"}},
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{...KB,onClick:()=>setView("grind"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
 e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Grind size":"La macinatura")),e("div",{style:{fontSize:16,color:T.textSec}},(lang==="en"?"Eight grades, from talc to cracked pepper":"Otto gradi, dal talco al pepe spezzato"))),
@@ -2133,14 +2188,14 @@ e("div",{style:{padding:"4px 16px 6px"}},e("div",{...KB,onClick:()=>{setView("ro
 e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Roasting at home":"Tostare in casa")),e("div",{style:{fontSize:16,color:T.textSec}},(lang==="en"?"In a pan · signs · rest":"In padella · segnali · riposo"))),
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
 )),
-voce(en?"The words of coffee":"Le parole del caffè",en?"Bloom, swirl, drawdown and the others":"Bloom, swirl, drawdown e le altre",()=>{setView("parole");window.scrollTo(0,0);},"parole"),
+voce(en?"Coffee does not speak":"Il caffè non parla",en?"Bloom, swirl, drawdown and our other words":"Bloom, swirl, drawdown e le altre parole nostre",()=>{setView("parole");window.scrollTo(0,0);},"parole"),
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{...KB,onClick:()=>{initForm(null);setView("addrecipe");},style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer",border:"1px dashed "+T.accent}},
 ICO.plus(20),
-e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.text}},(lang==="en"?"Create your recipe":"Crea la tua ricetta")),e("div",{style:{fontSize:16,color:T.textSec}},customR.length>0?customR.length+(customR.length===1?(lang==="en"?" custom recipe":" ricetta personale"):(lang==="en"?" custom recipes":" ricette personali")):(lang==="en"?"Add custom recipes":"Aggiungi ricette personalizzate"))),
+e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg(),color:T.text}},(lang==="en"?"A recipe that is missing":"Una ricetta che manca")),e("div",{style:{fontSize:16,color:T.textSec}},customR.length>0?customR.length+(customR.length===1?(lang==="en"?" custom recipe":" ricetta personale"):(lang==="en"?" custom recipes":" ricette personali")):(lang==="en"?"Write your own":"Scrivi la tua"))),
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)),
 )),
 e("div",{style:{padding:"4px 16px 6px"}},e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,cursor:"default"}},
-e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},"Backup"),
+e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},en?"Memory":"Memoria"),
 e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.5,marginTop:2,marginBottom:12}},(lang==="en"?"Diary, personal recipes and chosen music, in one file to keep.":"Diario, ricette personali e musiche scelte, in un file da conservare.")),
 e("div",{style:{display:"flex",gap:8}},
 e("button",{onClick:exportBackup,style:{flex:1,padding:"12px 10px",borderRadius:10,border:"1px solid "+T.accent,background:"transparent",color:T.accent,fontWeight:700,fontSize:16,cursor:"pointer"}},(lang==="en"?"Export":"Esporta")),
@@ -2168,9 +2223,9 @@ e("div",{style:{fontSize:15,color:T.textDim,marginTop:10}},en?"Values from the S
 // LE PAROLE DEL CAFFÈ
 if(view==="parole"){const en=lang==="en";const ks=Object.keys(GLOSSARIO).sort();
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:()=>setView("laboratorio"),style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},en?"The words of coffee":"Le parole del caffè")),
+e("div",{style:S.hd},e("button",{onClick:()=>setView("laboratorio"),style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},en?"Coffee does not speak":"Il caffè non parla")),
 e("div",{style:{padding:"6px 22px 32px"}},
-e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55,marginBottom:16}},en?"In the recipes these words are underlined with dots: tap them to read what they mean.":"Nelle ricette queste parole sono sottolineate a puntini: toccale per leggere cosa vogliono dire."),
+e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55,marginBottom:16}},en?"“Let the coffee speak for itself”, tasters say. Kenneth Liberman listened to them for ten years, in fourteen countries: the ones who speak are always people. These are some of the words we use; in the recipes they are underlined with dots. To Kenneth, with affection.":"«Lascia che il caffè parli da sé», dicono gli assaggiatori. Kenneth Liberman li ha ascoltati per dieci anni, in quattordici paesi: a parlare sono sempre le persone. Queste sono alcune delle parole che usiamo; nelle ricette sono sottolineate a puntini. A Kenneth, con affetto."),
 ks.map(k=>e("div",{key:k,style:{padding:"12px 0",borderBottom:"1px solid "+T.border}},e("div",{style:{fontFamily:"inherit",fontSize:20,fontWeight:600,marginBottom:4}},k),e("div",{style:{fontSize:16,color:T.textSec,lineHeight:1.55}},GLOSSARIO[k][en?1:0])))));}
 
 // CONTEMPLARE (CON IL CAFFÈ)
@@ -2282,20 +2337,23 @@ e("div",{style:{display:"flex",gap:14,flexWrap:"wrap",fontSize:16,color:T.textDi
 r.custom&&e("button",{onClick:ev=>{ev.stopPropagation();setSelR(r);initForm(r);setView("editrecipe");},style:{marginLeft:"auto",fontSize:16,color:T.accent,fontWeight:700,background:"none",border:"1px solid "+T.accent+"66",padding:"4px 12px",borderRadius:8,cursor:"pointer"}},(en?"\u270E Edit":"\u270E Modifica"))));
 const st=!isRiti&&window.GESTI&&GESTI.ha(selM)?ALL_R.find(r=>r.id===STARTER[selM]):null;
 const comeSiFa=st?e("button",{onClick:()=>{setSelR(st);setCc(st.baseCoffee);setFromAdv(false);setView("gesti");},"data-mai-fatto":"1",style:{...S.cd,display:"flex",alignItems:"center",gap:14,width:"100%",textAlign:"left",padding:"10px 16px 10px 10px",cursor:"pointer",fontFamily:"inherit",color:T.text,boxSizing:"border-box"}},e(GestiMini,{metodo:selM,scuro:dm==="dark"}),e("span",{style:{minWidth:0,flex:1}},e("span",{style:{display:"block",fontWeight:700,fontSize:TF.md(),lineHeight:1.25}},en?"How it's made":"Come si fa"),e("span",{style:{display:"block",fontSize:16,color:T.textSec,marginTop:3}},GESTI.passi(selM,en).length+(en?" drawn steps":" gesti disegnati"))),ICO.right(16)):null;
+const conMorti=isRiti&&window.GESTI&&GESTI.scena;
+const morti=conMorti?e("button",{onClick:()=>setView("morti"),"data-morti":"1",style:{...S.cd,display:"flex",alignItems:"center",gap:14,width:"100%",textAlign:"left",padding:"14px 16px 14px 12px",cursor:"pointer",fontFamily:"inherit",color:T.text,boxSizing:"border-box"}},e(MortiMini,{scuro:dm==="dark"}),e("span",{style:{minWidth:0,flex:1}},e("span",{style:{display:"block",fontWeight:700,fontSize:TF.md(),lineHeight:1.25}},en?"The coffee of the dead":"Il caffè dei morti"),e("span",{style:{display:"block",fontSize:TF.bMd(),color:T.textSec,marginTop:6,lineHeight:1.45}},en?"Two coffees, for those who are here and for the one who is absent.":"Due caffè, per chi c’è e per chi manca."),e("span",{style:{display:"block",fontSize:16,color:T.textDim,marginTop:6}},en?"before dawn · no timer":"prima dell’alba · senza timer")),ICO.right(16)):null;
 const lista=e("div",{style:{padding:wide?"4px 0 20px":"16px 20px 20px"}},
-comeSiFa,prime.map(scheda),
+morti,comeSiFa,prime.map(scheda),
 altre.length>0&&!vediAltre&&e("button",{onClick:()=>setAltreAperte(true),"data-altre":"1",style:{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",padding:"16px 18px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,fontWeight:600,cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box",marginBottom:12}},e("span",null,(en?"Other recipes":"Altre ricette")+" ("+altre.length+")"),ICO.right(16)),
 vediAltre&&altre.length>0&&e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,margin:"14px 2px 10px"}},en?"Other recipes":"Altre ricette"),
 vediAltre&&altre.map(scheda));
 const quadro=e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.style.display="none";},style:{display:"block",width:wide?"100%":"min(100%, 62vh)",aspectRatio:"1 / 1",height:"auto",margin:"0 auto",objectFit:"cover"}});
 const testa=intro?e("div",{"data-intro":"1",style:{padding:wide?"16px 2px 0":"16px 22px 0"}},e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.text}},en?intro[2]:intro[0]),e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.textSec,marginTop:4}},en?intro[3]:intro[1])):null;
 return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
-e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},recs.length+(recs.length===1?(en?" recipe":" ricetta"):(en?" recipes":" ricette")))),
+e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},(recs.length+(conMorti?1:0))+(recs.length===1&&!conMorti?(en?" recipe":" ricetta"):(en?" recipes":" ricette")))),
 wide?e("div",{style:{display:"grid",gridTemplateColumns:"minmax(0,5fr) minmax(0,6fr)",columnGap:28,alignItems:"start",padding:"8px 24px 0"}},
 e("div",{style:{position:"sticky",top:76}},quadro,testa),lista)
 :e("div",null,quadro,testa,lista));}
 
 // RECIPE
+if(view==="morti"&&window.GESTI&&GESTI.scena)return e(RitoMorti,{lang:lang,onEsci:()=>setView("method")});
 // I GESTI: si aprono dalla pagina del metodo («Come si fa») e riportano lì
 if(view==="gesti"&&selR&&window.GESTI&&GESTI.ha(selR.method)){const en=lang==="en";
 return e(GestiView,{key:selR.method,metodo:selR.method,nome:mObj(selR.method).name,riga:selR.baseCoffee+" g · "+selR.baseWater+(en?" g of water":" g d’acqua"),lang:lang,scuro:dm==="dark",onEsci:()=>{setView("method");},onFine:()=>{setView("recipe");}});}
@@ -2558,7 +2616,7 @@ isEdit&&e("button",{onClick:delR,style:{...S.bt(T.surface,T.red),width:"100%",bo
 // GRIND GUIDE
 // TOSTATURA
 if(view==="cafausica"){const en=lang==="en";
-const P=en?["Cafausica comes from Lu Cafausu, “an imaginary place that really exists” in Salento, southern Italy, and from the art project that bears its name.","Cafausic is coffee brewed without haste, by gravity, with time given back to conversation and to shared waiting: an active desistance, where emptiness stays a possibility and every cup is a medium between this world and the others.","The same work gave rise to the Festa dei vivi (the living who reflect on death), to the Casa Cafausica of the Lac o Le Mon Foundation in San Cesario di Lecce, and to the aFA, a ceramic neo-cuccumella."]:["Cafausica viene da Lu Cafausu, «un luogo immaginario che esiste davvero», nel Salento, e dal progetto d’arte che ne porta il nome.","È cafausico il caffè preparato senza fretta, a gravità, con il tempo restituito alla parola e all’attesa condivisa: una desistenza attiva, dove il vuoto resta possibilità e ogni tazza fa da medium fra questo e gli altri mondi.","Dallo stesso lavoro nascono la Festa dei vivi (che riflettono sulla morte), la Casa Cafausica della Fondazione Lac o Le Mon a San Cesario di Lecce e la aFA, neo-cuccumella in ceramica."];
+const P=en?["Cafausica is a work of art by Lu Cafausu, made to be used: it makes coffee, and while you wait it keeps a place for those who are here and those who are missing.","Lu Cafausu is “an imaginary place that really exists” in Salento, southern Italy, and the art project that bears its name.","Cafausic is coffee brewed without haste, by gravity, with time given back to conversation and to shared waiting: an active desistance, where emptiness stays a possibility and every cup is a medium between this world and the others.","The same work gave rise to the Festa dei vivi (the living who reflect on death), to the Casa Cafausica of the Lac o Le Mon Foundation in San Cesario di Lecce, and to the aFA, a ceramic neo-cuccumella."]:["Cafausica è un’opera d’arte di Lu Cafausu, e si usa: fa il caffè, e nell’attesa tiene un posto per chi c’è e per chi manca.","Lu Cafausu è «un luogo immaginario che esiste davvero», nel Salento, e il progetto d’arte che ne porta il nome.","È cafausico il caffè preparato senza fretta, a gravità, con il tempo restituito alla parola e all’attesa condivisa: una desistenza attiva, dove il vuoto resta possibilità e ogni tazza fa da medium fra questo e gli altri mondi.","Dallo stesso lavoro nascono la Festa dei vivi (che riflettono sulla morte), la Casa Cafausica della Fondazione Lac o Le Mon a San Cesario di Lecce e la aFA, neo-cuccumella in ceramica."];
 const lk={fontSize:16,color:T.textDim,textDecoration:"none",borderBottom:"1px solid "+T.textDim+"44"};
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},"Cafausica")),
