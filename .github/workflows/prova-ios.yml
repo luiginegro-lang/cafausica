@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-15]
+        mac: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
     steps:
@@ -27,4 +27,4 @@ jobs:
       - if: always()
         run: |
           mkdir -p /tmp/w && cd /tmp/w && git init -q . && cp -R /tmp/esiti/* . && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "esiti 1.7"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:prova-ios-esiti-nuova"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:prova-ios-esiti-${{ matrix.mac }}"
