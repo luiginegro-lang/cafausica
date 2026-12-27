@@ -125,7 +125,7 @@ const apri=l=>{ritorno=document.activeElement;luogo=l;passo=0;ora.fill(0);diping
 const chiudi=()=>{if(!luogo)return;luogo=null;clearInterval(fuoco);cancelAnimationFrame(anim);$('scena').classList.remove('su');ritorno&&ritorno.focus&&ritorno.focus({preventScroll:true});};
 const avanti=d=>{if(!luogo)return;const n=passo+d;if(n<0)return;if(n>=luogo.scene.length){chiudi();return;}passo=n;mostra();};
 let tx=null;$('scena').addEventListener('pointerdown',e=>tx=e.clientX);$('scena').addEventListener('click',e=>{if(e.target.closest('.x'))return;const d=tx===null?0:e.clientX-tx;avanti(d>40?-1:1);});$('scena').style.touchAction='none';$('chiudi').onclick=chiudi;
-const esci=()=>{try{parent!==window&&parent.cafMappaVia&&parent.cafMappaVia();}catch(x){}};$('esci').onclick=esci;
+const esci=()=>{try{if(parent!==window&&parent.cafMappaVia){parent.cafMappaVia();return;}}catch(x){}if(parent===window)location.href='./';};$('esci').onclick=esci;
 // la freccia Indietro del telefono chiude prima l'immagine, poi l'elenco, poi la mappa
 window.indietro=()=>{if(luogo){chiudi();return true;}if($('elenco').classList.contains('su')){$('chiudiE').click();return true;}return false;};
 // ---------- elenco
