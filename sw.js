@@ -2,7 +2,7 @@
    La pagina arriva sempre dalla rete quando c'è; la copia salvata serve solo offline.
    React, caratteri e icone restano salvati sul telefono.
    A ogni aggiornamento dell'app cambia VERSION: le copie vecchie vengono cancellate. */
-var VERSION = "cafausica-v20261227e";
+var VERSION = "cafausica-v20261227f";
 var CORE = [
   "./",
   "./index.html",
@@ -10,6 +10,8 @@ var CORE = [
   "./react.production.min.js",
   "./react-dom.production.min.js",
   "./gesti.js",
+  "./luoghi.html",
+  "./luoghi.js",
   "./atkinson-next.woff2",
   "./literata.woff2",
   "./literata-italic.woff2",

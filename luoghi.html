@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>I luoghi di Lu Cafausu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:'Atkinson Next';src:url(atkinson-next.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Literata';src:url(literata-italic.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:swap}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;font:16px/1.4 'Atkinson Next',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#mondo{position:fixed;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#mondo.presa{cursor:grabbing}
+canvas{display:block;image-rendering:pixelated}
+#carta{position:absolute;inset:0;width:100%;height:100%}
+.f{position:absolute;left:0;top:0;width:48px;height:48px;margin:-34px 0 0 -24px}
+.f span:empty{display:none}.f span{position:absolute;left:50%;top:38px;transform:translateX(-50%);white-space:nowrap;font-size:14px;line-height:1.2;background:#000;padding:0 4px 1px;border-radius:2px;pointer-events:none}
+h1{position:fixed;left:18px;top:16px;margin:0;font-size:18px;font-weight:600;pointer-events:none;background:#000;padding:2px 6px 3px 0}
+#giu{position:fixed;left:18px;right:12px;bottom:14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+#giu button{pointer-events:auto;min-width:44px;height:44px;background:#000}
+#apri{padding:0 6px 0 0;text-align:left;font-size:16px}
+#piu,#meno{font-size:26px;line-height:1}
+#voce{position:fixed;left:0;right:0;bottom:72px;text-align:center;font:italic 21px/1.35 Literata,Georgia,serif;opacity:0;transition:opacity .8s;pointer-events:none;text-shadow:0 0 6px #000,0 0 6px #000}
+#scena,#elenco{position:fixed;inset:0;background:#000;visibility:hidden;opacity:0;transition:opacity .7s,visibility 0s .7s}
+.su{visibility:visible!important;opacity:1!important;transition:opacity .7s!important}
+#scena{overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.4vh,24px);text-align:center}
+#scena h2{margin:0;font-size:20px;font-weight:600}
+#frase{margin:0;padding:0 26px;max-width:620px;min-height:2.8em;font:italic 23px/1.4 Literata,Georgia,serif;text-wrap:balance;transition:opacity .5s}
+#passi{display:flex;gap:2px;height:12px}#passi i{width:12px;height:12px;display:grid;place-items:center}#passi i::after{content:"";width:4px;height:4px;background:#777}#passi i.q::after{background:#fff;width:6px;height:6px}
+#esci{position:fixed;background:#000}
+.muta #frase,.secca #quadro,.secca #passi,#somma,#lume{display:none}
+.secca #lume{display:block;width:56px;height:72px;margin-bottom:-6px}
+.secca #somma{display:block;margin:0;min-height:1.2em;font-size:clamp(44px,13vmin,72px);line-height:1.2;font-weight:400}
+.x{position:absolute;right:10px;top:8px;width:48px;height:48px;font-size:30px;line-height:1}
+#elenco{overflow-y:auto;padding:70px 18px 40px}
+#elenco ul{list-style:none;margin:0 auto;padding:0;max-width:900px;columns:220px 3}
+#elenco li button{display:block;width:100%;min-height:46px;text-align:left;font-size:20px}
+@media(max-height:520px){#frase{font-size:18px;min-height:0}#scena{gap:6px}#scena h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style></head><body>
+<div id="mondo"><canvas id="carta" aria-hidden="true"></canvas></div>
+<h1>I luoghi di Lu Cafausu</h1>
+<button class="x" id="esci" aria-label="Torna all’app">×</button>
+<div id="voce" role="status"></div>
+<div id="giu"><button id="apri">Luoghi</button><span><button id="meno" aria-label="Allontana">−</button><button id="piu" aria-label="Avvicina">+</button></span></div>
+<div id="scena" role="dialog" aria-modal="true" aria-labelledby="nome"><canvas id="quadro" width="264" height="264" role="img"></canvas><canvas id="lume" width="56" height="72" aria-hidden="true"></canvas><p id="somma" aria-live="polite"></p><h2 id="nome"></h2><p id="frase" aria-live="polite"></p><div id="passi" aria-hidden="true"></div><button class="x" id="chiudi" aria-label="Torna alla mappa">×</button></div>
+<div id="elenco" role="dialog" aria-modal="true" aria-label="Luoghi"><button class="x" id="chiudiE" aria-label="Chiudi">×</button><ul></ul></div>
+<script src="luoghi.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),EN=/[?&]en\b/.test(location.search),mondo=$('mondo'),carta=$('carta'),fermo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// ---------- in inglese: nomi, messaggi, descrizioni per chi ascolta lo schermo
+if(EN){document.documentElement.lang='en';document.title='The places of Lu Cafausu';document.querySelector('h1').textContent=document.title;$('apri').textContent='Places';
+ for(const[i,t]of[['meno','Zoom out'],['piu','Zoom in'],['chiudi','Back to the map'],['elenco','Places'],['chiudiE','Close'],['esci','Back to the app']])$(i).setAttribute('aria-label',t);
+ for(const l of LUOGHI){const t=INGLESE[l.k];l.nome=t[0];l.scene.forEach((s,i)=>{s[1]=t[1][i];if(IMG[s[0]+'_en'])s[0]+='_en';});}}
+// ---------- linee del mondo
+const leggi=(righe,scala)=>righe.map(s=>{const d=s.split(' '),p=new Path2D();let x=0,y=0,a=1e9,b=1e9,c=-1e9,e=-1e9;for(let i=0;i<d.length;i+=2){x+=+d[i];y+=+d[i+1];const X=x/scala,Y=y/scala;i?p.lineTo(X,Y):p.moveTo(X,Y);if(X<a)a=X;if(X>c)c=X;if(Y<b)b=Y;if(Y>e)e=Y;}return{p,a,b,c,e};});
+const LARGO=leggi(GEO.mondo,2000),MEDIO=leggi(GEO.medio,12000),FINO=leggi(GEO.fino,60000),TERRA=new Path2D();LARGO.forEach(r=>{r.p.closePath();TERRA.addPath(r.p);});MEDIO.forEach(r=>r.p.closePath());
+// Equal Earth, per il riquadro d'Europa in cui le coste hanno più dettaglio
+const EE=(lo,la)=>{const M=Math.sqrt(3)/2,t=Math.asin(M*Math.sin(la*Math.PI/180)),q=t*t,s=q*q*q;return[lo*Math.PI/180*Math.cos(t)/(M*(1.340264+3*-.081106*q+s*(7*.000893+9*.003796*q))),-t*(1.340264-.081106*q+s*(.000893+.003796*q))];};
+const riq=[];for(let k=0;k<=30;k++)riq.push(EE(-6+43*k/30,56));for(let k=0;k<=30;k++)riq.push(EE(37-43*k/30,34.5));
+// ---------- vista: centro (cx,cy) in unità della proiezione, z = pixel per unità
+let W,H,q,w,h,z,cx,cy,zmin,zmax=24000,c2,buf,base,mossa=true;
+const lo=document.createElement('canvas'),g=lo.getContext('2d',{willReadFrequently:true}),cg=carta.getContext('2d');
+const misura=()=>{const prima=W;W=innerWidth;H=innerHeight;q=Math.min(W,H)<600?2:2.5;w=Math.ceil(W/q);h=Math.ceil(H/q);lo.width=carta.width=w;lo.height=carta.height=h;carta.style.width=w*q+'px';carta.style.height=h*q+'px';buf=cg.createImageData(w,h);base=new Uint8Array(w*h);zmin=Math.min(W/(2*GEO.w),H/(2*GEO.h))*.94;if(prima)stringi();mossa=true;};
+const stringi=()=>{z=Math.min(zmax,Math.max(zmin,z));const ax=Math.max(0,GEO.w-W/2/z*.7),ay=Math.max(0,GEO.h-H/2/z*.7);cx=Math.min(ax,Math.max(-ax,cx));cy=Math.min(ay,Math.max(-ay,cy));mossa=true;};
+const sx=x=>(x-cx)*z+W/2,sy=y=>(y-cy)*z+H/2;
+const disegna=()=>{const k=z/q,a=cx-W/2/z,b=cy-H/2/z,c=cx+W/2/z,e=cy+H/2/z,vis=r=>r.c>a&&r.a<c&&r.e>b&&r.b<e;
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,w,h);g.setTransform(k,0,0,k,w/2-cx*k,h/2-cy*k);
+ const R=(z<420?LARGO:MEDIO).filter(vis),fine=z>1500;g.fillStyle='#505050';R.forEach(r=>g.fill(r.p));g.strokeStyle='#fff';g.lineWidth=1.25/k;g.lineJoin='round';
+ if(fine){g.save();g.beginPath();riq.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.rect(-9,-9,18,18);g.clip('evenodd');R.forEach(r=>g.stroke(r.p));g.restore();FINO.filter(vis).forEach(r=>g.stroke(r.p));}else R.forEach(r=>g.stroke(r.p));
+ const d=g.getImageData(0,0,w,h).data,ox=((Math.round(cx*k)%8)+8)%8,oy=((Math.round(cy*k)%8)+8)%8;
+ for(let y=0,i=0;y<h;y++){const Y=y+oy;for(let x=0;x<w;x++,i++){const v=d[i*4];base[i]=v>150?1:v>45&&!(Y&3)&&(((x+ox+((Y>>2)&1)*2)&3)===0)?1:0;}}};
+// ---------- fiammelle: b = tela di celle, (x,y) = piede, a = altezza
+const caso=(x,y)=>{const s=Math.sin(x*12.9898+y*78.233)*43758.5453;return s-Math.floor(s);};
+const fiamma=(b,L,A,x,y,a,t,fase,snella=1)=>{const respiro=1+(.09*Math.sin(t*5.1+fase)+.06*Math.sin(t*11.7+fase*3))*snella;a*=respiro;const grande=a>40;for(let r=0;r<=a;r++){const u=r/a,m=a*.62*snella*Math.sqrt(u+(grande?.004:.05))*Math.pow(1-u,.95),o=Math.sin(t*3.3+fase+u*3.4)*a*.085*u+Math.sin(t*7.9+fase*2+u*7)*a*.03*u,Y=Math.round(y-r);if(Y<0||Y>=A)continue;
+ for(let X=Math.floor(x+o-m-1);X<=x+o+m+1;X++){if(X<0||X>=L)continue;const s=Math.abs(X-x-o)/Math.max(.6,m);if(s>1){if(!grande)b[Y*L+X]=0;continue;}
+  const cuore=(1-s)*1.25-Math.max(0,u-.38)*1.7+(u<.1?u*6-.48:.12);b[Y*L+X]=grande?(cuore+caso(X,Y)*.5>.72?1:1.35-s-u*.25+caso(X,Y)*.55>.62?2:0):cuore>.34?1:2;}}};
+// ---------- luoghi, gruppi e nomi
+const NASC={nascosto:true,nome:EN?'A hidden place':'Un luogo nascosto',x:0,y:0,acceso:1},tutti=[...LUOGHI,NASC];
+const spostaNascosto=()=>{for(let n=0;n<400;n++){const x=(Math.random()*2-1)*GEO.w,y=(Math.random()*1.5-.8)*GEO.h;if(g.resetTransform(),!g.isPointInPath(TERRA,x,y))continue;if(LUOGHI.some(l=>Math.hypot(l.x-x,l.y-y)<.22))continue;NASC.x=x;NASC.y=y;return;}};
+let gruppi=[];const bott=[];
+const raggruppa=()=>{const G=[];for(const l of tutti){const X=sx(l.x),Y=sy(l.y),d=l.nascosto?null:G.find(o=>!o.L[0].nascosto&&Math.hypot(o.X-X,o.Y-Y)<30);if(d){d.L.push(l);const n=d.L.length;d.X+=(X-d.X)/n;d.Y+=(Y-d.Y)/n;}else G.push({L:[l],X,Y,fase:l.x*37+l.y*91});}gruppi=G;
+ const pieni=[];G.forEach((o,i)=>{let b=bott[i];if(!b){b=document.createElement('button');b.className='f';b.appendChild(document.createElement('span'));b.addEventListener('click',()=>{if(!trascinato)tocca(b.o);});mondo.appendChild(b);bott[i]=b;}b.o=o;const fuori=o.X<-30||o.X>W+30||o.Y<-10||o.Y>H+40;b.style.display=fuori?'none':'';b.style.transform='translate('+Math.round(o.X)+'px,'+Math.round(o.Y)+'px)';
+  const nomi=o.L.map(l=>l.nome);b.setAttribute('aria-label',nomi.length>1?nomi.slice(0,3).join(', ')+(nomi.length>3?(EN?' and ':' e altri ')+(nomi.length-3)+(EN?' more':''):'')+(EN?': zoom in':': avvicina'):nomi[0]);
+  const s=b.firstChild;let t='';if(!fuori&&nomi.length===1&&!o.L[0].nascosto){const m=nomi[0].length*3.7+4,r=[o.X-m,o.Y+3,o.X+m,o.Y+22];if(r[0]>2&&r[2]<W-2&&!pieni.some(p=>p[0]<r[2]&&p[2]>r[0]&&p[1]<r[3]&&p[3]>r[1])&&!G.some(p=>p!==o&&p.X>r[0]-6&&p.X<r[2]+6&&p.Y-22<r[3]&&p.Y>r[1])){t=nomi[0];pieni.push(r);}}s.textContent=t;});
+ for(let i=G.length;i<bott.length;i++)bott[i].style.display='none';};
+// ---------- volo
+let volo=0;const vola=(x,y,Z,ms,poi)=>{cancelAnimationFrame(volo);Z=Math.min(zmax,Math.max(zmin,Z));if(fermo||ms===0){cx=x;cy=y;z=Z;stringi();poi&&poi();return;}const x0=cx,y0=cy,z0=z,t0=performance.now(),f=t=>{let k=Math.min(1,Math.max(0,(t-t0)/ms));k=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;z=z0*Math.pow(Z/z0,k);const e=Math.abs(Z/z0-1)<.01?k:(1/z0-1/z)/(1/z0-1/Z);cx=x0+(x-x0)*e;cy=y0+(y-y0)*e;stringi();if(k<1)volo=requestAnimationFrame(f);else poi&&poi();};volo=requestAnimationFrame(f);};
+const abbraccia=(L,ms,bordo)=>{const X=L.map(l=>l.x),Y=L.map(l=>l.y),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);return[(a+b)/2,(c+d)/2,Math.min((W-bordo*2)/Math.max(b-a,1e-5),(H-bordo*2-60)/Math.max(d-c,1e-5)),ms];};
+const tocca=o=>{if(o.L[0].nascosto){dici(EN?'A hidden place.':'Un luogo nascosto.');const t0=performance.now(),spegni=t=>{NASC.acceso=Math.max(0,1-(t-t0)/900);if(NASC.acceso>0)requestAnimationFrame(spegni);else setTimeout(()=>{spostaNascosto();mossa=true;const t1=performance.now(),su=t=>{NASC.acceso=Math.min(1,(t-t1)/1500);if(NASC.acceso<1)requestAnimationFrame(su);};requestAnimationFrame(su);},1600);};requestAnimationFrame(spegni);return;}
+ if(o.L.length>1){const v=abbraccia(o.L,1100,Math.min(W,H)*.17);vola(v[0],v[1],Math.max(v[2],z*1.8),1100);}else apri(o.L[0]);};
+let vt;const dici=s=>{$('voce').textContent=s;$('voce').style.opacity=1;clearTimeout(vt);vt=setTimeout(()=>$('voce').style.opacity=0,2600);};
+// ---------- dita, rotella, tastiera
+const dita=new Map();let trascinato=false,vx=0,vy=0,ult=0,inizio=null;
+const zoomA=(X,Y,f)=>{const x=cx+(X-W/2)/z,y=cy+(Y-H/2)/z;z=Math.min(zmax,Math.max(zmin,z*f));cx=x-(X-W/2)/z;cy=y-(Y-H/2)/z;stringi();};
+mondo.addEventListener('pointerdown',e=>{cancelAnimationFrame(volo);dita.set(e.pointerId,[e.clientX,e.clientY]);if(dita.size===1){trascinato=false;inizio=[e.clientX,e.clientY];vx=vy=0;}});
+addEventListener('pointermove',e=>{const p=dita.get(e.pointerId);if(!p)return;const n=[e.clientX,e.clientY];if(dita.size===1){if(!trascinato&&Math.hypot(n[0]-inizio[0],n[1]-inizio[1])<7)return;if(!trascinato){trascinato=true;mondo.classList.add('presa');}const dx=n[0]-p[0],dy=n[1]-p[1];cx-=dx/z;cy-=dy/z;vx=dx;vy=dy;ult=e.timeStamp;stringi();}else{trascinato=true;const o=[...dita.entries()].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(n[0]-o[0],n[1]-o[1]);cx-=(n[0]-p[0])/2/z;cy-=(n[1]-p[1])/2/z;if(d0>8)zoomA((n[0]+o[0])/2,(n[1]+o[1])/2,d1/d0);vx=vy=0;}dita.set(e.pointerId,n);});
+const lascia=e=>{if(!dita.delete(e.pointerId))return;mondo.classList.remove('presa');if(!dita.size&&trascinato){if(!fermo&&e.timeStamp-ult<60&&Math.hypot(vx,vy)>3){const f=()=>{vx*=.93;vy*=.93;cx-=vx/z;cy-=vy/z;stringi();if(Math.hypot(vx,vy)>.4)volo=requestAnimationFrame(f);};volo=requestAnimationFrame(f);}setTimeout(()=>trascinato=false,60);}};
+addEventListener('pointerup',lascia);addEventListener('pointercancel',lascia);
+mondo.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(volo);zoomA(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0022)*(e.deltaMode?16:1)));},{passive:false});
+mondo.addEventListener('dblclick',e=>{const x=cx+(e.clientX-W/2)/z,y=cy+(e.clientY-H/2)/z;vola((cx+x)/2,(cy+y)/2,z*2.2,450);});
+$('piu').onclick=()=>vola(cx,cy,z*2.2,450);$('meno').onclick=()=>vola(cx,cy,z/2.2,450);
+// ---------- scena: l'immagine si accende punto per punto
+const Q=$('quadro'),qg=Q.getContext('2d'),N=264,QD=qg.createImageData(N,N),ora=new Uint8Array(N*N),PT={};let luogo=null,passo=0,anim=0,fuoco=0,ritorno=null;
+const dipingi=()=>{for(let i=0;i<N*N;i++){const v=ora[i],j=i*4;QD.data[j]=v===2?242:v?255:0;QD.data[j+1]=v===2?35:v?255:0;QD.data[j+2]=v===2?43:v?255:0;QD.data[j+3]=255;}qg.putImageData(QD,0,0);};
+const punti=n=>PT[n]||(PT[n]=new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=N;const k=c.getContext('2d');k.drawImage(im,0,0);const d=k.getImageData(0,0,N,N).data,V=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,m=Math.min(x,y,N-1-x,N-1-y);V[i]=d[i*4]<60||caso(x+3,y+9)>.12+m/20?0:d[i*4+2]<100?2:1;}ok(V);};im.src=IMG[n];}));
+// ---------- Gaza: le vittime, a oggi. Il numero arriva dai bollettini del Ministero della Salute raccolti ogni giorno da
+// data.techforpalestine.org (dominio pubblico). Si chiede solo quando si apre Gaza; senza rete, o se la raccolta è più vecchia, vale l'ultimo noto.
+const NOTO={n:74993,d:'2026-12-27'},buono=o=>o&&Number.isInteger(o.n)&&o.n>6e4&&o.n<3e6&&/^\d{4}-\d\d-\d\d$/.test(o.d);
+const conto=()=>{try{const o=JSON.parse(localStorage.getItem('caf-gaza'));if(buono(o)&&o.d>NOTO.d)return o;}catch(x){}return NOTO;};
+const chiedi=async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const j=await(await fetch('https://data.techforpalestine.org/api/v3/summary.min.json',{signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'})).json(),o={n:j.gaza.killed.total,d:j.gaza.last_update};if(buono(o)&&o.d>conto().d)try{localStorage.setItem('caf-gaza',JSON.stringify(o));}catch(x){return o;}}catch(x){}finally{clearTimeout(t);}return conto();};
+// il numero è scritto e basta: niente punti, niente luce, niente movimento
+// sopra, la fiamma di una candela: piccola, sottile, lenta
+const lume=()=>{const k=$('lume').getContext('2d'),L=56,A=72,im=k.createImageData(L,A),un=t=>{const b=new Uint8Array(L*A);fiamma(b,L,A,28,68,52,t,1.7,.62);for(let i=0;i<b.length;i++){const v=b[i],j=i*4;im.data[j]=v===2?242:255;im.data[j+1]=v===2?35:255;im.data[j+2]=v===2?43:255;im.data[j+3]=v?255:0;}k.putImageData(im,0,0);};if(fermo){un(1);return;}const t0=performance.now();un(0);fuoco=setInterval(()=>un((performance.now()-t0)/1000*.55),80);};
+const scrivi=async()=>{lume();const qui=luogo,s=$('somma'),metti=o=>{if(luogo===qui)s.textContent=o.n.toLocaleString(document.documentElement.lang==='en'?'en-GB':'it-IT');},fine=chiedi();
+ metti(await Promise.race([fine,new Promise(k=>setTimeout(()=>k(conto()),900))]));metti(await fine);};
+const mostra=async()=>{const[im,testo,altrove]=luogo.scene[passo],qui=luogo,p=passo;cancelAnimationFrame(anim);clearInterval(fuoco);$('nome').textContent=altrove||luogo.nome;Q.setAttribute('aria-label',testo);$('frase').style.opacity=0;setTimeout(()=>{if(luogo===qui&&passo===p){$('frase').textContent=im?'':testo;$('frase').style.opacity=1;}},fermo?0:600);[...$('passi').children].forEach((e,i)=>e.className=i===passo?'q':'');
+ if(luogo.k==='gaza'){scrivi();return;}
+ if(!im){const disegno=t=>{ora.fill(0);fiamma(ora,N,N,132,226,150*Math.min(1,.15+t*.7),t,qui.x*9);dipingi();};if(fermo){disegno(2);return;}const t0=performance.now();fuoco=setInterval(()=>disegno((performance.now()-t0)/1000),70);return;}
+ const V=await punti(im);if(luogo!==qui||passo!==p)return;if(fermo){ora.set(V);dipingi();return;}const da=Uint8Array.from(ora),t0=performance.now(),f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/2400));for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,o=Math.min(1,Math.hypot(x-132,y-140)/185)*.68+caso(x,y)*.32;ora[i]=o<=k||k===1?V[i]:da[i];}dipingi();if(k<1)anim=requestAnimationFrame(f);};anim=requestAnimationFrame(f);};
+const taglia=()=>{const pr=devicePixelRatio||1,m=Math.min(innerWidth,innerHeight*(luogo&&luogo.scene.some(s=>s[0])?.74:.6)),n=Math.max(1,Math.floor((m*pr+18)/N));Q.style.width=Q.style.height=n*N/pr+'px';};
+const apri=l=>{ritorno=document.activeElement;luogo=l;passo=0;ora.fill(0);dipingi();$('scena').classList.toggle('muta',l.scene.some(s=>s[0]));$('scena').classList.toggle('secca',l.k==='gaza');$('somma').textContent='';taglia();$('nome').textContent=l.nome;$('frase').textContent='';$('passi').innerHTML=l.scene.length>1?l.scene.map(()=>'<i></i>').join(''):'';$('scena').classList.add('su');$('chiudi').focus({preventScroll:true});setTimeout(mostra,fermo?0:350);};
+const chiudi=()=>{if(!luogo)return;luogo=null;clearInterval(fuoco);cancelAnimationFrame(anim);$('scena').classList.remove('su');ritorno&&ritorno.focus&&ritorno.focus({preventScroll:true});};
+const avanti=d=>{if(!luogo)return;const n=passo+d;if(n<0)return;if(n>=luogo.scene.length){chiudi();return;}passo=n;mostra();};
+let tx=null;$('scena').addEventListener('pointerdown',e=>tx=e.clientX);$('scena').addEventListener('click',e=>{if(e.target.closest('.x'))return;const d=tx===null?0:e.clientX-tx;avanti(d>40?-1:1);});$('scena').style.touchAction='none';$('chiudi').onclick=chiudi;
+const esci=()=>{try{parent!==window&&parent.cafMappaVia&&parent.cafMappaVia();}catch(x){}};$('esci').onclick=esci;
+// la freccia Indietro del telefono chiude prima l'immagine, poi l'elenco, poi la mappa
+window.indietro=()=>{if(luogo){chiudi();return true;}if($('elenco').classList.contains('su')){$('chiudiE').click();return true;}return false;};
+// ---------- elenco
+const ul=document.querySelector('#elenco ul');[...LUOGHI].sort((a,b)=>a.nome.localeCompare(b.nome,EN?'en':'it')).forEach(l=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=l.nome;b.onclick=()=>{$('elenco').classList.remove('su');vola(l.x,l.y,Math.max(z,900),900,()=>apri(l));};li.appendChild(b);ul.appendChild(li);});
+$('apri').onclick=()=>{$('elenco').classList.add('su');$('chiudiE').focus();};$('chiudiE').onclick=()=>{$('elenco').classList.remove('su');$('apri').focus();};
+addEventListener('keydown',e=>{if(luogo){if(e.key==='Escape')chiudi();else if(e.key==='ArrowRight')avanti(1);else if(e.key==='ArrowLeft')avanti(-1);return;}if($('elenco').classList.contains('su')){if(e.key==='Escape')$('chiudiE').click();return;}const s=90/z,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){e.preventDefault();cx+=m[0];cy+=m[1];stringi();}else if(e.key==='+'||e.key==='=')$('piu').click();else if(e.key==='-')$('meno').click();else if(e.key==='Escape')esci();});
+// ---------- ciclo
+let tf=0;const giro=t=>{requestAnimationFrame(giro);if(luogo&&!mossa)return;const nuova=mossa;if(mossa){mossa=false;disegna();raggruppa();}if(!nuova&&(t-tf<85||fermo))return;tf=t;const b=Uint8Array.from(base),s=fermo?1:t/1000;for(const o of gruppi){const a=(o.L[0].nascosto?8*NASC.acceso:9+Math.min(7,o.L.length*.9)+(z>900?2:0));if(a>1&&o.X>-40&&o.X<W+40&&o.Y>-40&&o.Y<H+60)fiamma(b,w,h,Math.round(o.X/q),Math.round(o.Y/q),a,s,o.fase);}
+ const d=buf.data;for(let i=0;i<b.length;i++){const v=b[i],j=i*4;d[j]=v===2?242:v?255:0;d[j+1]=v===2?35:v?255:0;d[j+2]=v===2?43:v?255:0;d[j+3]=255;}cg.putImageData(buf,0,0);};
+misura();cx=0;cy=0;z=zmin;stringi();spostaNascosto();addEventListener('resize',()=>{misura();if(luogo)taglia();});requestAnimationFrame(giro);
+const v=abbraccia(LUOGHI,2800,Math.min(W,H)*.09);if(v[2]>zmin*1.15)setTimeout(()=>{if(!dita.size&&!trascinato&&z===zmin)vola(v[0],v[1],v[2],2600);},1300);
+}
+</script></body></html>
