@@ -54,6 +54,7 @@ img[src*='metodi/']{image-rendering:crisp-edges;image-rendering:pixelated}
 @keyframes bolloLuce{0%{background-position:130% 0}60%,100%{background-position:-30% 0}}
 @keyframes smokeUp{0%{opacity:0.8;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(1.8)}}
 @keyframes cupAppear{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes puntoLu{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.7)}}
 @keyframes fadeInstruction{0%{opacity:0}100%{opacity:1}}
 @keyframes stepFlash{0%{box-shadow:0 0 0 0 rgba(163,201,199,0)}18%{box-shadow:0 0 0 12px rgba(163,201,199,0.75)}100%{box-shadow:0 0 0 0 rgba(163,201,199,0)}}
 @keyframes sogliaSu{from{opacity:0}to{opacity:1}}
@@ -1451,11 +1452,11 @@ const VENTURA_EN=[
 ];
 
 // ===== LA MAPPA DEI LUOGHI =====
-// Si apre toccando «Lu Cafausu» sotto un messaggio di ventura. È una pagina a sé (luoghi.html), caricata solo quando serve.
+// Si apre toccando «Lu Cafausu», dove c'è il puntino rosso. È una pagina a sé (luoghi.html), caricata solo quando serve.
 let MAPPA=null;
 const apriMappa=en=>{if(MAPPA)return;const prima=document.activeElement,v=document.createElement("div"),f=document.createElement("iframe");
 v.setAttribute("data-mappa","1");v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label",en?"The places of Lu Cafausu":"I luoghi di Lu Cafausu");
-v.style.cssText="position:fixed;inset:0;z-index:90;background:#000;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);opacity:0;transition:opacity .9s ease-in-out";
+v.style.cssText="position:fixed;inset:0;z-index:9500;background:#000;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);opacity:0;transition:opacity .9s ease-in-out";
 f.title=v.getAttribute("aria-label");f.src="luoghi.html"+(en?"?en":"");f.style.cssText="display:block;width:100%;height:100%;border:0;background:#000";
 const fas={bg:"#000000",dark:true},radice=document.getElementById("root");
 f.addEventListener("load",()=>{try{f.contentWindow.focus();}catch(x){}});
@@ -1463,6 +1464,11 @@ v.appendChild(f);document.body.appendChild(v);if(radice)radice.inert=true;FASCIA
 MAPPA={f,via(){if(MAPPA.esce)return;MAPPA.esce=true;v.style.transitionDuration=".45s";v.style.opacity=0;v.style.pointerEvents="none";if(radice)radice.inert=false;FASCIA.pila=FASCIA.pila.filter(x=>x!==fas);FASCIA.mostra();setTimeout(()=>{v.remove();MAPPA=null;try{prima&&prima.focus&&prima.focus({preventScroll:true});}catch(x){}},480);}};};
 window.cafMappaVia=()=>{if(MAPPA)MAPPA.via();};
 window.cafMappaBack=()=>{if(!MAPPA)return false;try{if(MAPPA.f.contentWindow.indietro())return true;}catch(x){}MAPPA.via();return true;};
+
+// IL PUNTINO: accanto a «Lu Cafausu» un punto rosso, lo stesso delle fiammelle, apre la mappa.
+// Quando la pagina si apre respira due volte, poi resta fermo. Nei testi si accende solo alla prima occorrenza.
+const LuPunto=({lang,centro})=>{const en=lang==="en";return e("button",{type:"button","data-lu":"1",onClick:ev=>{ev.stopPropagation();apriMappa(en);},"aria-label":en?"Lu Cafausu: open the map of the places":"Lu Cafausu: apri la mappa dei luoghi",style:{background:"none",border:0,color:"inherit",font:"inherit",letterSpacing:"inherit",cursor:"pointer",whiteSpace:"nowrap",padding:"14px 8px",margin:"-14px -8px",position:"relative",WebkitTapHighlightColor:"transparent"}},"Lu Cafausu",e("span",{"aria-hidden":"true","data-punto":"1",style:{display:"inline-block",width:8,height:8,borderRadius:"50%",background:T.bg==="#000000"?"#F2232B":"#CC1620",marginLeft:7,marginRight:centro?-15:1,verticalAlign:"0.12em",letterSpacing:0,animation:"puntoLu 2.2s ease-in-out .5s 2"}}));};
+const conLu=(t,lang)=>{const i=typeof t==="string"?t.indexOf("Lu Cafausu"):-1;return i<0?t:[t.slice(0,i),e(LuPunto,{key:"lu",lang}),t.slice(i+10)];};
 
 // ===== VENTURA VIEW =====
 function VenturaView(props) {
@@ -1482,7 +1488,7 @@ e("div", {style: {fontSize: "1em", textWrap: "balance", fontWeight: 400, color: 
 )
 ),
 e("div", {style: {paddingBottom: 48, textAlign: "center"}},
-e("div", {style: {fontSize: 14, color: T.textDim, marginBottom: 20}}, (lang==="en"?"messages of chance \u00b7 ":"messaggi di ventura \u00b7 "),e("button",{onClick:()=>apriMappa(lang==="en"),"data-lu":"1","aria-label":(lang==="en"?"Lu Cafausu: the places":"Lu Cafausu: i luoghi"),style:{background:"none",border:0,color:"inherit",font:"inherit",cursor:"pointer",padding:"15px 14px 15px 0",margin:"-15px -14px -15px 0"}},"Lu Cafausu")),e("button",{onClick:function(){setVInfo(!vInfo);},"aria-label":(props.lang==="en"?"About these messages":"Informazioni su questi messaggi"),style:{background:"none",border:"none",color:T.textDim,fontSize:15,cursor:"pointer",marginTop:4,width:44,height:44,padding:0,opacity:vInfo?0:0.7,transition:"opacity 0.3s",fontFamily:"inherit"}},e("span",{style:{display:"inline-block",width:22,height:22,lineHeight:"20px",borderRadius:"50%",border:"1px solid "+T.textDim}},"i")),vInfo&&e("div",{onClick:function(){setVInfo(false);},style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.6,maxWidth:320,margin:"10px auto",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",cursor:"pointer",animation:"fadeInstruction 0.6s ease-in"}},(props.lang==="en"?"From Messaggi di ventura. Phrases born from the decomposition of selected tarot cards (curated by Tresia) and cafausic practices. 12th edition of La Festa dei Vivi (reflecting on death).":"Da Messaggi di ventura. Frasi nate dalla scomposizione di alcune carte scelte dei tarocchi (a cura di Tresia) e delle pratiche cafausiche. XII edizione della Festa dei Vivi (che riflettono sulla morte).")),
+e("div", {style: {fontSize: 14, color: T.textDim, marginBottom: 20}}, (lang==="en"?"messages of chance \u00b7 ":"messaggi di ventura \u00b7 "),e(LuPunto,{lang})),e("button",{onClick:function(){setVInfo(!vInfo);},"aria-label":(props.lang==="en"?"About these messages":"Informazioni su questi messaggi"),style:{background:"none",border:"none",color:T.textDim,fontSize:15,cursor:"pointer",marginTop:4,width:44,height:44,padding:0,opacity:vInfo?0:0.7,transition:"opacity 0.3s",fontFamily:"inherit"}},e("span",{style:{display:"inline-block",width:22,height:22,lineHeight:"20px",borderRadius:"50%",border:"1px solid "+T.textDim}},"i")),vInfo&&e("div",{onClick:function(){setVInfo(false);},style:{fontSize:15,color:T.textDim,marginTop:10,lineHeight:1.6,maxWidth:320,margin:"10px auto",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",cursor:"pointer",animation:"fadeInstruction 0.6s ease-in"}},(props.lang==="en"?"From Messaggi di ventura. Phrases born from the decomposition of selected tarot cards (curated by Tresia) and cafausic practices. 12th edition of La Festa dei Vivi (reflecting on death).":"Da Messaggi di ventura. Frasi nate dalla scomposizione di alcune carte scelte dei tarocchi (a cura di Tresia) e delle pratiche cafausiche. XII edizione della Festa dei Vivi (che riflettono sulla morte).")),
 e("div",{style:{height:16}}),e("div",{style:{height:16}}),e("a", {href: "https://amzn.eu/d/070XfOUq", target: "_blank", rel: "noopener", style: {display: "inline-block", fontSize: 15, color: T.red, marginBottom: 24, textDecoration: "none"}}, (props.lang==="en"?"the book":"il libro")),
 e("div", {style: {display: "flex", gap: 24, justifyContent: "center"}},
 e("button", {onClick: onBack, style: {background: "none", border: "none", color: T.accent, fontSize: 17, fontWeight: 600, minHeight: 44, padding: "8px 10px", cursor: "pointer", fontFamily: "inherit"}}, "\u2190 "+(props.tazza?(lang==="en"?"cup":"tazza"):(lang==="en"?"diary":"diario"))),
@@ -1712,7 +1718,7 @@ e("div",{style:{display:"flex",gap:7}},SCHEDE.map((x,k)=>e("span",{key:k,style:{
 e("button",{onClick:chiudi,"aria-label":en?"Close":"Chiudi","data-schede-chiudi":"1",style:{width:44,height:44,border:"none",background:"none",color:T.textSec,fontSize:26,cursor:"pointer",lineHeight:1}},"\u00D7")),
 e("div",{key:i,style:{animation:"fadeInstruction 0.35s ease-in"}},
 e("div",{style:{fontFamily:"inherit",fontSize:28,fontWeight:700,marginBottom:12}},en?sc[2]:sc[0]),
-e("div",{style:{fontSize:19,lineHeight:1.6,color:T.textSec,minHeight:"6.4em"}},en?sc[3]:sc[1])),
+e("div",{style:{fontSize:19,lineHeight:1.6,color:T.textSec,minHeight:"6.4em"}},conLu(en?sc[3]:sc[1],lang))),
 e("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginTop:20,flexWrap:"wrap"}},
 i>0?e("button",{onClick:()=>setI(i-1),style:{background:"none",border:"none",color:T.textSec,fontSize:17,cursor:"pointer",padding:"10px 6px",minHeight:44,minWidth:44,fontFamily:"inherit"}},en?"Back":"Indietro"):(i===N-1?null:e("button",{onClick:chiudi,style:{background:"none",border:"none",color:T.textSec,fontSize:17,cursor:"pointer",padding:"10px 6px",minHeight:44,minWidth:44,fontFamily:"inherit"}},en?"Skip":"Salta")),
 i<N-1?e("button",{onClick:()=>setI(i+1),"data-schede-avanti":"1",style:pulsante},en?"Next":"Avanti"):e("button",{onClick:chiudi,"data-schede-comincia":"1",style:pulsante},en?"Begin":"Comincia")),
@@ -2247,7 +2253,7 @@ e("div",{style:{padding:"4px 16px 6px"}},e("div",{...KB,onClick:()=>{setView("la
 e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},lang==="en"?"Existential workshop":"Laboratorio esistenziale"),e("div",{style:{fontSize:16,color:T.textSec}},lang==="en"?"Grind · water · roasting · words · your recipes · memory":"Macinatura · acqua · tostatura · parole · ricette tue · memoria")),
 e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
 ),
-e("div",{style:{padding:"16px 20px 32px",textAlign:"center"}},e("div",{style:{fontSize:16,color:T.textDim,marginTop:8,letterSpacing:2}},"Lu Cafausu")),
+e("div",{style:{padding:"16px 20px 32px",textAlign:"center"}},e("div",{style:{fontSize:16,color:T.textDim,marginTop:8,letterSpacing:2}},e(LuPunto,{lang,centro:true}))),
 benv&&e(Benvenuto,{lang,chiudi:()=>{LS.set("caf-benv",1);setBenv(false);},leggi:()=>{LS.set("caf-benv",1);setBenv(false);setView("cafausica");try{window.scrollTo(0,0);}catch(x){}}}),
 avviso&&e("div",{"data-avviso":"1",onClick:()=>setAvviso(""),style:{position:"fixed",left:16,right:16,bottom:"calc(18px + env(safe-area-inset-bottom))",zIndex:60,maxWidth:520,margin:"0 auto",padding:"14px 18px",borderRadius:14,background:T.surfaceHi,border:"1px solid "+T.accent,color:T.text,fontSize:16,lineHeight:1.45,boxShadow:"0 8px 24px rgba(0,0,0,0.3)",cursor:"pointer"}},avviso),
 );
@@ -2424,7 +2430,7 @@ altre.length>0&&!vediAltre&&e("button",{onClick:()=>setAltreAperte(true),"data-a
 vediAltre&&altre.length>0&&e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,margin:"14px 2px 10px"}},en?"Other recipes":"Altre ricette"),
 vediAltre&&altre.map(scheda));
 const quadro=e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.style.display="none";},style:{display:"block",width:wide?"100%":"min(100%, 62vh)",aspectRatio:"1 / 1",height:"auto",margin:"0 auto",objectFit:"cover"}});
-const testa=intro?e("div",{"data-intro":"1",style:{padding:wide?"16px 2px 0":"16px 22px 0"}},e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.text}},en?intro[2]:intro[0]),e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.textSec,marginTop:4}},en?intro[3]:intro[1])):null;
+const testa=intro?e("div",{"data-intro":"1",style:{padding:wide?"16px 2px 0":"16px 22px 0"}},e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.text}},conLu(en?intro[2]:intro[0],lang)),e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.textSec,marginTop:4}},en?intro[3]:intro[1])):null;
 return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},(recs.length+(conMorti?1:0))+(recs.length===1&&!conMorti?(en?" recipe":" ricetta"):(en?" recipes":" ricette")))),
 wide?e("div",{style:{display:"grid",gridTemplateColumns:"minmax(0,5fr) minmax(0,6fr)",columnGap:28,alignItems:"start",padding:"8px 24px 0"}},
@@ -2444,7 +2450,7 @@ e("div",{style:S.hd},e("button",{onClick:()=>setView(fromAdv?"advisor":"method")
 !wide&&e("div",{style:{padding:"12px 20px 0"}},sbtn,gbtn),
 e("div",{style:{padding:20,...(wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",columnGap:28,alignItems:"start"}:{})}},
 e("div",null,
-e("div",{style:{textAlign:"center",marginBottom:14}},e("div",{style:{fontSize:16,color:T.textSec,fontWeight:500,letterSpacing:0.5}},authorLine(sc.author,lang)),selR.vedi&&e("a",{href:selR.vedi.url,target:"_blank",rel:"noopener","data-vedi":"1",style:{display:"inline-block",padding:"11px 0",marginTop:-3,marginBottom:-8,lineHeight:1.4,fontSize:16,color:T.accent,fontWeight:600,textDecoration:"underline",textDecorationThickness:1,textUnderlineOffset:4}},(ren?selR.vedi.en:selR.vedi.it)+" ↗")),
+e("div",{style:{textAlign:"center",marginBottom:14}},e("div",{style:{fontSize:16,color:T.textSec,fontWeight:500,letterSpacing:0.5}},conLu(authorLine(sc.author,lang),lang)),selR.vedi&&e("a",{href:selR.vedi.url,target:"_blank",rel:"noopener","data-vedi":"1",style:{display:"inline-block",padding:"11px 0",marginTop:-3,marginBottom:-8,lineHeight:1.4,fontSize:16,color:T.accent,fontWeight:600,textDecoration:"underline",textDecorationThickness:1,textUnderlineOffset:4}},(ren?selR.vedi.en:selR.vedi.it)+" ↗")),
 !sc.rito&&gTop&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"recipe"}),
 (rliv>=1&&!ricordi.p)&&e("button",{onClick:()=>setRicordi({...ricordi,p:true}),"data-ricordi":"p",style:ricBtn},ren?("You have made it "+rn+" times. Do you remember water, temperature and grind? Tap to see them."):("L'hai già fatta "+rn+" volte. Ricordi acqua, temperatura e macinatura? Tocca per vederli.")),
 !(rliv>=1&&!ricordi.p)&&e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,background:T.surfaceHi,cursor:"default"}},
@@ -2700,7 +2706,7 @@ const lk={fontSize:16,color:T.textDim,textDecoration:"none",borderBottom:"1px so
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},"Cafausica")),
 e("div",{style:{padding:"8px 22px 0"}},
-P.map((t,i)=>e("p",{key:i,style:{fontSize:19,lineHeight:1.65,color:i===0?T.text:T.textSec,fontFamily:"'Literata',Georgia,serif",margin:"0 0 18px"}},t)),
+P.map((t,i)=>e("p",{key:i,style:{fontSize:19,lineHeight:1.65,color:i===0?T.text:T.textSec,fontFamily:"'Literata',Georgia,serif",margin:"0 0 18px"}},conLu(t,lang))),
 e("div",{"data-righe":"1",style:{margin:"6px 0 22px",padding:"16px 0 4px",borderTop:"1px solid "+T.border}},(en?["It is for making coffee. The rest comes with practice.","It works offline and without an account: what you write stays on your phone, except the sip, if you choose to send it.","No notifications calling you back, no scores, no rankings.","Taste is found together: a word becomes everyone's when others find it in the cup.","Some parts serve no purpose. That is deliberate."]:["Serve a fare il caffè. Il resto arriva con la pratica.","Funziona senza rete e senza account: quello che scrivi resta sul tuo telefono, tranne il sorso, se scegli di inviarlo.","Niente notifiche che richiamano, punteggi o classifiche.","Il gusto si trova insieme: una parola diventa di tutti quando altri la ritrovano nella tazza.","Alcune parti non servono a niente. È voluto."]).map((r,i)=>e("div",{key:i,style:{fontSize:17,lineHeight:1.55,color:T.text,margin:"0 0 10px"}},r))),
 e("div",{"data-dedica":"1",style:{fontSize:16,lineHeight:1.6,color:T.textSec,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",margin:"0 0 22px"}},en?"The word to look for in the cup, and the question that comes before the answer, grow out of Kenneth Liberman's research on coffee tasters and on the debates of Tibetan monks. To Kenneth, a friend to whom the whole coffee community owes a great deal.":"La parola da cercare nella tazza e la domanda che viene prima della risposta nascono dalle ricerche di Kenneth Liberman su chi assaggia il caffè e sui dibattiti dei monaci tibetani. A Kenneth, amico a cui tutta la comunità del caffè deve molto."),
 e(LuoghiRiga,{lang}),
