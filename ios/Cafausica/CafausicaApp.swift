@@ -294,7 +294,11 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         case "sound":
             let name = (body["n"] as? String) ?? ""
             let volume = (body["v"] as? NSNumber)?.floatValue ?? 0.8
-            playSound(named: name, volume: volume)
+            if (body["stop"] as? Bool) == true {
+                stopSounds()
+            } else {
+                playSound(named: name, volume: volume, quiet: (body["piano"] as? Bool) ?? false)
+            }
         case "tone":
             let frequency = (body["f"] as? NSNumber)?.doubleValue ?? 880
             let milliseconds = (body["d"] as? NSNumber)?.doubleValue ?? 120
@@ -335,7 +339,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     // MARK: i luoghi
     // Una sola lettura della posizione, con l'app aperta, e solo se chi usa l'app ha acceso i luoghi.
-    // Il confronto con i tre punti avviene nella pagina, sul telefono: qui non si salva e non si invia nulla.
+    // Il confronto con i luoghi avviene nella pagina, sul telefono: qui non si salva e non si invia nulla.
 
     private func leggiPosizione(chiedi: Bool) {
         switch posizione.authorizationStatus {
@@ -565,9 +569,14 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // MARK: suoni del timer (si sentono anche con il silenzioso, senza fermare la musica)
 
     // I suoni registrati dell'app (legni, gong, gong lungo di Contemplare), presi dalla cartella web/suoni.
-    private func playSound(named name: String, volume: Float) {
+    // quiet: il gong dei luoghi, che tace quando il telefono è in silenzioso.
+    private func playSound(named name: String, volume: Float, quiet: Bool = false) {
         guard !name.isEmpty, name.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil else { return }
-        if !audioReady {
+        if quiet {
+            try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+            try? AVAudioSession.sharedInstance().setActive(true)
+            audioReady = false
+        } else if !audioReady {
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try? AVAudioSession.sharedInstance().setActive(true)
             audioReady = true
@@ -578,6 +587,14 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         players.removeAll { !$0.isPlaying }
         players.append(player)
         player.play()
+    }
+
+    private func stopSounds() {
+        let playing = players.filter { $0.isPlaying }
+        playing.forEach { $0.setVolume(0, fadeDuration: 0.5) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            playing.forEach { $0.stop() }
+        }
     }
 
     private func playTone(frequency: Double, milliseconds: Double) {
