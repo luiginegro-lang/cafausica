@@ -81,3 +81,5 @@ suoni/legno3.m4a
 suoni/legno1.m4a
 suoni/gonglungo.m4a
 gesti.js
+luoghi.html
+luoghi.js
