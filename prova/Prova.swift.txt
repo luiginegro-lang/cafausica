@@ -58,7 +58,7 @@ extension WebViewController {
             ("33_dopo_casa", Array(repeating: aspetta, count: 56) + ["document.querySelector('[data-apparizione]')?'manca: ancora li':'ok svanita'"]),
             ("34_mappa", versoVentura + [clic("[data-lu]"), aspetta, aspetta, aspetta, aspetta, aspetta, aspetta, aspetta, "(document.querySelector('[data-mappa]')?'ok mappa ':'manca mappa ')+(()=>{try{const d=document.querySelector('[data-mappa] iframe').contentWindow.document;const r=d.getElementById('esci').getBoundingClientRect(),f=document.querySelector('[data-mappa] iframe').getBoundingClientRect();return d.querySelector('h1').innerText+' fiammelle '+d.querySelectorAll('.f').length+' croce '+Math.round(f.top+r.top)+' riquadro '+Math.round(f.top)+'-'+Math.round(f.bottom)+' di '+innerHeight}catch(e){return 'errore '+e}})()"]),
             ("35_gaza", versoVentura + [clic("[data-lu]"), aspetta, aspetta, aspetta, luogo("Gaza"), aspetta, aspetta, aspetta, aspetta, aspetta, aspetta, "(()=>{const w=document.querySelector('[data-mappa] iframe').contentWindow;w.fetch('https://data.techforpalestine.org/api/v3/summary.min.json').then(r=>r.json()).then(j=>{window.__g='letto '+j.gaza.killed.total+' '+j.gaza.last_update}).catch(e=>{window.__g='non letto '+e});return 'numero '+w.document.getElementById('somma').innerText+' memoria '+localStorage.getItem('caf-gaza')})()", aspetta, aspetta, aspetta, "String(window.__g)"]),
-            ("36_newyork", versoVentura + [clic("[data-lu]"), aspetta, aspetta, aspetta, luogo("New York"), aspetta, aspetta, aspetta, aspetta, aspetta, aspetta, "document.querySelector('[data-mappa] iframe').contentWindow.document.getElementById('quadro').getAttribute('aria-label')"]),
+            ("36_newyork", versoVentura + [clic("[data-lu]"), aspetta, aspetta, aspetta, luogo("New York"), aspetta, aspetta, aspetta, aspetta, aspetta, aspetta, "document.querySelector('[data-mappa] iframe').contentWindow.document.querySelector('#foto div[aria-hidden=false]').getAttribute('aria-label')"]),
             ("37_indietro", versoVentura + [clic("[data-lu]"), aspetta, aspetta, aspetta, luogo("Parigi"), aspetta, aspetta, "cafBack()", aspetta, "document.querySelector('[data-mappa]')?'ok resta la mappa':'manca mappa'", "cafBack()", aspetta, "document.querySelector('[data-mappa]')?'manca: ancora aperta':'ok chiusa'", "document.querySelector('[data-lu]')?'ok messaggio':'manca messaggio'"]),
             ("24_ingresso", [clic("[data-rivedi]"), aspetta, aspetta, "document.querySelector('[aria-label=\"Entra nella guida\"]')?'ok ingresso':'manca ingresso'"]),
             ("25_tuo_caffe_scritto", [clic("[data-tuo-caffe]"), "(()=>{const t=document.querySelector('textarea');if(!t)return 'manca';Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,'Etiopia Yirgacheffe lavato, tostatura chiara');t.dispatchEvent(new Event('input',{bubbles:true}));return 'ok'})()", clicTesto("Riconosci"), clicTesto("Apri la ricetta adattata")])
@@ -74,7 +74,7 @@ extension WebViewController {
             let piu = "(()=>{document.querySelector('[data-mappa] iframe').contentWindow.document.getElementById('piu').click();return 'ok'})()"
             let puntino = [clic("[data-lu]")] + Array(repeating: aspetta, count: 14)
             typealias Passo = (String, [String])
-            let nomi: Set<String> = ["01_home", "18_messaggio", "35_gaza", "36_newyork", "37_indietro"]
+            let nomi: Set<String> = ["01_home", "18_messaggio", "35_gaza", "36_newyork", "37_indietro", "31_cafausica_luoghi", "32_arrivo_casa"]
             var mirati: [Passo] = passi.filter { nomi.contains($0.0) }
             let quattro: [String] = [aspetta, aspetta, aspetta, aspetta]
             let quattordici: [String] = Array(repeating: aspetta, count: 14)
@@ -86,7 +86,7 @@ extension WebViewController {
             let sFine: String = "'fotogrammi in due secondi '+window.__n"
             let vicino: [String] = [piu, aspetta, piu, aspetta, piu, aspetta, aspetta]
             var san: [String] = puntino
-            san.append(luogo("San Cesario")); san.append(contentsOf: quattordici); san.append(sA); san.append(sB); san.append(contentsOf: quattro); san.append(sC)
+            san.append(luogo("Casa Cafausica")); san.append(contentsOf: quattordici); san.append(sA); san.append(sB); san.append(contentsOf: quattro); san.append(sC)
             var dito: [String] = puntino
             dito.append(dA); dito.append(contentsOf: quattro); dito.append(dB)
             var glob: [String] = puntino
