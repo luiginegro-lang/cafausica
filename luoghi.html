@@ -34,7 +34,7 @@ h1{position:fixed;left:18px;top:16px;margin:0;font-size:18px;font-weight:600;poi
 .secca #frase{display:none}#foto,#foto div{position:absolute;inset:0;overflow:hidden;background:#000}#foto{display:none}.piena #foto{display:block}#foto div{will-change:transform}.piena #quadro{display:none}
 .piena #nome,.piena #passi{position:absolute;left:50%;transform:translateX(-50%);z-index:1;background:rgba(0,0,0,.72);border-radius:3px}.piena #nome{bottom:calc(44px + env(safe-area-inset-bottom));padding:1px 9px 3px;white-space:nowrap}.piena #passi{bottom:calc(20px + env(safe-area-inset-bottom));padding:0 4px}.piena #passi:empty{display:none}.piena #passi:empty~*{z-index:1}
 #chiudi{z-index:2;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000}.piena #chiudi{background:rgba(0,0,0,.72);width:44px;height:44px;border-radius:22px;top:10px}
-#esci{position:fixed;background:#000}
+#esci{position:fixed;background:rgba(0,0,0,.6);border-radius:24px}
 .piena #frase,.secca #quadro,.secca #passi,#somma,#lume{display:none}
 .secca #lume{display:block;width:56px;height:72px;margin-bottom:-6px}
 .secca #somma{display:block;margin:0;min-height:1.2em;font-size:clamp(44px,13vmin,72px);line-height:1.2;font-weight:400}
@@ -55,7 +55,7 @@ h1{position:fixed;left:18px;top:16px;margin:0;font-size:18px;font-weight:600;poi
 <div id="elenco" role="dialog" aria-modal="true" aria-label="Luoghi"><button class="x" id="chiudiE" aria-label="Chiudi">×</button><ul></ul></div>
 <script src="luoghi-dati-2.js"></script>
 <script src="luoghi-foto.js"></script>
-<script src="terra-2.js"></script>
+<script src="terra-3.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),EN=/[?&]en\b/.test(location.search),mondo=$('mondo'),carta=$('carta'),globo=$('globo'),fermo=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -75,7 +75,7 @@ const stringi=()=>{z=Math.min(zmax,Math.max(zmin,z));cx=giraLo(cx);az=giraLo(az)
  const T=V3(cx,cy),E=[Math.cos(cx),0,-Math.sin(cx)],N=[-Math.sin(cy)*Math.sin(cx),Math.cos(cy),-Math.sin(cy)*Math.cos(cx)],F=mis(N,Math.cos(az),E,Math.sin(az)),R=mis(E,Math.cos(az),N,-Math.sin(az)),D=fo/z,B=mis(T,Math.cos(ti),F,-Math.sin(ti));
  K={T,R,S:mis(F,Math.cos(ti),T,Math.sin(ti)),V:mis(B,-1,B,0),C:mis(T,1,B,D),c:2*D*Math.cos(ti)+D*D,D,W:mis(B,D,B,0),E,N};mossa=true;};
 // quanto si può ingrandire dipende dalla fotografia: di più nel Salento, meno lontano dall'Europa
-const zQui=(x,y)=>{const a=giraLo(x)/GR,b=y/GR;return a>18.03&&a<18.29&&b>40.24&&b<40.365?zmax:a>17.75&&a<18.62&&b>39.98&&b<40.42?280000:a>15.5&&a<19.5&&b>39&&b<41?14000:a>-12&&a<44&&b>29&&b<57?7000:2400;};
+const zQui=(x,y)=>{const a=giraLo(x)/GR,b=y/GR;return a>18.03&&a<18.29&&b>40.24&&b<40.365?zmax:a>17.3&&a<18.72&&b>39.8&&b<40.68?200000:a>15.5&&a<19.5&&b>39&&b<41?14000:a>-12&&a<44&&b>29&&b<57?7000:2400;};
 // dal luogo allo schermo (il terzo valore dice quanto è rivolto verso chi guarda) e dallo schermo al luogo
 const proietta=(x,y)=>{const P=V3(x,y),d=mis(P,1,K.C,-1),g=pt(d,K.V);return[W/2+fo*pt(d,K.R)/g,H/2-fo*pt(d,K.S)/g,g>0?-pt(d,P)/Math.hypot(...d):-1];};
 const tocco=(X,Y)=>{let v=mis(K.V,1,mis(K.R,(X-W/2)/fo,K.S,(H/2-Y)/fo),1);const n=Math.hypot(...v);v=v.map(k=>k/n);const b=pt(K.C,v),e=b*b-K.c;if(e<0||b>0)return null;const t=K.c/(-b+Math.sqrt(e)),P=mis(K.C,1,v,t);return -pt(P,v)<.22?null:P;};
@@ -97,8 +97,8 @@ void main(){vec2 q=(gl_FragCoord.xy-m)/f;vec3 v=normalize(V+R*q.x+S*q.y);float b
  vec2 t=vec2(fwidth(a)<fwidth(b2)+1e-6?a:b2,.5-la/3.14159265);
  vec3 col=texture2D(mondo,t).rgb;float g=degrees(lo),h=degrees(la);
  vec2 Eu=vec2((g+12.)/56.,(57.-h)/28.),A=vec2((g-15.5)/4.,(41.-h)/2.);
- col=mix(col,texture2D(europa,Eu).rgb,dentro(Eu));col=mix(col,texture2D(salento,A).rgb,dentro(A));
- vec2 G=vec2(degrees(dl),-degrees(df)),L1=du.xy+G*vec2(1.,2.),L2=dv+G*vec2(3.3333333,6.6666667);
+ col=mix(col,texture2D(europa,Eu).rgb,dentro(Eu));col=mix(col,texture2D(salento,A).rgb,dentro(A)*du.z);
+ vec2 G=vec2(degrees(dl),-degrees(df)),L1=du.xy+G*vec2(.625,1.),L2=dv+G*vec2(3.3333333,6.6666667);
  vec3 c1=texture2D(leuca,L1).rgb,c2=texture2D(paese,L2).rgb;col=mix(col,mix(c1,c2,dentro(L2)*du.w),dentro(L1)*giu);
  col=pow(col,vec3(.8))*1.12;float gr=dot(col,vec3(.3,.59,.11));col=mix(vec3(gr),col,.86);
  float luce=.30+.80*clamp(dot(vec3(dot(P,R),dot(P,S),-dot(P,V)),vec3(-.40,.46,.79)),0.,1.);col*=mix(luce,.92,vicino);col=mix(col,vec3(.42,.58,.80),pow(1.-n,3.)*mix(.30,.55,vicino));
@@ -123,7 +123,7 @@ const aMano=()=>{const k=semplice,p=k.p,A=Math.ceil(W/p),B=Math.ceil(H/p);if(k.c
  k.g.putImageData(k.im,0,0);const G=globo.getContext('2d');G.imageSmoothingEnabled=true;G.drawImage(k.c,0,0,globo.width,globo.height);};
 const FOTO=['mondo','europa','salento'].map(n=>{const im=new Image();im.onload=()=>{if(++pronte===3){if(!accendi()&&globo.getContext('2d')){const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d');g.drawImage(FOTO[0],0,0,2048,1024);const c2=document.createElement('canvas');semplice={t:g.getImageData(0,0,2048,1024).data,c:c2,g:c2.getContext('2d'),p:2.5};}mossa=true;globo.classList.add('ecco');}};im.src=TERRA_IMG[n];return im;});
 globo.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;});globo.addEventListener('webglcontextrestored',()=>{accendi();mossa=true;});
-const disegna=()=>{if(semplice){aMano();return;}if(!gl)return;gl.viewport(0,0,globo.width,globo.height);const p=globo.width/W;gl.uniform2f(U.m,globo.width/2,globo.height/2);gl.uniform1f(U.f,fo*p);gl.uniform1f(U.cc,K.c);gl.uniform1f(U.D,K.D);for(const n of'CRSVWENT')gl.uniform3fv(U[n],K[n]);gl.uniform2f(U.o,cx,cy);const lg=cx/GR,lt=cy/GR;gl.uniform4f(U.du,lg-17.7,(40.45-lt)*2,0,liscio(20000,60000,z));gl.uniform2f(U.dv,(lg-18.0115)/.3,(40.3773-lt)/.15);let gi=z>1800&&nelSalento()?scendi():VICINE.fatte?1:0;if(gi){const k=fermo?1:Math.min(1,(performance.now()-VICINE.da)/500);if(k<1)mossa=true;gi=k*liscio(2600,6500,z);}gl.uniform1f(U.giu,gi);$('fonte').classList.toggle('si',gi>.5&&nelSalento());gl.uniform1f(U.vicino,vicinanza());gl.drawArrays(gl.TRIANGLES,0,3);};
+const disegna=()=>{if(semplice){aMano();return;}if(!gl)return;gl.viewport(0,0,globo.width,globo.height);const p=globo.width/W;gl.uniform2f(U.m,globo.width/2,globo.height/2);gl.uniform1f(U.f,fo*p);gl.uniform1f(U.cc,K.c);gl.uniform1f(U.D,K.D);for(const n of'CRSVWENT')gl.uniform3fv(U[n],K[n]);gl.uniform2f(U.o,cx,cy);const lg=cx/GR,lt=cy/GR;gl.uniform4f(U.du,(lg-17.2)/1.6,40.75-lt,liscio(1300,2400,z),liscio(20000,60000,z));gl.uniform2f(U.dv,(lg-18.0115)/.3,(40.3773-lt)/.15);let gi=z>1800&&nelSalento()?scendi():VICINE.fatte?1:0;if(gi){const k=fermo?1:Math.min(1,(performance.now()-VICINE.da)/500);if(k<1)mossa=true;gi=k*liscio(2600,6500,z);}gl.uniform1f(U.giu,gi);$('fonte').classList.toggle('si',z>1700&&lg>14.6&&lg<20.4&&lt>38.2&&lt<41.8);gl.uniform1f(U.vicino,vicinanza());gl.drawArrays(gl.TRIANGLES,0,3);};
 // ---------- fiammelle: b = tela di celle, (x,y) = piede, a = altezza
 const caso=(x,y)=>{const s=Math.sin(x*12.9898+y*78.233)*43758.5453;return s-Math.floor(s);};
 const fiamma=(b,L,A,x,y,a,t,fase,snella=1)=>{const respiro=1+(.09*Math.sin(t*5.1+fase)+.06*Math.sin(t*11.7+fase*3))*snella;a*=respiro;const grande=a>40;for(let r=0;r<=a;r++){const u=r/a,m=a*.62*snella*Math.sqrt(u+(grande?.004:.05))*Math.pow(1-u,.95),o=Math.sin(t*3.3+fase+u*3.4)*a*.085*u+Math.sin(t*7.9+fase*2+u*7)*a*.03*u,Y=Math.round(y-r);if(Y<0||Y>=A)continue;
@@ -184,14 +184,14 @@ mondo.addEventListener('wheel',e=>{e.preventDefault();ferma();const k=e.deltaMod
 $('piu').onclick=()=>zoomPiano(W/2,H/2,2.2,450);$('meno').onclick=()=>zoomPiano(W/2,H/2,1/2.2,450);
 // ===== le foto a schermo intero: il telefono le scompone in punti a misura del suo schermo; una foto più larga dello schermo scorre da sola, una volta, fino al suo centro =====
 const FERMO=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
-const quadroPieno=(f,W,H)=>new Promise(ok=>{const im=new Image();im.onerror=()=>ok(null);im.onload=()=>{const pr=devicePixelRatio||1,q=Math.max(1,Math.round(Math.max(W,H)/520*pr))/pr,k=Math.max(W/f.w,H/f.h),L=f.w*k,A=f.h*k,w=Math.ceil(L/q),h=Math.ceil(Math.min(H,A)/q)+1,su=Math.max(0,Math.min(A-H,f.y*A-H/2)),x=v=>-Math.max(0,Math.min(L-W,v*L-W/2));
+const quadroPieno=(f,W,H)=>new Promise(ok=>{const im=new Image();im.onerror=()=>ok(null);im.onload=()=>{const pr=devicePixelRatio||1,q=Math.max(2,Math.round(Math.max(W,H)/760*pr))/pr,k=Math.max(W/f.w,H/f.h),L=f.w*k,A=f.h*k,w=Math.ceil(L/q),h=Math.ceil(Math.min(H,A)/q)+1,su=Math.max(0,Math.min(A-H,f.y*A-H/2)),x=v=>-Math.max(0,Math.min(L-W,v*L-W/2));
 const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d",{willReadFrequently:true});g.imageSmoothingQuality="high";g.fillRect(0,0,w,h);g.drawImage(im,0,-su/q,w,A/q);const D=g.getImageData(0,0,w,h),d=D.data,n=w*h,v=new Float32Array(n),V=new Uint8Array(n);for(let i=0;i<n;i++)v[i]=d[i*4]/255;
 for(let y=0;y<h;y++){const s=y&1?-1:1;for(let i=0,X=s>0?0:w-1;i<w;i++,X+=s){const j=y*w+X,t=v[j],b=t>.5?1:0,e=t-b;V[j]=b?(d[j*4]-d[j*4+1]>45?2:1):0;const a=X+s,z=X-s;if(a>=0&&a<w){v[j+s]+=e*.4375;if(y<h-1)v[j+w+s]+=e*.0625;}if(y<h-1){v[j+w]+=e*.3125;if(z>=0&&z<w)v[j+w-s]+=e*.1875;}}}
 c.style.cssText="position:absolute;left:0;top:0;display:block;max-width:none;image-rendering:pixelated;width:"+w*q+"px;height:"+h*q+"px;transform:translate3d("+x(FERMO()?f.a:f.da)+"px,0,0);will-change:transform";
 let id=0;const metti=M=>{for(let i=0,j=0;i<n;i++,j+=4){const p=M?M[i]:V[i];d[j]=p===2?242:p?255:0;d[j+1]=p===2?35:p?255:0;d[j+2]=p===2?43:p?255:0;d[j+3]=255;}g.putImageData(D,0,0);};
 ok({c,pieno:()=>{cancelAnimationFrame(id);metti();},
 // i punti si accendono dal centro verso fuori
-accendi:ms=>{if(FERMO()){metti();return;}const O=new Float32Array(n),X=(-x(f.da)+W/2)/q,Y=h/2,R=Math.hypot(W,H)/2/q;let s=7;for(let y=0,i=0;y<h;y++)for(let a=0;a<w;a++,i++){s=(s*16807)%2147483647;const r=Math.sqrt((a-X)*(a-X)+(y-Y)*(y-Y))/R;O[i]=Math.min(1,r)*.66+s/2147483647*.33;}const M=new Uint8Array(n),t0=performance.now(),giro=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms));for(let i=0;i<n;i++)M[i]=O[i]<=u?V[i]:0;metti(M);if(u<1)id=requestAnimationFrame(giro);};metti(M);id=requestAnimationFrame(giro);},
+accendi:ms=>{if(FERMO()){metti();return;}const O=new Float32Array(n),X=(-x(f.da)+W/2)/q,Y=h/2,R=Math.hypot(W,H)/2/q;let s=7;for(let y=0,i=0;y<h;y++)for(let a=0;a<w;a++,i++){s=(s*16807)%2147483647;const r=Math.sqrt((a-X)*(a-X)+(y-Y)*(y-Y))/R;O[i]=Math.min(1,r)*.66+s/2147483647*.33;}const M=new Uint8Array(n),t0=performance.now();let ul=0;const giro=t=>{if(t-ul<30&&t-t0<ms){id=requestAnimationFrame(giro);return;}ul=t;const u=Math.min(1,Math.max(0,(t-t0)/ms));for(let i=0;i<n;i++)M[i]=O[i]<=u?V[i]:0;metti(M);if(u<1)id=requestAnimationFrame(giro);};metti(M);id=requestAnimationFrame(giro);},
 scorri:(ms,dopo)=>{const m=Math.abs(x(f.a)-x(f.da));if(FERMO()||m<4)return;c.style.transition="transform "+Math.round(ms*Math.min(1,Math.max(.55,m/(W*1.1))))+"ms cubic-bezier(.4,0,.3,1) "+(dopo||0)+"ms";void c.offsetWidth;c.style.transform="translate3d("+x(f.a)+"px,0,0)";},
 via:()=>cancelAnimationFrame(id)});};im.src=f.b.startsWith("data:")?f.b:"data:image/webp;base64,"+f.b;});
 // ---------- scena: ogni foto copre lo schermo; il dito la spinge via e fa entrare la successiva
