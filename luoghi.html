@@ -53,9 +53,9 @@ h1{position:fixed;left:18px;top:16px;margin:0;font-size:18px;font-weight:600;poi
 <div id="giu"><button id="apri">Luoghi</button><span><button id="nord" aria-label="Rimetti il nord in alto"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="rgba(0,0,0,.6)" stroke="#fff"/><g><path d="M13 3.5 16.4 13H9.6Z" fill="#F2232B"/><path d="M13 22.5 9.6 13h6.8Z" fill="#fff"/></g></svg></button><button id="meno" aria-label="Allontana">−</button><button id="piu" aria-label="Avvicina">+</button></span></div>
 <div id="scena" role="dialog" aria-modal="true" aria-labelledby="nome"><div id="foto"></div><canvas id="quadro" width="264" height="264" role="img"></canvas><canvas id="lume" width="56" height="72" aria-hidden="true"></canvas><p id="somma" aria-live="polite"></p><h2 id="nome"></h2><p id="frase" aria-live="polite"></p><div id="passi" aria-hidden="true"></div><button class="x" id="chiudi" aria-label="Torna alla mappa">×</button></div>
 <div id="elenco" role="dialog" aria-modal="true" aria-label="Luoghi"><button class="x" id="chiudiE" aria-label="Chiudi">×</button><ul></ul></div>
-<script src="luoghi-dati-2.js"></script>
-<script src="luoghi-foto.js"></script>
-<script src="terra-3.js"></script>
+<script src="luoghi-dati-3.js"></script>
+<script src="luoghi-foto-2.js"></script>
+<script src="terra-4.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),EN=/[?&]en\b/.test(location.search),mondo=$('mondo'),carta=$('carta'),globo=$('globo'),fermo=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -101,8 +101,8 @@ void main(){vec2 q=(gl_FragCoord.xy-m)/f;vec3 v=normalize(V+R*q.x+S*q.y);float b
  vec2 G=vec2(degrees(dl),-degrees(df)),L1=du.xy+G*vec2(.625,1.),L2=dv+G*vec2(3.3333333,6.6666667);
  vec3 c1=texture2D(leuca,L1).rgb,c2=texture2D(paese,L2).rgb;col=mix(col,mix(c1,c2,dentro(L2)*du.w),dentro(L1)*giu);
  col=pow(col,vec3(.8))*1.12;float gr=dot(col,vec3(.3,.59,.11));col=mix(vec3(gr),col,.86);
- float luce=.30+.80*clamp(dot(vec3(dot(P,R),dot(P,S),-dot(P,V)),vec3(-.40,.46,.79)),0.,1.);col*=mix(luce,.92,vicino);col=mix(col,vec3(.42,.58,.80),pow(1.-n,3.)*mix(.30,.55,vicino));
- gl_FragColor=vec4(mix(vec3(.30,.52,.86)*aria,l>0.?col:vec3(0.),l>0.?bordo:0.),1.);}`;
+ float luce=.30+.80*clamp(dot(vec3(dot(P,R),dot(P,S),-dot(P,V)),vec3(-.40,.46,.79)),0.,1.);col*=mix(luce,.92,vicino);col=mix(col,vec3(.60),pow(1.-n,3.)*mix(.30,.55,vicino));
+ gl_FragColor=vec4(mix(vec3(.62)*aria,l>0.?col:vec3(0.),l>0.?bordo:0.),1.);}`;
 let gl=null,U={},pronte=0,semplice=null;
 const accendi=()=>{gl=globo.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!gl||!gl.getExtension('OES_standard_derivatives')){gl=null;return false;}
  const P=gl.createProgram();for(const[t,c]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)&&!gl.isContextLost()){console.warn(gl.getShaderInfoLog(o));gl=null;return false;}gl.attachShader(P,o);}
@@ -110,7 +110,7 @@ const accendi=()=>{gl=globo.getContext('webgl',{alpha:false,antialias:false,powe
  for(const n of['m','o','f','cc','D','vicino','giu','C','R','S','V','W','E','N','T','du','dv','mondo','europa','salento','leuca','paese'])U[n]=gl.getUniformLocation(P,n);const an=gl.getExtension('EXT_texture_filter_anisotropic');
  an4=an;FOTO.forEach((im,i)=>carica(im,i));VICINE.fatte=false;gl.uniform1i(U.leuca,3);gl.uniform1i(U.paese,4);[3,4].forEach(i=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array(3));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);});return true;};
 let an4=null;const carica=(im,i)=>{const an=an4;{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());const m=gl.getParameter(gl.MAX_TEXTURE_SIZE);let f=im;if(im.width>m){f=document.createElement('canvas');f.width=m;f.height=m/2;f.getContext('2d').drawImage(im,0,0,m,m/2);}
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,i?gl.CLAMP_TO_EDGE:gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4);gl.uniform1i(U[['mondo','europa','salento','leuca','paese'][i]],i);}};
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,gl.LUMINANCE,gl.UNSIGNED_BYTE,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,i?gl.CLAMP_TO_EDGE:gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4);gl.uniform1i(U[['mondo','europa','salento','leuca','paese'][i]],i);}};
 // le fotografie più fitte entrano in memoria solo quando si scende verso il Salento
 const VICINE={i:[],n:0,fatte:false};const scendi=()=>{if(VICINE.fatte||!gl)return VICINE.fatte?1:0;if(!VICINE.i.length){VICINE.i=['leuca','paese'].map(n=>{const im=new Image();im.onload=()=>{VICINE.n++;mossa=true;};im.src=TERRA_IMG[n];return im;});return 0;}if(VICINE.n<2)return 0;VICINE.i.forEach((im,i)=>carica(im,3+i));VICINE.fatte=true;VICINE.da=performance.now();return 1;};
 const liscio=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
