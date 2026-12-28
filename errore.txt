@@ -1,0 +1,3 @@
+/Users/runner/work/cafausica/cafausica/ios/Cafausica/CafausicaApp.swift:989:9: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+/Users/runner/work/cafausica/cafausica/ios/Cafausica/CafausicaApp.swift:989:9: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+** BUILD FAILED **
