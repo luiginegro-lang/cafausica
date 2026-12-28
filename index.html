@@ -1583,6 +1583,9 @@ const FASCIA={pila:[],tema:null,mostra(){const c=this.pila[this.pila.length-1]||
 const useFascia=(attiva,bg)=>useEffect(()=>{if(!attiva)return;const c={bg:bg,dark:true};FASCIA.pila.push(c);FASCIA.mostra();return()=>{FASCIA.pila=FASCIA.pila.filter(x=>x!==c);FASCIA.mostra();};},[attiva,bg]);
 function Soglia({via,entra}){
 useFascia(!via,TAV_BG);
+useEffect(()=>{if(via)return;const H=document.documentElement,b=box.current,ferma=ev=>{if(ev.touches.length<2&&ev.cancelable)ev.preventDefault();};
+ H.style.overflow="hidden";if(b)b.addEventListener("touchmove",ferma,{passive:false});
+ return()=>{H.style.overflow="";if(b)b.removeEventListener("touchmove",ferma);};},[via]);
 const c=window.__caf||{};const en=c.lang==="en";
 const box=useRef(null),cap=useRef(null),lab=useRef(null),imgs=useRef([]);
 const N=TAVOLE.length;
@@ -1623,7 +1626,7 @@ const fT=en?"clamp(30px,5.2vw,62px)":"clamp(36px,6vw,72px)";
 const img={position:"absolute",left:0,top:0,width:TAV_SIZE+"%",height:TAV_SIZE+"%",objectFit:"cover",maxWidth:"none",opacity:0,zIndex:0,transformOrigin:"50% 50%",willChange:"opacity, transform",filter:"brightness(.72) saturate(.92)"};
 return e("div",{ref:box,role:"button",tabIndex:0,"aria-label":en?"Enter the guide":"Entra nella guida",onClick:entra,
  onKeyDown:ev=>{if(ev.key==="Enter"||ev.key===" "||ev.key==="Escape"){ev.preventDefault();entra();}},
- style:{position:"fixed",inset:0,zIndex:10000,background:TAV_BG,overflow:"hidden",cursor:"pointer",opacity:via?0:1,transition:"opacity .6s ease",WebkitTapHighlightColor:"transparent",outline:"none",WebkitUserSelect:"none",userSelect:"none"}},
+ style:{position:"fixed",inset:0,zIndex:10000,background:TAV_BG,overflow:"hidden",overscrollBehavior:"none",touchAction:"pinch-zoom",cursor:"pointer",opacity:via?0:1,transition:"opacity .6s ease",WebkitTapHighlightColor:"transparent",outline:"none",WebkitUserSelect:"none",userSelect:"none"}},
  e("div",{"aria-hidden":true,style:{position:"absolute",inset:0,overflow:"hidden"}},
   TAVOLE.map((T_,k)=>e("img",{key:T_.f,ref:x=>{imgs.current[k]=x;},alt:"",draggable:false,decoding:"async",style:img}))),
  e("div",{"aria-hidden":true,style:{position:"absolute",inset:0,zIndex:900,pointerEvents:"none",background:"radial-gradient(ellipse at center, rgba(11,11,10,0) 38%, rgba(11,11,10,.72) 100%), linear-gradient(to bottom, rgba(11,11,10,.35) 0%, rgba(11,11,10,0) 22%, rgba(11,11,10,0) 60%, rgba(11,11,10,.78) 100%)"}}),
