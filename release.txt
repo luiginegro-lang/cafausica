@@ -1,0 +1,9 @@
+RELEASE OK
+1.7
+16
+/tmp/rel/Release-iphoneos/Cafausica.app/web/gesti.js
+
+/tmp/rel/Release-iphoneos/Cafausica.app/PlugIns:
+CafausicaLiveActivity.appex
+Xcode 16.4
+Build version 16F6
