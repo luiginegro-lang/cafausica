@@ -2,7 +2,8 @@
    La pagina arriva sempre dalla rete quando c'è; la copia salvata serve solo offline.
    React, caratteri e icone restano salvati sul telefono.
    A ogni aggiornamento dell'app cambia VERSION: le copie vecchie vengono cancellate. */
-var VERSION = "cafausica-v20261228a";
+var VERSION = "cafausica-v20261228b";
+var TERRA = "cafausica-terra-1"; // la fotografia del mappamondo: resta fra un aggiornamento e l'altro
 var CORE = [
   "./",
   "./index.html",
@@ -89,9 +90,12 @@ self.addEventListener("install", function (event) {
 self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== VERSION; })
+      return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== TERRA; })
         .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
+    .then(function () { return caches.open(TERRA); })
+    .then(function (c) { return c.match("./terra.js").then(function (hit) { return hit || c.add("./terra.js"); }); })
+    .catch(function () {})
   );
 });
 
