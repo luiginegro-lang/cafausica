@@ -54,7 +54,6 @@ img[src*='metodi/']{image-rendering:crisp-edges;image-rendering:pixelated}
 @keyframes bolloLuce{0%{background-position:130% 0}60%,100%{background-position:-30% 0}}
 @keyframes smokeUp{0%{opacity:0.8;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(1.8)}}
 @keyframes cupAppear{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
-@keyframes puntoLu{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.7)}}
 @keyframes fadeInstruction{0%{opacity:0}100%{opacity:1}}
 @keyframes stepFlash{0%{box-shadow:0 0 0 0 rgba(163,201,199,0)}18%{box-shadow:0 0 0 12px rgba(163,201,199,0.75)}100%{box-shadow:0 0 0 0 rgba(163,201,199,0)}}
 @keyframes sogliaSu{from{opacity:0}to{opacity:1}}
@@ -1452,7 +1451,7 @@ const VENTURA_EN=[
 ];
 
 // ===== LA MAPPA DEI LUOGHI =====
-// Si apre toccando «Lu Cafausu», dove c'è il puntino rosso. È una pagina a sé (luoghi.html), un mappamondo, caricata solo quando serve.
+// Si apre toccando «Lu Cafausu», in fondo alla schermata iniziale o sotto un messaggio di ventura. È una pagina a sé (luoghi.html), un mappamondo, caricata solo quando serve.
 let MAPPA=null;
 const apriMappa=en=>{if(MAPPA)return;const prima=document.activeElement,v=document.createElement("div"),f=document.createElement("iframe");
 v.setAttribute("data-mappa","1");v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label",en?"The places of Lu Cafausu":"I luoghi di Lu Cafausu");
@@ -1465,10 +1464,8 @@ MAPPA={f,via(){if(MAPPA.esce)return;MAPPA.esce=true;v.style.transitionDuration="
 window.cafMappaVia=()=>{if(MAPPA)MAPPA.via();};
 window.cafMappaBack=()=>{if(!MAPPA)return false;try{if(MAPPA.f.contentWindow.indietro())return true;}catch(x){}MAPPA.via();return true;};
 
-// IL PUNTINO: accanto a «Lu Cafausu» un punto rosso, lo stesso delle fiammelle, apre la mappa.
-// Quando la pagina si apre respira due volte, poi resta fermo. Nei testi si accende solo alla prima occorrenza.
-const LuPunto=({lang,centro})=>{const en=lang==="en";return e("button",{type:"button","data-lu":"1",onClick:ev=>{ev.stopPropagation();apriMappa(en);},"aria-label":en?"Lu Cafausu: open the map of the places":"Lu Cafausu: apri la mappa dei luoghi",style:{background:"none",border:0,color:"inherit",font:"inherit",letterSpacing:"inherit",cursor:"pointer",whiteSpace:"nowrap",padding:"14px 8px",margin:"-14px -8px",position:"relative",WebkitTapHighlightColor:"transparent"}},"Lu Cafausu",e("span",{"aria-hidden":"true","data-punto":"1",style:{display:"inline-block",width:8,height:8,borderRadius:"50%",background:T.bg==="#000000"?"#F2232B":"#CC1620",marginLeft:7,marginRight:centro?-15:1,verticalAlign:"0.12em",letterSpacing:0,animation:"puntoLu 2.2s ease-in-out .5s 2"}}));};
-const conLu=(t,lang)=>{const i=typeof t==="string"?t.indexOf("Lu Cafausu"):-1;return i<0?t:[t.slice(0,i),e(LuPunto,{key:"lu",lang}),t.slice(i+10)];};
+// LA PORTA: il nome «Lu Cafausu», in fondo alla schermata iniziale e sotto i messaggi di ventura, apre il mappamondo. Nessun segno la annuncia.
+const LuPunto=({lang,centro})=>{const en=lang==="en";return e("button",{type:"button","data-lu":"1",onClick:ev=>{ev.stopPropagation();apriMappa(en);},"aria-label":en?"Lu Cafausu: open the map of the places":"Lu Cafausu: apri la mappa dei luoghi",style:{background:"none",border:0,color:"inherit",font:"inherit",letterSpacing:"inherit",cursor:"pointer",whiteSpace:"nowrap",padding:"14px 8px",margin:"-14px -8px",position:"relative",WebkitTapHighlightColor:"transparent"}},"Lu Cafausu");};
 
 // ===== VENTURA VIEW =====
 function VenturaView(props) {
@@ -1718,7 +1715,7 @@ e("div",{style:{display:"flex",gap:7}},SCHEDE.map((x,k)=>e("span",{key:k,style:{
 e("button",{onClick:chiudi,"aria-label":en?"Close":"Chiudi","data-schede-chiudi":"1",style:{width:44,height:44,border:"none",background:"none",color:T.textSec,fontSize:26,cursor:"pointer",lineHeight:1}},"\u00D7")),
 e("div",{key:i,style:{animation:"fadeInstruction 0.35s ease-in"}},
 e("div",{style:{fontFamily:"inherit",fontSize:28,fontWeight:700,marginBottom:12}},en?sc[2]:sc[0]),
-e("div",{style:{fontSize:19,lineHeight:1.6,color:T.textSec,minHeight:"6.4em"}},conLu(en?sc[3]:sc[1],lang))),
+e("div",{style:{fontSize:19,lineHeight:1.6,color:T.textSec,minHeight:"6.4em"}},en?sc[3]:sc[1])),
 e("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginTop:20,flexWrap:"wrap"}},
 i>0?e("button",{onClick:()=>setI(i-1),style:{background:"none",border:"none",color:T.textSec,fontSize:17,cursor:"pointer",padding:"10px 6px",minHeight:44,minWidth:44,fontFamily:"inherit"}},en?"Back":"Indietro"):(i===N-1?null:e("button",{onClick:chiudi,style:{background:"none",border:"none",color:T.textSec,fontSize:17,cursor:"pointer",padding:"10px 6px",minHeight:44,minWidth:44,fontFamily:"inherit"}},en?"Skip":"Salta")),
 i<N-1?e("button",{onClick:()=>setI(i+1),"data-schede-avanti":"1",style:pulsante},en?"Next":"Avanti"):e("button",{onClick:chiudi,"data-schede-comincia":"1",style:pulsante},en?"Begin":"Comincia")),
@@ -1788,14 +1785,14 @@ let APPARE=null;
 let PROVA_LUOGO=(()=>{try{const m=location.search.match(/[?&]luogo=(lu|lac|casa)\b/);return m?(m[1]==="lu"?"lu":"casa"):null;}catch(x){return null;}})();
 // ===== le foto a schermo intero: il telefono le scompone in punti a misura del suo schermo; una foto più larga dello schermo scorre da sola, una volta, fino al suo centro =====
 const FERMO=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
-const quadroPieno=(f,W,H)=>new Promise(ok=>{const im=new Image();im.onerror=()=>ok(null);im.onload=()=>{const pr=devicePixelRatio||1,q=Math.max(1,Math.round(Math.max(W,H)/520*pr))/pr,k=Math.max(W/f.w,H/f.h),L=f.w*k,A=f.h*k,w=Math.ceil(L/q),h=Math.ceil(Math.min(H,A)/q)+1,su=Math.max(0,Math.min(A-H,f.y*A-H/2)),x=v=>-Math.max(0,Math.min(L-W,v*L-W/2));
+const quadroPieno=(f,W,H)=>new Promise(ok=>{const im=new Image();im.onerror=()=>ok(null);im.onload=()=>{const pr=devicePixelRatio||1,q=Math.max(2,Math.round(Math.max(W,H)/760*pr))/pr,k=Math.max(W/f.w,H/f.h),L=f.w*k,A=f.h*k,w=Math.ceil(L/q),h=Math.ceil(Math.min(H,A)/q)+1,su=Math.max(0,Math.min(A-H,f.y*A-H/2)),x=v=>-Math.max(0,Math.min(L-W,v*L-W/2));
 const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d",{willReadFrequently:true});g.imageSmoothingQuality="high";g.fillRect(0,0,w,h);g.drawImage(im,0,-su/q,w,A/q);const D=g.getImageData(0,0,w,h),d=D.data,n=w*h,v=new Float32Array(n),V=new Uint8Array(n);for(let i=0;i<n;i++)v[i]=d[i*4]/255;
 for(let y=0;y<h;y++){const s=y&1?-1:1;for(let i=0,X=s>0?0:w-1;i<w;i++,X+=s){const j=y*w+X,t=v[j],b=t>.5?1:0,e=t-b;V[j]=b?(d[j*4]-d[j*4+1]>45?2:1):0;const a=X+s,z=X-s;if(a>=0&&a<w){v[j+s]+=e*.4375;if(y<h-1)v[j+w+s]+=e*.0625;}if(y<h-1){v[j+w]+=e*.3125;if(z>=0&&z<w)v[j+w-s]+=e*.1875;}}}
 c.style.cssText="position:absolute;left:0;top:0;display:block;max-width:none;image-rendering:pixelated;width:"+w*q+"px;height:"+h*q+"px;transform:translate3d("+x(FERMO()?f.a:f.da)+"px,0,0);will-change:transform";
 let id=0;const metti=M=>{for(let i=0,j=0;i<n;i++,j+=4){const p=M?M[i]:V[i];d[j]=p===2?242:p?255:0;d[j+1]=p===2?35:p?255:0;d[j+2]=p===2?43:p?255:0;d[j+3]=255;}g.putImageData(D,0,0);};
 ok({c,pieno:()=>{cancelAnimationFrame(id);metti();},
 // i punti si accendono dal centro verso fuori
-accendi:ms=>{if(FERMO()){metti();return;}const O=new Float32Array(n),X=(-x(f.da)+W/2)/q,Y=h/2,R=Math.hypot(W,H)/2/q;let s=7;for(let y=0,i=0;y<h;y++)for(let a=0;a<w;a++,i++){s=(s*16807)%2147483647;const r=Math.sqrt((a-X)*(a-X)+(y-Y)*(y-Y))/R;O[i]=Math.min(1,r)*.66+s/2147483647*.33;}const M=new Uint8Array(n),t0=performance.now(),giro=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms));for(let i=0;i<n;i++)M[i]=O[i]<=u?V[i]:0;metti(M);if(u<1)id=requestAnimationFrame(giro);};metti(M);id=requestAnimationFrame(giro);},
+accendi:ms=>{if(FERMO()){metti();return;}const O=new Float32Array(n),X=(-x(f.da)+W/2)/q,Y=h/2,R=Math.hypot(W,H)/2/q;let s=7;for(let y=0,i=0;y<h;y++)for(let a=0;a<w;a++,i++){s=(s*16807)%2147483647;const r=Math.sqrt((a-X)*(a-X)+(y-Y)*(y-Y))/R;O[i]=Math.min(1,r)*.66+s/2147483647*.33;}const M=new Uint8Array(n),t0=performance.now();let ul=0;const giro=t=>{if(t-ul<30&&t-t0<ms){id=requestAnimationFrame(giro);return;}ul=t;const u=Math.min(1,Math.max(0,(t-t0)/ms));for(let i=0;i<n;i++)M[i]=O[i]<=u?V[i]:0;metti(M);if(u<1)id=requestAnimationFrame(giro);};metti(M);id=requestAnimationFrame(giro);},
 scorri:(ms,dopo)=>{const m=Math.abs(x(f.a)-x(f.da));if(FERMO()||m<4)return;c.style.transition="transform "+Math.round(ms*Math.min(1,Math.max(.55,m/(W*1.1))))+"ms cubic-bezier(.4,0,.3,1) "+(dopo||0)+"ms";void c.offsetWidth;c.style.transform="translate3d("+x(f.a)+"px,0,0)";},
 via:()=>cancelAnimationFrame(id)});};im.src=f.b.startsWith("data:")?f.b:"data:image/webp;base64,"+f.b;});
 // la foto di chi arriva: la barca spinta a Lu Cafausu, il portone di Casa Cafausica
@@ -2424,7 +2421,7 @@ altre.length>0&&!vediAltre&&e("button",{onClick:()=>setAltreAperte(true),"data-a
 vediAltre&&altre.length>0&&e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,margin:"14px 2px 10px"}},en?"Other recipes":"Altre ricette"),
 vediAltre&&altre.map(scheda));
 const quadro=e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.style.display="none";},style:{display:"block",width:wide?"100%":"min(100%, 62vh)",aspectRatio:"1 / 1",height:"auto",margin:"0 auto",objectFit:"cover"}});
-const testa=intro?e("div",{"data-intro":"1",style:{padding:wide?"16px 2px 0":"16px 22px 0"}},e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.text}},conLu(en?intro[2]:intro[0],lang)),e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.textSec,marginTop:4}},en?intro[3]:intro[1])):null;
+const testa=intro?e("div",{"data-intro":"1",style:{padding:wide?"16px 2px 0":"16px 22px 0"}},e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.text}},en?intro[2]:intro[0]),e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.textSec,marginTop:4}},en?intro[3]:intro[1])):null;
 return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},(recs.length+(conMorti?1:0))+(recs.length===1&&!conMorti?(en?" recipe":" ricetta"):(en?" recipes":" ricette")))),
 wide?e("div",{style:{display:"grid",gridTemplateColumns:"minmax(0,5fr) minmax(0,6fr)",columnGap:28,alignItems:"start",padding:"8px 24px 0"}},
@@ -2444,7 +2441,7 @@ e("div",{style:S.hd},e("button",{onClick:()=>setView(fromAdv?"advisor":"method")
 !wide&&e("div",{style:{padding:"12px 20px 0"}},sbtn,gbtn),
 e("div",{style:{padding:20,...(wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",columnGap:28,alignItems:"start"}:{})}},
 e("div",null,
-e("div",{style:{textAlign:"center",marginBottom:14}},e("div",{style:{fontSize:16,color:T.textSec,fontWeight:500,letterSpacing:0.5}},conLu(authorLine(sc.author,lang),lang)),selR.vedi&&e("a",{href:selR.vedi.url,target:"_blank",rel:"noopener","data-vedi":"1",style:{display:"inline-block",padding:"11px 0",marginTop:-3,marginBottom:-8,lineHeight:1.4,fontSize:16,color:T.accent,fontWeight:600,textDecoration:"underline",textDecorationThickness:1,textUnderlineOffset:4}},(ren?selR.vedi.en:selR.vedi.it)+" ↗")),
+e("div",{style:{textAlign:"center",marginBottom:14}},e("div",{style:{fontSize:16,color:T.textSec,fontWeight:500,letterSpacing:0.5}},authorLine(sc.author,lang)),selR.vedi&&e("a",{href:selR.vedi.url,target:"_blank",rel:"noopener","data-vedi":"1",style:{display:"inline-block",padding:"11px 0",marginTop:-3,marginBottom:-8,lineHeight:1.4,fontSize:16,color:T.accent,fontWeight:600,textDecoration:"underline",textDecorationThickness:1,textUnderlineOffset:4}},(ren?selR.vedi.en:selR.vedi.it)+" ↗")),
 !sc.rito&&gTop&&e(GustoPanel,{sc:sc,lang:lang,roast:caf&&caf.tostatura,place:"recipe"}),
 (rliv>=1&&!ricordi.p)&&e("button",{onClick:()=>setRicordi({...ricordi,p:true}),"data-ricordi":"p",style:ricBtn},ren?("You have made it "+rn+" times. Do you remember water, temperature and grind? Tap to see them."):("L'hai già fatta "+rn+" volte. Ricordi acqua, temperatura e macinatura? Tocca per vederli.")),
 !(rliv>=1&&!ricordi.p)&&e("div",{style:{...S.cd,background:T.surface,border:"1px solid "+T.border,background:T.surfaceHi,cursor:"default"}},
@@ -2700,7 +2697,7 @@ const lk={fontSize:16,color:T.textDim,textDecoration:"none",borderBottom:"1px so
 return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:S.ht},"Cafausica")),
 e("div",{style:{padding:"8px 22px 0"}},
-P.map((t,i)=>e("p",{key:i,style:{fontSize:19,lineHeight:1.65,color:i===0?T.text:T.textSec,fontFamily:"'Literata',Georgia,serif",margin:"0 0 18px"}},conLu(t,lang))),
+P.map((t,i)=>e("p",{key:i,style:{fontSize:19,lineHeight:1.65,color:i===0?T.text:T.textSec,fontFamily:"'Literata',Georgia,serif",margin:"0 0 18px"}},t)),
 e("div",{"data-righe":"1",style:{margin:"6px 0 22px",padding:"16px 0 4px",borderTop:"1px solid "+T.border}},(en?["It is for making coffee. The rest comes with practice.","It works offline and without an account: what you write stays on your phone, except the sip, if you choose to send it.","No notifications calling you back, no scores, no rankings.","Taste is found together: a word becomes everyone's when others find it in the cup.","Some parts serve no purpose. That is deliberate."]:["Serve a fare il caffè. Il resto arriva con la pratica.","Funziona senza rete e senza account: quello che scrivi resta sul tuo telefono, tranne il sorso, se scegli di inviarlo.","Niente notifiche che richiamano, punteggi o classifiche.","Il gusto si trova insieme: una parola diventa di tutti quando altri la ritrovano nella tazza.","Alcune parti non servono a niente. È voluto."]).map((r,i)=>e("div",{key:i,style:{fontSize:17,lineHeight:1.55,color:T.text,margin:"0 0 10px"}},r))),
 e("div",{"data-dedica":"1",style:{fontSize:16,lineHeight:1.6,color:T.textSec,fontStyle:"italic",fontFamily:"'Literata',Georgia,serif",margin:"0 0 22px"}},en?"The word to look for in the cup, and the question that comes before the answer, grow out of Kenneth Liberman's research on coffee tasters and on the debates of Tibetan monks. To Kenneth, a friend to whom the whole coffee community owes a great deal.":"La parola da cercare nella tazza e la domanda che viene prima della risposta nascono dalle ricerche di Kenneth Liberman su chi assaggia il caffè e sui dibattiti dei monaci tibetani. A Kenneth, amico a cui tutta la comunità del caffè deve molto."),
 e(LuoghiRiga,{lang}),

@@ -82,6 +82,6 @@ suoni/legno1.m4a
 suoni/gonglungo.m4a
 gesti.js
 luoghi.html
-luoghi-dati-2.js
-luoghi-foto.js
-terra-2.js
+luoghi-dati-3.js
+luoghi-foto-2.js
+terra-4.js
