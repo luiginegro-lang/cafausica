@@ -1452,7 +1452,7 @@ const VENTURA_EN=[
 ];
 
 // ===== LA MAPPA DEI LUOGHI =====
-// Si apre toccando «Lu Cafausu», dove c'è il puntino rosso. È una pagina a sé (luoghi.html), caricata solo quando serve.
+// Si apre toccando «Lu Cafausu», dove c'è il puntino rosso. È una pagina a sé (luoghi.html), un mappamondo, caricata solo quando serve.
 let MAPPA=null;
 const apriMappa=en=>{if(MAPPA)return;const prima=document.activeElement,v=document.createElement("div"),f=document.createElement("iframe");
 v.setAttribute("data-mappa","1");v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label",en?"The places of Lu Cafausu":"I luoghi di Lu Cafausu");

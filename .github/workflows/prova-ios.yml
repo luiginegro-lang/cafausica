@@ -10,8 +10,9 @@ jobs:
       fail-fast: false
       matrix:
         mac: [macos-15, macos-15-intel]
+        disp: [mini, max, ipad]
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 70
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -23,8 +24,8 @@ jobs:
           xcodebuild -version | tee -a /tmp/esiti/release.txt
           python3 prova/prepara.py nuova
           xcodebuild -project ios/Cafausica.xcodeproj -target Cafausica -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO SYMROOT=/tmp/sim > /tmp/sim.log 2>&1 || (grep -E "error:|BUILD" /tmp/sim.log | tail -20 | tee /tmp/esiti/errore.txt)
-          for d in mini max ipad; do bash prova/prova.sh nuova $d; done
+          bash prova/prova.sh nuova ${{ matrix.disp }}
       - if: always()
         run: |
           mkdir -p /tmp/w && cd /tmp/w && git init -q . && cp -R /tmp/esiti/* . && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "esiti 1.7"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:prova-ios-esiti-${{ matrix.mac }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:prova-ios-esiti-${{ matrix.mac }}-${{ matrix.disp }}"

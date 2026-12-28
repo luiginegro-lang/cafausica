@@ -83,3 +83,4 @@ suoni/gonglungo.m4a
 gesti.js
 luoghi.html
 luoghi.js
+terra.js

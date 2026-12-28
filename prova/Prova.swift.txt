@@ -70,7 +70,11 @@ extension WebViewController {
         }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 4_000_000_000)
-            for (nome, azioni) in passi {
+            let globo = "(()=>{const w=document.querySelector('[data-mappa] iframe').contentWindow,g=w.document.getElementById('globo');let k='webgl';try{k=g.getContext('webgl')?'webgl':'a mano'}catch(e){k='errore'}window.__n=0;const t0=performance.now();const f=()=>{window.__n++;if(performance.now()-t0<2000)w.requestAnimationFrame(f)};w.requestAnimationFrame(f);return 'globo '+g.className+' '+k+' '+g.width+'x'+g.height+' texture '+(k==='webgl'?g.getContext('webgl').getParameter(3379):'')})()"
+            let piu = "(()=>{document.querySelector('[data-mappa] iframe').contentWindow.document.getElementById('piu').click();return 'ok'})()"
+            let puntino = [clic("[data-lu]")] + Array(repeating: aspetta, count: 14)
+            let mirati = passi.filter { ["01_home", "18_messaggio", "35_gaza", "36_newyork", "37_indietro"].contains($0.0) } + [("38_vicino", puntino + [piu, aspetta, piu, aspetta, piu, aspetta, aspetta]), ("39_mappamondo", puntino + [globo, aspetta, aspetta, aspetta, aspetta, "'fotogrammi in due secondi '+window.__n"])]
+            for (nome, azioni) in mirati {
                 _ = wv.load(URLRequest(url: URL(string: "cafausica://localhost/index.html")!))
                 try? await Task.sleep(nanoseconds: 1_600_000_000)
                 if FORZA { wv.pageZoom = 1.2; try? await Task.sleep(nanoseconds: 700_000_000) }
