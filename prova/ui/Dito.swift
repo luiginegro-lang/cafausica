@@ -3,17 +3,20 @@ final class Dito: XCTestCase {
     func testDito() {
         continueAfterFailure = true
         let app = XCUIApplication(bundleIdentifier: "it.lucafausu.cafausica")
-        let gesti: [(String, CGFloat, Double)] = [("veloce", 0.45, 0.02), ("premuto 0.25", 0.45, 0.25), ("premuto 0.8", 0.45, 0.8), ("ambra premuto 0.25", 0.45, 0.25)]
-        func stato() -> String { let e = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'SL='")).firstMatch; return e.waitForExistence(timeout: 12) ? e.label : "senza stato" }
-        for v in 0..<6 { for g in gesti {
-            app.terminate(); app.launch(); sleep(4)
-            let a = stato()
-            let y = g.1, indietro = g.0.hasPrefix("ambra")
-            let da = app.coordinate(withNormalizedOffset: CGVector(dx: indietro ? 0.28 : 0.72, dy: y)), al = app.coordinate(withNormalizedOffset: CGVector(dx: indietro ? 0.78 : 0.22, dy: y))
-            da.press(forDuration: g.2, thenDragTo: al)
+        // nome, da x, a x, altezza, secondi di pressione prima di trascinare
+        let g: [(String, CGFloat, CGFloat, CGFloat, Double)] = [("veloce", 0.88, 0.12, 0.45, 0.02), ("premuto 0.25", 0.88, 0.12, 0.45, 0.25), ("premuto 0.8", 0.88, 0.12, 0.45, 0.8), ("premuto 1.5", 0.7, 0.05, 0.36, 1.5), ("ambra premuto 0.25", 0.2, 0.92, 0.45, 0.25), ("tocco", 0.5, 0.5, 0.36, 0)]
+        func stato() -> String { let e = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'SL='")).firstMatch; return e.waitForExistence(timeout: 15) ? e.label : "senza stato" }
+        app.launch(); sleep(5); app.terminate()
+        for giro in 0..<3 { for (n, a, b, y, t) in g {
+            app.launch(); sleep(5)
+            let prima = stato()
+            let da = app.coordinate(withNormalizedOffset: CGVector(dx: a, dy: y))
+            if n == "tocco" { da.tap() } else { da.press(forDuration: t, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: b, dy: y))) }
             usleep(1_500_000)
-            print("ESITO v\(v) \(g.0) | prima \(a) | dopo \(stato())")
-            if v == 1 { let s = XCTAttachment(screenshot: app.screenshot()); s.name = "v\(v)_\(g.0)"; s.lifetime = .keepAlways; add(s) }
+            let dopo = stato()
+            let ok = n == "tocco" ? dopo.contains("vista=altra") : !dopo.contains("MX=0 ") && dopo.contains("vista=home")
+            print("ESITO \(ok ? "ok" : "MALE") giro \(giro) \(n) | \(prima) | \(dopo)")
+            app.terminate()
         } }
     }
 }
