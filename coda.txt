@@ -1,0 +1,30 @@
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/Library/Developer/Xcode/DerivedData/ProvaUI-aloycisaqpmizncbigrbroihgwtv/Build/Products/Debug-iphonesimulator/ProvaUI-Runner.app/Frameworks
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/ProvaUI-aloycisaqpmizncbigrbroihgwtv/Build/Products/Debug-iphonesimulator/ProvaUI-Runner.app/PlugIns/ProvaUI.xctest (in target 'ProvaUI' from project 'ProvaUI')
+    cd /Users/runner/work/cafausica/cafausica/prova/ui
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/ProvaUI-aloycisaqpmizncbigrbroihgwtv/Build/Products/Debug-iphonesimulator/ProvaUI-Runner.app/PlugIns/ProvaUI.xctest
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/ProvaUI-aloycisaqpmizncbigrbroihgwtv/Build/Products/Debug-iphonesimulator/ProvaUI-Runner.app/PlugIns/ProvaUI.xctest (in target 'ProvaUI' from project 'ProvaUI')
+    cd /Users/runner/work/cafausica/cafausica/prova/ui
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/ProvaUI-aloycisaqpmizncbigrbroihgwtv/Build/Products/Debug-iphonesimulator/ProvaUI-Runner.app/PlugIns/ProvaUI.xctest
+
+2026-12-29 20:14:50.868987+0000 ProvaUI-Runner[32358:89192] [Default] Running tests...
+2026-12-29 20:14:51.097630+0000 ProvaUI-Runner[32358:89192] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+2026-12-29 20:15:58.792486+0000 ProvaUI-Runner[32358:89192] [Default] Failed to initialize for UI testing: Error Domain=XCTDaemonErrorDomain Code=18 "Timed out waiting for AX loaded notification" UserInfo={NSLocalizedDescription=Timed out waiting for AX loaded notification}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /tmp/r.xcresult
+
+2026-12-29 20:17:41.710 xcodebuild[26281:73278] [MT] IDETestOperationsObserverDebug: 196.805 elapsed -- Testing started completed.
+2026-12-29 20:17:41.713 xcodebuild[26281:73278] [MT] IDETestOperationsObserverDebug: 0.004 sec, +0.004 sec -- start
+2026-12-29 20:17:41.714 xcodebuild[26281:73278] [MT] IDETestOperationsObserverDebug: 196.805 sec, +196.801 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/r.xcresult
+
+Testing failed:
+	ProvaUI-Runner (32358) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))
+
+** TEST FAILED **
+
+Testing started
