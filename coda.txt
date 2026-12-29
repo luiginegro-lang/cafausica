@@ -1,0 +1,30 @@
+    t =   427.90s     Check for interrupting elements affecting "Cafausica" Application
+    t =   427.96s     Synthesize event
+    t =   427.97s         Find the Application 'it.lucafausu.cafausica'
+    t =   428.02s         Find the Application 'it.lucafausu.cafausica'
+    t =   428.07s         Find the Application 'it.lucafausu.cafausica'
+    t =   428.41s     Wait for it.lucafausu.cafausica to idle
+    t =   430.42s Waiting 15.0s for StaticText (First Match) to exist
+    t =   431.48s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   431.48s         Checking existence of `StaticText (First Match)`
+    t =   431.56s Find the StaticText (First Match)
+ESITO ok giro 1 tocco | SL=0 MX=0 META=0.510 CIMA=0.337 W=402 vista=home EV= | SL=? MX=0 W=402 vista=altra EV=pointerdown,pointerup,click
+    t =   431.66s Terminate it.lucafausu.cafausica:41733
+    t =   432.72s Tear Down
+Test Case '-[ProvaUI.Dito testDito]' passed (433.914 seconds).
+Test Suite 'Dito' passed at 2026-12-29 20:18:38.461.
+	 Executed 1 test, with 0 failures (0 unexpected) in 433.914 (433.916) seconds
+Test Suite 'ProvaUI.xctest' passed at 2026-12-29 20:18:38.462.
+	 Executed 1 test, with 0 failures (0 unexpected) in 433.914 (433.918) seconds
+Test Suite 'All tests' passed at 2026-12-29 20:18:38.463.
+	 Executed 1 test, with 0 failures (0 unexpected) in 433.914 (433.921) seconds
+2026-12-29 20:18:39.662 xcodebuild[23415:62723] [MT] IDETestOperationsObserverDebug: 549.176 elapsed -- Testing started completed.
+2026-12-29 20:18:39.662 xcodebuild[23415:62723] [MT] IDETestOperationsObserverDebug: 0.002 sec, +0.002 sec -- start
+2026-12-29 20:18:39.663 xcodebuild[23415:62723] [MT] IDETestOperationsObserverDebug: 549.176 sec, +549.174 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/r.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
