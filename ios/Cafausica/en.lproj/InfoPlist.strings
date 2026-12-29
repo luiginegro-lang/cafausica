@@ -1,3 +1,5 @@
 /* System texts in English */
 "NSCameraUsageDescription" = "The camera reads your coffee label to suggest the right recipe. The photo stays on your phone: it is neither saved nor sent.";
 "NSLocationWhenInUseUsageDescription" = "Your location is used to recognise your arrival in two places in San Cesario di Lecce. It is read only while the app is open and stays on your phone.";
+"NSMicrophoneUsageDescription" = "The microphone lets you stop and restart the timer with your voice. It is on only during a brew, if you ask for it: no audio is saved or sent.";
+"NSSpeechRecognitionUsageDescription" = "Speech recognition understands two commands, “stop” and “continue”. It happens on your phone, without internet.";

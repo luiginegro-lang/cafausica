@@ -15,10 +15,18 @@ for m in $MIS; do
   D=/tmp/esiti/$2_$m; mkdir -p "$D"
   xcrun simctl ui "$U" content_size "$m"
   xcrun simctl terminate "$U" $ID 2>/dev/null; xcrun simctl uninstall "$U" $ID 2>/dev/null
-  xcrun simctl install "$U" "$APP"; xcrun simctl privacy "$U" grant location $ID; xcrun simctl location "$U" set 40.3062095,18.1662979; xcrun simctl launch "$U" $ID
+  xcrun simctl install "$U" "$APP"; xcrun simctl privacy "$U" grant location $ID; xcrun simctl location "$U" set 40.3062095,18.1662979; 
+  if [ "$1" = voce ]; then
+    xcrun simctl privacy "$U" grant microphone $ID
+    DB="$HOME/Library/Developer/CoreSimulator/Devices/$U/data/Library/TCC/TCC.db"
+    sqlite3 "$DB" ".schema access" | head -3 > /tmp/esiti/tcc.txt; sqlite3 "$DB" "select * from access" >> /tmp/esiti/tcc.txt
+    sqlite3 "$DB" "insert or replace into access (service,client,client_type,auth_value,auth_reason,auth_version,flags) values ('kTCCServiceSpeechRecognition','$ID',0,2,2,1,0)" 2>&1 | tee -a /tmp/esiti/tcc.txt
+    C=$(xcrun simctl get_app_container "$U" $ID data); mkdir -p "$C/Documents"; cp /tmp/voci/*.wav "$C/Documents/"
+  fi
+  xcrun simctl launch "$U" $ID
   T0=$(date +%s); for i in $(seq 1 12); do xcrun simctl io "$U" screenshot --type=jpeg "$D/avvio_$(printf %02d $i)_$(( $(date +%s) - T0 ))s.jpg" >/dev/null 2>&1; sleep 2; done
   C=$(xcrun simctl get_app_container "$U" $ID data)
   for i in $(seq 1 230); do [ -f "$C/Documents/fine.txt" ] && break; sleep 3; done
-  cp "$C"/Documents/*.* "$D"/; xcrun simctl io "$U" screenshot "$D/schermo.png"; cat "$D/misure.txt"
+  rm -f "$C"/Documents/*.wav; cp "$C"/Documents/*.* "$D"/; xcrun simctl io "$U" screenshot "$D/schermo.png"; cat "$D/misure.txt"
 done
 exit 0

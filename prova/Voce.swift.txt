@@ -1,0 +1,76 @@
+
+// Solo per la prova: voci sintetiche date in pasto allo stesso ascolto dell'app, al posto del microfono.
+extension Orecchio {
+    @MainActor func provaVoci(_ docs: URL, _ log: (String) -> Void) async {
+        for l in ["it", "en", "zh"] {
+            let r = SFSpeechRecognizer(locale: Orecchio.locale(per: l))
+            log("lingua \(l): \(r?.locale.identifier ?? "manca") pronta=\(r?.isAvailable ?? false) sul telefono=\(r?.supportsOnDeviceRecognition ?? false)")
+        }
+        log("permesso voce \(SFSpeechRecognizer.authorizationStatus().rawValue) (3 = sì)")
+        let casi: [(String, String?)] = [("Stop.", "stop"), ("Vai", "vai"), ("ok vai", "vai"), ("vai a prendere le tazze", nil), ("Pausa", "stop"), ("il caffè è buono", nil)]
+        for (t, a) in casi { let c = Orecchio.comando(in: t, fermo: ["stop", "pausa"], vai: ["vai"]); log("\(c == a ? "ok" : "ERRORE") regola «\(t)» → \(c ?? "—")") }
+        let file = ((try? FileManager.default.contentsOfDirectory(atPath: docs.path)) ?? []).filter { $0.hasSuffix(".wav") }.sorted()
+        for f in file {
+            let pezzi = f.dropLast(4).components(separatedBy: "__")   // lingua__voce__atteso__frase
+            guard pezzi.count == 4, let r = SFSpeechRecognizer(locale: Orecchio.locale(per: pezzi[0])), r.supportsOnDeviceRecognition else { log("salto \(f)"); continue }
+            guard let a = try? AVAudioFile(forReading: docs.appendingPathComponent(f)) else { log("illeggibile \(f)"); continue }
+            fermo = pezzi[0] == "it" ? ["stop", "stoppa", "fermo", "ferma", "fermati", "pausa"] : pezzi[0] == "en" ? ["stop", "pause"] : ["暫停", "暂停", "停"]
+            vai = pezzi[0] == "it" ? ["vai", "riprendi", "riparti"] : pezzi[0] == "en" ? ["continue", "go", "resume"] : ["繼續", "继续"]
+            var avuti: [String] = []; var quando: Date?
+            onComando = { c in avuti.append(c); if quando == nil { quando = Date() } }
+            onStato = { s in log("stato \(s)") }
+            riconoscitore = r; attivo = true; inciampi = 0
+            ascolta()
+            let fm = a.processingFormat, n = AVAudioFrameCount(fm.sampleRate / 10)
+            func vuoto() -> AVAudioPCMBuffer { let b = AVAudioPCMBuffer(pcmFormat: fm, frameCapacity: n)!; b.frameLength = n; return b }
+            for _ in 0..<5 { ponte.aggiungi(vuoto()); try? await Task.sleep(nanoseconds: 100_000_000) }
+            var sentito = ""
+            while a.framePosition < a.length, let b = AVAudioPCMBuffer(pcmFormat: fm, frameCapacity: n) { try? a.read(into: b, frameCount: n); ponte.aggiungi(b); try? await Task.sleep(nanoseconds: 100_000_000); if !ultimoTesto.isEmpty { sentito = ultimoTesto } }
+            let fine = Date()
+            for _ in 0..<25 { ponte.aggiungi(vuoto()); try? await Task.sleep(nanoseconds: 100_000_000); if !ultimoTesto.isEmpty { sentito = ultimoTesto } }
+            attivo = false; giro += 1; attesa?.cancel(); attesa = nil; ricambio?.cancel(); compito?.cancel(); compito = nil; ponte.metti(nil)
+            let atteso = pezzi[2] == "niente" ? [] : [pezzi[2]]
+            log("\(avuti == atteso ? "ok" : "SBAGLIATO") \(pezzi[0]) \(pezzi[1]) «\(pezzi[3])» capito «\(sentito)» → \(avuti) \(quando.map { String(format: "%.1f s dopo la parola", $0.timeIntervalSince(fine)) } ?? "")")
+        }
+    }
+}
+extension WebViewController {
+    func avviaProva(_ wv: WKWebView) {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let log = docs.appendingPathComponent("misure.txt")
+        try? "".write(to: log, atomically: true, encoding: .utf8)
+        func scrivi(_ s: String) { if let h = try? FileHandle(forWritingTo: log) { h.seekToEndOfFile(); h.write((s + "\n").data(using: .utf8)!); try? h.close() } }
+        @MainActor func js(_ s: String) async -> String { await withCheckedContinuation { c in wv.evaluateJavaScript(s) { r, e in c.resume(returning: r.map { "\($0)" } ?? "errore \(String(describing: e))") } } }
+        func clic(_ s: String) -> String { "(()=>{const b=document.querySelector('\(s)');if(b){b.click();return 'ok'}return 'manca \(s)'})()" }
+        @MainActor func foto(_ nome: String) { if let w = self.view.window { let f = UIGraphicsImageRendererFormat(); f.scale = 1; let im = UIGraphicsImageRenderer(bounds: w.bounds, format: f).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: true) }; try? im.jpegData(compressionQuality: 0.8)?.write(to: docs.appendingPathComponent("\(nome).jpg")) } }
+        let inizia = "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^\\s*Inizia/.test(x.textContent));if(b){b.click();return 'ok'}return 'manca Inizia'})()"
+        let corre = "[...document.querySelectorAll('button')].some(b=>/^\\s*Pausa/.test(b.textContent))?'corre':'fermo'"
+        let riga = "(document.querySelector('[data-voce-riga]')||{innerText:'nessuna riga'}).innerText+' / '+(document.querySelector('[data-voce-msg]')||{innerText:'nessun messaggio'}).innerText"
+        let passi: [(String, [String])] = [
+            ("01_home", []),
+            ("02_ingresso", [clic("[data-rivedi]"), "'attesa'", "'attesa'"]),
+            ("03_derlin", [clic("[data-metodo=aeropress]"), clic("[data-scheda=wac2026]")]),
+            ("04_timer", [clic("[data-metodo=v60]"), clic("[data-scheda=hoffmann-1cup]"), inizia, "'attesa'", "'microfono '+document.querySelectorAll('[data-voce]').length"]),
+            ("05_timer_voce", [clic("[data-metodo=v60]"), clic("[data-scheda=hoffmann-1cup]"), inizia, "'attesa'", clic("[data-voce]"), "'attesa'", "'attesa'", "'attesa'", riga, "window.cafVoce&&window.cafVoce('stop'),'detto stop'", corre, "window.cafVoce&&window.cafVoce('vai'),'detto vai'", corre]),
+        ]
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            for (nome, azioni) in passi {
+                _ = wv.load(URLRequest(url: URL(string: "cafausica://localhost/index.html")!))
+                try? await Task.sleep(nanoseconds: 1_800_000_000)
+                var e: [String] = []
+                for a in azioni { e.append(await js(a)); try? await Task.sleep(nanoseconds: 700_000_000) }
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                scrivi("\(nome) \(wv.scrollView.contentSize.width > wv.scrollView.bounds.width + 1 ? "ESCE" : "ok") \(e.joined(separator: ", ")) audio=\(AVAudioSession.sharedInstance().category.rawValue)")
+                foto(nome)
+            }
+            _ = await js("(()=>{const b=document.querySelector('[data-voce]');if(b)b.click();return 'ok'})()")
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            scrivi("dopo lo spegnimento audio=\(AVAudioSession.sharedInstance().category.rawValue)")
+            _ = wv.load(URLRequest(url: URL(string: "cafausica://localhost/index.html")!))
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            await Orecchio().provaVoci(docs, scrivi)
+            try? "fine".write(to: docs.appendingPathComponent("fine.txt"), atomically: true, encoding: .utf8)
+        }
+    }
+}
