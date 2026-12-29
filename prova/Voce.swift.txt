@@ -7,7 +7,8 @@ extension Orecchio {
             log("lingua \(l): \(r?.locale.identifier ?? "manca") pronta=\(r?.isAvailable ?? false) sul telefono=\(r?.supportsOnDeviceRecognition ?? false)")
         }
         log("permesso voce \(SFSpeechRecognizer.authorizationStatus().rawValue) (3 = sì)")
-        let casi: [(String, String?)] = [("Stop.", "stop"), ("Vai", "vai"), ("ok vai", "vai"), ("vai a prendere le tazze", nil), ("Pausa", "stop"), ("il caffè è buono", nil)]
+        let casi: [(String, String?)] = [("Stop.", "stop"), ("Vai", "vai"), ("ok vai", "vai"), ("vai a prendere le tazze", nil), ("Pausa", "stop"), ("il caffè è buono", nil), ("vai a prendere", nil), ("stop il timer", "stop")]
+        for (t, a) in [("繼續聊天", nil), ("請繼續", "vai"), ("暫停", "stop")] as [(String, String?)] { let c = Orecchio.comando(in: t, fermo: ["暫停", "停"], vai: ["繼續"]); log("\(c == a ? "ok" : "ERRORE") regola «\(t)» → \(c ?? "—")") }
         for (t, a) in casi { let c = Orecchio.comando(in: t, fermo: ["stop", "pausa"], vai: ["vai"]); log("\(c == a ? "ok" : "ERRORE") regola «\(t)» → \(c ?? "—")") }
         let file = ((try? FileManager.default.contentsOfDirectory(atPath: docs.path)) ?? []).filter { $0.hasSuffix(".wav") }.sorted()
         for f in file {
@@ -27,7 +28,7 @@ extension Orecchio {
             var sentito = ""
             while a.framePosition < a.length, let b = AVAudioPCMBuffer(pcmFormat: fm, frameCapacity: n) { try? a.read(into: b, frameCount: n); ponte.aggiungi(b); try? await Task.sleep(nanoseconds: 100_000_000); if !ultimoTesto.isEmpty { sentito = ultimoTesto } }
             let fine = Date()
-            for _ in 0..<25 { ponte.aggiungi(vuoto()); try? await Task.sleep(nanoseconds: 100_000_000); if !ultimoTesto.isEmpty { sentito = ultimoTesto } }
+            for _ in 0..<35 { ponte.aggiungi(vuoto()); try? await Task.sleep(nanoseconds: 100_000_000); if !ultimoTesto.isEmpty { sentito = ultimoTesto } }
             attivo = false; giro += 1; attesa?.cancel(); attesa = nil; ricambio?.cancel(); compito?.cancel(); compito = nil; ponte.metti(nil)
             let atteso = pezzi[2] == "niente" ? [] : [pezzi[2]]
             log("\(avuti == atteso ? "ok" : "SBAGLIATO") \(pezzi[0]) \(pezzi[1]) «\(pezzi[3])» capito «\(sentito)» → \(avuti) \(quando.map { String(format: "%.1f s dopo la parola", $0.timeIntervalSince(fine)) } ?? "")")
