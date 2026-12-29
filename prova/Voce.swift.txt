@@ -48,6 +48,7 @@ extension WebViewController {
         let riga = "(document.querySelector('[data-voce-riga]')||{innerText:'nessuna riga'}).innerText+' / '+(document.querySelector('[data-voce-msg]')||{innerText:'nessun messaggio'}).innerText"
         let passi: [(String, [String])] = [
             ("01_home", []),
+            ("01b_home", ["'attesa'", "'attesa'", "'attesa'"]),
             ("02_ingresso", [clic("[data-rivedi]"), "'attesa'", "'attesa'"]),
             ("03_derlin", [clic("[data-metodo=aeropress]"), "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^Altre ricette/.test(x.innerText));if(b){b.click();return 'ok'}return 'manca altre'})()", clic("[data-scheda=wac2026]")]),
             ("04_timer", [clic("[data-metodo=v60]"), clic("[data-scheda=hoffmann-1cup]"), inizia, "'attesa'", "'microfono '+document.querySelectorAll('[data-voce]').length"]),
@@ -61,7 +62,8 @@ extension WebViewController {
                 var e: [String] = []
                 for a in azioni { e.append(await js(a)); try? await Task.sleep(nanoseconds: 700_000_000) }
                 try? await Task.sleep(nanoseconds: 700_000_000)
-                scrivi("\(nome) \(wv.scrollView.contentSize.width > wv.scrollView.bounds.width + 1 ? "ESCE" : "ok") \(e.joined(separator: ", ")) audio=\(AVAudioSession.sharedInstance().category.rawValue)")
+                let largo = await js("innerWidth+'/'+document.documentElement.scrollWidth+'/'+document.body.scrollWidth")
+                scrivi("\(nome) \(wv.scrollView.contentSize.width > wv.scrollView.bounds.width + 1 ? "ESCE" : "ok") \(e.joined(separator: ", ")) larghezze \(Int(wv.scrollView.contentSize.width))/\(Int(wv.scrollView.bounds.width))/\(largo) audio=\(AVAudioSession.sharedInstance().category.rawValue)")
                 foto(nome)
             }
             _ = await js("(()=>{const b=document.querySelector('[data-voce]');if(b)b.click();return 'ok'})()")
