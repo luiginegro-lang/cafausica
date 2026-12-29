@@ -1,0 +1,1 @@
+com.apple.CoreSimulator.SimRuntime.iOS-26-2 iPhone-16-Pro 93EB3A72-4F08-461C-B7CA-DEA88BDFA8C8
