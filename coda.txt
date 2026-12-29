@@ -1,0 +1,30 @@
+    t =   467.34s Ignoring failure to get hierarchy for remote element in process 33052 (Error getting main window kAXErrorServerNotFound)
+    t =   467.46s     Synthesize event
+    t =   467.51s         Find the Application 'it.lucafausu.cafausica'
+    t =   467.68s         Find the Application 'it.lucafausu.cafausica'
+    t =   467.84s         Find the Application 'it.lucafausu.cafausica'
+    t =   468.34s     Wait for it.lucafausu.cafausica to idle
+    t =   470.87s Waiting 15.0s for StaticText (First Match) to exist
+    t =   471.92s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   471.92s         Checking existence of `StaticText (First Match)`
+    t =   472.08s Find the StaticText (First Match)
+ESITO ok giro 1 tocco | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=? MX=0 W=834 vista=altra EV=pointerdown,pointerup,click
+    t =   472.18s Terminate it.lucafausu.cafausica:41264
+    t =   474.19s Tear Down
+Test Case '-[ProvaUI.Dito testDito]' passed (476.845 seconds).
+Test Suite 'Dito' passed at 2026-12-29 20:17:32.355.
+	 Executed 1 test, with 0 failures (0 unexpected) in 476.845 (476.848) seconds
+Test Suite 'ProvaUI.xctest' passed at 2026-12-29 20:17:32.357.
+	 Executed 1 test, with 0 failures (0 unexpected) in 476.845 (476.851) seconds
+Test Suite 'All tests' passed at 2026-12-29 20:17:32.359.
+	 Executed 1 test, with 0 failures (0 unexpected) in 476.845 (476.855) seconds
+2026-12-29 20:17:33.479 xcodebuild[25262:68224] [MT] IDETestOperationsObserverDebug: 513.277 elapsed -- Testing started completed.
+2026-12-29 20:17:33.480 xcodebuild[25262:68224] [MT] IDETestOperationsObserverDebug: 0.002 sec, +0.002 sec -- start
+2026-12-29 20:17:33.480 xcodebuild[25262:68224] [MT] IDETestOperationsObserverDebug: 513.277 sec, +513.275 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/r.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

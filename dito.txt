@@ -1,0 +1,19 @@
+Test Case '-[ProvaUI.Dito testDito]' started.
+ESITO MALE giro 0 veloce | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV=
+ESITO ok giro 0 premuto 0.25 | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=834 MX=834 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointercancel
+ESITO ok giro 0 premuto 0.8 | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=834 MX=834 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointercancel
+ESITO ok giro 0 dal bordo sulla freccia | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=417 MX=417 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointerup
+ESITO ok giro 0 ambra premuto 0.25 | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=0 MX=232 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointercancel
+ESITO ok giro 0 dal bordo in alto | SL=5421 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=5421 MX=250 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointercancel
+ESITO ok giro 0 freccia | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=834 MX=834 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointerup,click
+ESITO ok giro 0 tocco | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=? MX=0 W=834 vista=altra EV=pointerdown,pointerup,click
+ESITO ok giro 1 veloce | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=417 MX=441 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointercancel
+ESITO ok giro 1 premuto 0.25 | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=834 MX=834 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointercancel
+ESITO ok giro 1 premuto 0.8 | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=834 MX=834 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointercancel
+ESITO ok giro 1 dal bordo sulla freccia | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=417 MX=417 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointerup
+ESITO ok giro 1 ambra premuto 0.25 | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=0 MX=227 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointercancel
+ESITO ok giro 1 dal bordo in alto | SL=5421 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=5421 MX=250 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointercancel
+ESITO ok giro 1 freccia | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=834 MX=834 META=0.351 CIMA=0.222 W=834 vista=home EV=pointerdown,pointerup,click
+ESITO ok giro 1 tocco | SL=0 MX=0 META=0.351 CIMA=0.222 W=834 vista=home EV= | SL=? MX=0 W=834 vista=altra EV=pointerdown,pointerup,click
+Test Case '-[ProvaUI.Dito testDito]' passed (476.845 seconds).
+** TEST SUCCEEDED **

@@ -1,0 +1,1 @@
+com.apple.CoreSimulator.SimRuntime.iOS-26-2 iPad-Pro-11-inch-M4-8GB 3840777E-58B7-4842-BE47-4DB70F436E92
