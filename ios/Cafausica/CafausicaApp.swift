@@ -221,14 +221,16 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         wv.isOpaque = false
         wv.backgroundColor = .clear
         wv.scrollView.backgroundColor = .clear
+        // tutto schermo, da bordo a bordo: ai margini dell'ora e della barra in basso pensa la pagina (viewport-fit=cover)
+        wv.scrollView.contentInsetAdjustmentBehavior = .never
         wv.allowsLinkPreview = false
         wv.navigationDelegate = self
         wv.uiDelegate = self
         wv.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(wv)
         NSLayoutConstraint.activate([
-            wv.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            wv.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            wv.topAnchor.constraint(equalTo: view.topAnchor),
+            wv.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             wv.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             wv.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])

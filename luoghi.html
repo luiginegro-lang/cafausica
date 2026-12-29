@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>I luoghi di Lu Cafausu</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<style>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>:root{--su:env(safe-area-inset-top);--dx:env(safe-area-inset-right);--giu:env(safe-area-inset-bottom);--sx:env(safe-area-inset-left)}
 @font-face{font-family:'Atkinson Next';src:url(atkinson-next.woff2) format('woff2');font-weight:200 800;font-display:swap}
 @font-face{font-family:'Literata';src:url(literata-italic.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:swap}
 :root{color-scheme:dark}
@@ -17,14 +17,14 @@ canvas{display:block;image-rendering:pixelated}
 #carta{position:absolute;left:0;top:0}
 .f{position:absolute;left:0;top:0;width:48px;height:48px;margin:-34px 0 0 -24px}
 .f span:empty{display:none}.f span{position:absolute;left:50%;top:38px;transform:translateX(-50%);white-space:nowrap;font-size:14px;line-height:1.2;background:rgba(0,0,0,.66);padding:0 5px 1px;border-radius:2px;pointer-events:none}
-h1{position:fixed;left:18px;top:16px;margin:0;font-size:18px;font-weight:600;pointer-events:none;text-shadow:0 0 5px #000,0 0 10px #000,0 1px 2px #000}
-#giu{position:fixed;left:18px;right:12px;bottom:14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+h1{position:fixed;left:calc(18px + var(--sx));top:calc(16px + var(--su));margin:0;font-size:18px;font-weight:600;pointer-events:none;text-shadow:0 0 5px #000,0 0 10px #000,0 1px 2px #000}
+#giu{position:fixed;left:calc(18px + var(--sx));right:calc(12px + var(--dx));bottom:calc(14px + var(--giu));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 #giu button{pointer-events:auto;min-width:44px;height:44px;text-shadow:0 0 5px #000,0 0 10px #000,0 1px 2px #000}
 #apri{padding:0 6px 0 0;text-align:left;font-size:16px}
 #giu span{display:flex}#nord{visibility:hidden;display:grid;place-items:center;margin-right:4px}#nord.si{visibility:visible}#nord svg{overflow:visible}
 #piu,#meno{font-size:26px;line-height:1}
-#fonte{position:fixed;left:18px;right:18px;bottom:62px;margin:0;max-width:520px;font-size:11px;line-height:1.35;color:#eee;background:rgba(0,0,0,.55);padding:3px 6px;border-radius:3px;width:fit-content;opacity:0;visibility:hidden;transition:opacity .6s}#fonte.si{opacity:1;visibility:visible}#fonte a{color:inherit;text-decoration:none}
-#voce{position:fixed;left:0;right:0;bottom:72px;text-align:center;font:italic 21px/1.35 Literata,Georgia,serif;opacity:0;transition:opacity .8s;pointer-events:none;text-shadow:0 0 6px #000,0 0 6px #000}
+#fonte{position:fixed;left:calc(18px + var(--sx));right:calc(18px + var(--dx));bottom:calc(62px + var(--giu));margin:0;max-width:520px;font-size:11px;line-height:1.35;color:#eee;background:rgba(0,0,0,.55);padding:3px 6px;border-radius:3px;width:fit-content;opacity:0;visibility:hidden;transition:opacity .6s}#fonte.si{opacity:1;visibility:visible}#fonte a{color:inherit;text-decoration:none}
+#voce{position:fixed;left:0;right:0;bottom:calc(72px + var(--giu));text-align:center;font:italic 21px/1.35 Literata,Georgia,serif;opacity:0;transition:opacity .8s;pointer-events:none;text-shadow:0 0 6px #000,0 0 6px #000}
 #scena,#elenco{position:fixed;inset:0;background:#000;visibility:hidden;opacity:0;transition:opacity .7s,visibility 0s .7s}
 .su{visibility:visible!important;opacity:1!important;transition:opacity .7s!important}
 #scena,#scena *,#elenco{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#elenco{touch-action:pan-y}#scena{overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.4vh,24px);text-align:center}
@@ -32,14 +32,14 @@ h1{position:fixed;left:18px;top:16px;margin:0;font-size:18px;font-weight:600;poi
 #frase{margin:0;padding:0 26px;max-width:620px;min-height:2.8em;font:italic 23px/1.4 Literata,Georgia,serif;text-wrap:balance;transition:opacity .5s}
 #passi{display:flex;gap:2px;height:12px}#passi i{width:12px;height:12px;display:grid;place-items:center}#passi i::after{content:"";width:4px;height:4px;background:#777}#passi i.q::after{background:#fff;width:6px;height:6px}
 .secca #frase{display:none}#foto,#foto div{position:absolute;inset:0;overflow:hidden;background:#000}#foto{display:none}.piena #foto{display:block}#foto div{will-change:transform}.piena #quadro{display:none}
-.piena #nome,.piena #passi{position:absolute;left:50%;transform:translateX(-50%);z-index:1;background:rgba(0,0,0,.72);border-radius:3px}.piena #nome{bottom:calc(44px + env(safe-area-inset-bottom));padding:1px 9px 3px;white-space:nowrap}.piena #passi{bottom:calc(20px + env(safe-area-inset-bottom));padding:0 4px}.piena #passi:empty{display:none}.piena #passi:empty~*{z-index:1}
-#chiudi{z-index:2;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000}.piena #chiudi{background:rgba(0,0,0,.72);width:44px;height:44px;border-radius:22px;top:10px}
+.piena #nome,.piena #passi{position:absolute;left:50%;transform:translateX(-50%);z-index:1;background:rgba(0,0,0,.72);border-radius:3px}.piena #nome{bottom:calc(44px + var(--giu));padding:1px 9px 3px;white-space:nowrap}.piena #passi{bottom:calc(20px + var(--giu));padding:0 4px}.piena #passi:empty{display:none}.piena #passi:empty~*{z-index:1}
+#chiudi{z-index:2;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000}.piena #chiudi{background:rgba(0,0,0,.72);width:44px;height:44px;border-radius:22px;top:calc(10px + var(--su))}
 #esci{position:fixed;background:rgba(0,0,0,.6);border-radius:24px}
 .piena #frase,.secca #quadro,.secca #passi,#somma,#lume{display:none}
 .secca #lume{display:block;width:56px;height:72px;margin-bottom:-6px}
 .secca #somma{display:block;margin:0;min-height:1.2em;font-size:clamp(44px,13vmin,72px);line-height:1.2;font-weight:400}
-.x{position:absolute;right:10px;top:8px;width:48px;height:48px;font-size:30px;line-height:1}
-#elenco{overflow-y:auto;padding:70px 18px 40px}
+.x{position:absolute;right:calc(10px + var(--dx));top:calc(8px + var(--su));width:48px;height:48px;font-size:30px;line-height:1}
+#elenco{overflow-y:auto;padding:calc(70px + var(--su)) calc(18px + var(--dx)) calc(40px + var(--giu)) calc(18px + var(--sx))}
 #elenco ul{list-style:none;margin:0 auto;padding:0;max-width:900px;columns:220px 3}
 #elenco li button{display:block;width:100%;min-height:46px;text-align:left;font-size:20px}
 @media(max-height:520px){#frase{font-size:18px;min-height:0}#scena{gap:6px}#scena h2{font-size:17px}}
@@ -53,6 +53,10 @@ h1{position:fixed;left:18px;top:16px;margin:0;font-size:18px;font-weight:600;poi
 <div id="giu"><button id="apri">Luoghi</button><span><button id="nord" aria-label="Rimetti il nord in alto"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="rgba(0,0,0,.6)" stroke="#fff"/><g><path d="M13 3.5 16.4 13H9.6Z" fill="#F2232B"/><path d="M13 22.5 9.6 13h6.8Z" fill="#fff"/></g></svg></button><button id="meno" aria-label="Allontana">−</button><button id="piu" aria-label="Avvicina">+</button></span></div>
 <div id="scena" role="dialog" aria-modal="true" aria-labelledby="nome"><div id="foto"></div><canvas id="quadro" width="264" height="264" role="img"></canvas><canvas id="lume" width="56" height="72" aria-hidden="true"></canvas><p id="somma" aria-live="polite"></p><h2 id="nome"></h2><p id="frase" aria-live="polite"></p><div id="passi" aria-hidden="true"></div><button class="x" id="chiudi" aria-label="Torna alla mappa">×</button></div>
 <div id="elenco" role="dialog" aria-modal="true" aria-label="Luoghi"><button class="x" id="chiudiE" aria-label="Chiudi">×</button><ul></ul></div>
+<script>
+// dentro l'app la mappa è una finestra: le misure dell'ora e della barra gliele dice la pagina che la contiene
+(()=>{const f=()=>{try{const b=parent!==window&&parent.cafBordi&&parent.cafBordi();if(!b)return;for(const k in b)document.documentElement.style.setProperty('--'+k,b[k]+'px');}catch(x){}};f();addEventListener('resize',()=>{f();setTimeout(f,300);});})();
+</script>
 <script src="luoghi-dati-5.js"></script>
 <script src="luoghi-foto-4.js"></script>
 <script src="terra-4.js"></script>
