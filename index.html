@@ -6,7 +6,7 @@
 <meta name="version" content="v20261217b">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#E4E3E0">
@@ -28,6 +28,10 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select{min-height:
 html[data-theme=dark] :focus-visible{outline-color:#A3C9C7}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 html,body{background:#E4E3E0;color:#2A1C16}
+/* Tutto schermo: scorrendo, il testo sfuma sotto l'ora e la batteria invece di interrompersi */
+:root{--velo:linear-gradient(#E4E3E0 60%,rgba(228,227,224,0))}html[data-theme=dark]{--velo:linear-gradient(#000 60%,rgba(0,0,0,0))}
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top)*1.3);background:var(--velo);z-index:20;pointer-events:none}
+.caf-velo::before{content:'';position:sticky;display:block;top:0;height:calc(env(safe-area-inset-top)*1.3);margin-bottom:calc(env(safe-area-inset-top)*-1.3);background:var(--velo);z-index:5;pointer-events:none}
 [data-theme="dark"],[data-theme="dark"] body{background:#000000!important;color:#E4E3E0!important}
 [data-theme="light"],[data-theme="light"] body{background:#E4E3E0!important;color:#2A1C16!important}
 body{font-family:'Atkinson Next',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
@@ -74,7 +78,7 @@ img[src*='metodi/']{image-rendering:crisp-edges;image-rendering:pixelated}
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.caf);
 const NB=m=>{try{if(NATIVE)window.webkit.messageHandlers.caf.postMessage(m);}catch(x){}};
 if(NATIVE){try{const _sh=async(d)=>{let file=null;const f=d&&d.files&&d.files[0];if(f){const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(f);});if(data)file={name:f.name||"file",type:f.type||"",data:data};}NB({t:"share",text:[d&&d.text,d&&d.url].filter(Boolean).join("\n"),file:file});};Object.defineProperty(navigator,"share",{value:_sh,configurable:true});Object.defineProperty(navigator,"canShare",{value:()=>true,configurable:true});}catch(x){}}
-if(NATIVE){try{var _st=document.createElement("style");_st.textContent="*{-webkit-tap-highlight-color:transparent}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}";document.head.appendChild(_st);var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content","width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no");}catch(x){}}
+if(NATIVE){try{var _st=document.createElement("style");_st.textContent="*{-webkit-tap-highlight-color:transparent}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}";document.head.appendChild(_st);var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content","width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover");}catch(x){}}
 window.cafBack=function(){try{if(window.cafMappaBack&&window.cafMappaBack())return true;var bs=[].slice.call(document.querySelectorAll("button[data-back]"));for(var k=0;k<bs.length;k++){{var r=bs[k].getBoundingClientRect();if(r.width>0&&r.height>0){bs[k].click();return true;}}}}catch(x){}return false;};
 // Web app (Android, computer, Safari): installazione, tasto Indietro, avvisi a schermo spento.
 var INST={ev:null,sub:[]};const instAvvisa=()=>{INST.sub.slice().forEach(f=>{try{f()}catch(x){}});};
@@ -563,8 +567,8 @@ return txt;};
 const VOCE_WEB=!NATIVE&&!!(window.SpeechRecognition||window.webkitSpeechRecognition)&&window.isSecureContext!==false&&!/Android/i.test(navigator.userAgent);
 // Vale solo il comando, al più con qualche parola d'accompagnamento: «ok vai» e «ferma il timer» sì, «vai a prendere» no.
 const VOCE_CONTORNO=["ok","okay","e","si","dai","ora","adesso","il","timer","yes","now","and","the","please"];
-const comandoVoce=(t,P)=>{const n=x=>x.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
-if(/[\\u3400-\\u9fff]/.test(t)){let k=t.replace(/[^\\u3400-\\u9fff]/g,""),c="";for(const x of [...P.stop].sort((a,b)=>b.length-a.length))if(k.includes(x)){k=k.split(x).join("");c="stop";}for(const x of P.go)if(k.includes(x)){k=k.split(x).join("");c="vai";}return k.replace(/[請请好了吧啊計计時时器]/g,"")?"":c;}
+const comandoVoce=(t,P)=>{const n=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+if(/[\u3400-\u9fff]/.test(t)){let k=t.replace(/[^\u3400-\u9fff]/g,""),c="";for(const x of [...P.stop].sort((a,b)=>b.length-a.length))if(k.includes(x)){k=k.split(x).join("");c="stop";}for(const x of P.go)if(k.includes(x)){k=k.split(x).join("");c="vai";}return k.replace(/[請请好了吧啊計计時时器]/g,"")?"":c;}
 const w=n(t).split(/[^a-z0-9]+/).filter(Boolean);if(!w.length||w.length>3||!w.every(x=>P.stop.includes(x)||P.go.includes(x)||VOCE_CONTORNO.includes(x)))return"";for(const x of w.reverse()){if(P.stop.includes(x))return"stop";if(P.go.includes(x))return"vai";}return"";};
 const voceWeb=P=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let vivo=true,rec=null,att=0,guardia=0,rit=0,sordi=0,partito=false;const di=x=>window.cafVoceStato&&window.cafVoceStato(x);
 const via=()=>{clearTimeout(att);clearTimeout(guardia);clearTimeout(rit);const x=rec;rec=null;if(x){x.onresult=x.onend=x.onerror=x.onstart=null;try{x.abort();}catch(z){}}};
@@ -1509,7 +1513,7 @@ const VENTURA_EN=[
 let MAPPA=null;
 const apriMappa=en=>{if(MAPPA)return;const prima=document.activeElement,v=document.createElement("div"),f=document.createElement("iframe");
 v.setAttribute("data-mappa","1");v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label",en?"The places of Lu Cafausu":"I luoghi di Lu Cafausu");
-v.style.cssText="position:fixed;inset:0;z-index:9500;background:#000;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);opacity:0;transition:opacity .9s ease-in-out";
+v.style.cssText="position:fixed;inset:0;z-index:9500;background:#000;opacity:0;transition:opacity .9s ease-in-out";
 f.title=v.getAttribute("aria-label");f.src="luoghi.html"+(en?"?en":"");f.style.cssText="display:block;width:100%;height:100%;border:0;background:#000";
 const fas={bg:"#000000",dark:true},radice=document.getElementById("root");
 f.addEventListener("load",()=>{try{f.contentWindow.focus();}catch(x){}});
@@ -1532,7 +1536,7 @@ var draw = function() {
 setMsg((props.ven||VENTURA)[DECK.next("ventura",(props.ven||VENTURA).length)]);
 setPhase("reveal");
 };
-if (phase === "reveal") return e("div", {style: {minHeight: "100dvh", display: "flex", flexDirection: "column", background: T.bg, padding: "0 32px"}},
+if (phase === "reveal") return e("div", {style: {minHeight: "100dvh", boxSizing: "border-box", display: "flex", flexDirection: "column", background: T.bg, padding: "env(safe-area-inset-top) 32px env(safe-area-inset-bottom)"}},
 e("div", {style: {flex: "1 0 auto", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", padding: "24px 0"}},
 e("div", {key: msg, style: {animation: "venturaAppear 3s ease-out", textAlign: "center", maxWidth: "min(100%,15.8em)", fontSize: "clamp(24px,min(5vw,6.5vh),44px)"}},
 e("div", {style: {fontSize: "1em", textWrap: "balance", fontWeight: 400, color: T.text, lineHeight: 1.75, fontStyle: "italic", fontFamily: "'Literata',Georgia,serif"}}, msg)
@@ -1547,7 +1551,7 @@ e("button", {onClick: onHome, style: {background: "none", border: "none", color:
 )
 )
 );
-return e("div", {style: {minHeight: "100dvh", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 32px", background: T.bg}},
+return e("div", {style: {minHeight: "100dvh", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", padding: "calc(24px + env(safe-area-inset-top)) 32px calc(24px + env(safe-area-inset-bottom))", background: T.bg}},
 e("div", {style: {textAlign: "center", maxWidth: 340, margin: "auto 0"}},
 e("div", {style: {fontSize: 21, fontWeight: 400, color: T.text, lineHeight: 1.9, fontStyle: "italic", fontFamily: "'Literata',Georgia,serif", marginBottom: "clamp(18px,5vh,48px)"}},
 (props.lang==="en"?"Ask an existential question. Do not seek an answer. Let it emerge.":"Poni una domanda esistenziale. Non cercare una risposta. Lascia che emerga.")
@@ -1632,6 +1636,9 @@ const tavRiga=(k,en)=>(en?"Plate ":"Tav. ")+ROMANI[k]+". "+(en?TAVOLE[k].en:TAVO
 const tavEtichetta=(k,en)=>en?TAVOLE[k].le:TAVOLE[k].l;
 // Fasce sopra e sotto la pagina (ora, batteria, barra in basso): prendono il colore della schermata a tutto schermo, poi tornano al tema.
 const FASCIA={pila:[],tema:null,mostra(){const c=this.pila[this.pila.length-1]||this.tema;if(!c)return;NB({t:"fascia",bg:c.bg,dark:c.dark});try{const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c.bg);}catch(x){}}};
+const BORDI=()=>{let p=document.getElementById("caf-bordi");if(!p){p=document.createElement("div");p.id="caf-bordi";p.setAttribute("aria-hidden","true");p.style.cssText="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";document.body.appendChild(p);}const c=getComputedStyle(p),n=x=>parseFloat(x)||0;return{su:n(c.paddingTop),dx:n(c.paddingRight),giu:n(c.paddingBottom),sx:n(c.paddingLeft)};};
+window.cafBordi=BORDI;
+const ALTO=()=>{const b=BORDI();return window.innerHeight-b.su-b.giu;};
 const useFascia=(attiva,bg)=>useEffect(()=>{if(!attiva)return;const c={bg:bg,dark:true};FASCIA.pila.push(c);FASCIA.mostra();return()=>{FASCIA.pila=FASCIA.pila.filter(x=>x!==c);FASCIA.mostra();};},[attiva,bg]);
 function Soglia({via,entra}){
 useFascia(!via,TAV_BG);
@@ -1682,7 +1689,7 @@ return e("div",{ref:box,role:"button",tabIndex:0,"aria-label":en?"Enter the guid
  e("div",{"aria-hidden":true,style:{position:"absolute",inset:0,overflow:"hidden"}},
   TAVOLE.map((T_,k)=>e("img",{key:T_.f,ref:x=>{imgs.current[k]=x;},alt:"",draggable:false,decoding:"async",style:img}))),
  e("div",{"aria-hidden":true,style:{position:"absolute",inset:0,zIndex:900,pointerEvents:"none",background:"radial-gradient(ellipse at center, rgba(11,11,10,0) 38%, rgba(11,11,10,.72) 100%), linear-gradient(to bottom, rgba(11,11,10,.35) 0%, rgba(11,11,10,0) 22%, rgba(11,11,10,0) 60%, rgba(11,11,10,.78) 100%)"}}),
- e("div",{style:{position:"absolute",left:0,right:0,top:"50%",transform:"translateY(-50%)",zIndex:1000,textAlign:"center",padding:"0 24px",color:chiaro,textShadow:ombra,animation:"sogliaSu 2s .3s ease both"}},
+ e("div",{style:{position:"absolute",left:0,right:0,top:"min(50%,calc(100% - 215px))",transform:"translateY(-50%)",zIndex:1000,textAlign:"center",padding:"0 24px",color:chiaro,textShadow:ombra,animation:"sogliaSu 2s .3s ease both"}},
   en?e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.1}},"A strange recipe book",e("br"),"for the use of the living",e("span",{style:{display:"block",fontSize:"0.72em",marginTop:"0.35em",animation:"sogliaSu 2.6s ease-out 3.4s both"}},"(and of the dead)"))
     :e("h1",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontWeight:400,fontSize:fT,lineHeight:1.1}},"Strano ricettario",e("br"),"a uso dei vivi",e("span",{style:{display:"block",fontSize:"0.72em",marginTop:"0.35em",animation:"sogliaSu 2.6s ease-out 3.4s both"}},"(e dei morti)"))),
  e("div",{style:{position:"absolute",left:0,right:0,bottom:"calc(env(safe-area-inset-bottom) + 50px)",zIndex:1000,textAlign:"center",padding:"0 28px",textShadow:ombra}},
@@ -1763,7 +1770,7 @@ function FioreRespiro({n,parole,en,anello=true,piccolo=false}){
 const cvR=useRef(null),prR=useRef(null);
 useEffect(()=>{const cv=cvR.current;if(!cv)return;const t0=performance.now();let raf=0;
 const dpr=Math.min(2,window.devicePixelRatio||1);
-const misura=()=>{const W=window.innerWidth,H=window.innerHeight,bs=W>=560&&H<520&&W>H;const S=bs?Math.floor(piccolo?H*0.3:Math.min(H*0.58,W*0.36)):piccolo?Math.floor(Math.min(window.innerWidth*0.5,window.innerHeight*0.19,200)):Math.floor(Math.min(window.innerWidth*0.86,window.innerHeight*(H<700?0.42:0.48),520));cv.width=cv.height=Math.round(S*dpr);cv.style.width=cv.style.height=S+"px";};
+const misura=()=>{const W=window.innerWidth,H=ALTO(),bs=W>=560&&H<520&&W>H;const S=bs?Math.floor(piccolo?H*0.3:Math.min(H*0.58,W*0.36)):piccolo?Math.floor(Math.min(window.innerWidth*0.5,H*0.19,200)):Math.floor(Math.min(window.innerWidth*0.86,H*(H<700?0.42:0.48),520));cv.width=cv.height=Math.round(S*dpr);cv.style.width=cv.style.height=S+"px";};
 misura();window.addEventListener("resize",misura);
 const D=n*RESPIRO_S;
 const amp=t=>{if(t<0||t>=D)return 0;const c=t%RESPIRO_S;return c<5?(1-Math.cos(Math.PI*c/5))/2:(1+Math.cos(Math.PI*(c-5)/5))/2;};
@@ -1782,7 +1789,7 @@ function Benvenuto({lang,chiudi,leggi}){
 const en=lang==="en";const[i,setI]=useState(0);const N=SCHEDE.length;const sc=SCHEDE[i];
 const pulsante={padding:"14px 22px",borderRadius:12,border:"none",background:T.fill,color:T.onFill,fontSize:17,fontWeight:700,cursor:"pointer",fontFamily:"inherit"};
 return e("div",{"data-schede":"1",role:"dialog","aria-modal":"true",style:{position:"fixed",inset:0,zIndex:9000,background:"rgba(0,0,0,0.55)",display:"flex",alignItems:"flex-end",justifyContent:"center"},onClick:chiudi},
-e("div",{onClick:ev=>ev.stopPropagation(),style:{width:"100%",maxWidth:560,background:T.bg,color:T.text,borderRadius:"20px 20px 0 0",padding:"26px 24px calc(22px + env(safe-area-inset-bottom))",boxSizing:"border-box",boxShadow:"0 -10px 40px rgba(0,0,0,0.35)",maxHeight:"100dvh",overflowY:"auto"}},
+e("div",{onClick:ev=>ev.stopPropagation(),style:{width:"100%",maxWidth:560,background:T.bg,color:T.text,borderRadius:"20px 20px 0 0",padding:"26px 24px calc(22px + env(safe-area-inset-bottom))",boxSizing:"border-box",boxShadow:"0 -10px 40px rgba(0,0,0,0.35)",maxHeight:"calc(100dvh - env(safe-area-inset-top) - 8px)",overflowY:"auto"}},
 e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}},
 e("div",{style:{display:"flex",gap:7}},SCHEDE.map((x,k)=>e("span",{key:k,style:{width:k===i?22:7,height:7,borderRadius:4,background:k===i?T.accent:T.border,transition:"width .25s"}}))),
 e("button",{onClick:chiudi,"aria-label":en?"Close":"Chiudi","data-schede-chiudi":"1",style:{width:44,height:44,border:"none",background:"none",color:T.textSec,fontSize:26,cursor:"pointer",lineHeight:1}},"\u00D7")),
@@ -1821,7 +1828,7 @@ id=requestAnimationFrame(giro);return()=>cancelAnimationFrame(id);},[run,i,scuro
 const vai=k=>{if(k>=0&&k<N&&k!==i)setI(k);};
 const tocca=()=>{if(run)setRun(false);else{if(st.current.acc>=d*2)st.current.acc=0;setFine(false);setRun(true);}};
 useEffect(()=>{const k=ev=>{if(ev.key==="ArrowRight")vai(i+1);else if(ev.key==="ArrowLeft")vai(i-1);else if(ev.key==="Escape")onEsci();};window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);},[i]);
-const largo=window.innerWidth>window.innerHeight&&window.innerWidth>=560;const basso=window.innerHeight<520;
+const largo=window.innerWidth>window.innerHeight&&window.innerWidth>=560;const basso=ALTO()<520;
 const btn={minWidth:52,minHeight:52,border:"none",background:"none",color:T.text,cursor:"pointer",fontFamily:"inherit",fontSize:18,fontWeight:600,padding:"0 10px",display:"flex",alignItems:"center",justifyContent:"center"};
 const fr=(p)=>e("svg",{width:30,height:30,viewBox:"0 0 30 30",fill:"none",stroke:"currentColor",strokeWidth:3,"aria-hidden":true},e("path",{d:p}));
 const ultimo=i===N-1;
@@ -1936,7 +1943,7 @@ const indietro=()=>{if(buio){setBuio(0);return;}if(i<=-2)onEsci();else setI(i-1)
 const rientra=()=>{if(Date.now()-dal.current<700)return;setBuio(0);setI(i+1);};
 useEffect(()=>{if(!buio)return;const t=setTimeout(()=>setScritta(false),2600);return()=>clearTimeout(t);},[buio]);
 useEffect(()=>{const k=ev=>{if(ev.key==="Escape")onEsci();else if(buio){if(ev.key==="ArrowRight")rientra();}else if(ev.key==="ArrowRight"&&i<N-1)avanti();else if(ev.key==="ArrowLeft"&&i>-2)indietro();};window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);});
-const largo=window.innerWidth>window.innerHeight&&window.innerWidth>=560;const basso=window.innerHeight<520;const stretto=window.innerHeight<620&&!largo;
+const largo=window.innerWidth>window.innerHeight&&window.innerWidth>=560;const basso=ALTO()<520;const stretto=ALTO()<620&&!largo;
 const lit="'Literata',Georgia,serif";
 const due=(a,b,v,f,nome)=>e("div",{role:"group","data-due":nome,style:{display:"flex",gap:8,marginTop:12}},[a,b].map((x,j)=>e("button",{key:j,onClick:()=>f(j),"aria-pressed":v===j,style:{flex:1,minHeight:46,borderRadius:12,border:"1.5px solid "+(v===j?C.f:C.l),background:v===j?C.f:"transparent",color:v===j?C.bg:C.f,fontSize:17,fontWeight:600,fontFamily:"inherit",cursor:"pointer",padding:"0 10px"}},x)));
 const h={fontFamily:lit,fontWeight:500,fontSize:largo&&!basso?34:stretto?24:27,lineHeight:1.16,margin:"4px 0 6px",textWrap:"balance"};const par={fontSize:largo&&!basso?21:stretto?17:19,lineHeight:1.42,margin:0,color:C.g,textWrap:"pretty"};
@@ -1961,7 +1968,7 @@ useEffect(()=>{try{document.documentElement.lang=lang==="en"?"en":"it";}catch(x)
 var toggleLang=function(){var nl=lang==="it"?"en":"it";setLang(nl);try{localStorage.setItem("cafausica-lang",nl);}catch(e){}};
 var VEN=lang==="en"?VENTURA_EN:VENTURA;
 const[view,setView]=useState("home");
-const vpw=()=>({w:document.documentElement.clientWidth||window.innerWidth,h:document.documentElement.clientHeight||window.innerHeight});
+const vpw=()=>{const b=BORDI();return{w:(document.documentElement.clientWidth||window.innerWidth)-b.sx-b.dx,h:(document.documentElement.clientHeight||window.innerHeight)-b.su-b.giu};};
 const[wsz,setWsz]=useState(vpw);
 useEffect(()=>{const on=()=>setWsz(vpw());window.addEventListener("resize",on);window.addEventListener("orientationchange",on);return()=>{window.removeEventListener("resize",on);window.removeEventListener("orientationchange",on);};},[]);
 // schermi larghi: iPad, iPhone Duo aperto, computer. Due colonne per ricetta e brew.
@@ -2193,7 +2200,12 @@ window.cafVoceStato=s=>{if(s==="puo")setOrecPuo(true);else if(s==="si"){setOrecO
 setOrecPuo(false);if(NATIVE)NB({t:"earInfo",lang:LV});else setOrecPuo(true);return()=>{window.cafVoce=null;window.cafVoceStato=null;};},[LV]);
 const orecVivo=orecPuo&&orecOn&&view==="brew"&&!done;
 useEffect(()=>{if(!orecVivo)return;const P=PAROLE_VOCE[LV];if(!NATIVE){const via=voceWeb(P);return()=>{setOrecOk(false);via();};}NB({t:"ear",on:true,lang:P.l,stop:P.stop,go:P.go});return()=>{setOrecOk(false);NB({t:"ear",on:false});};},[orecVivo,LV]);
-const orecTocca=()=>{const v=!orecOn;if(v&&!NATIVE){let letto=null;try{letto=localStorage.getItem("caf-voce-letto");}catch(x){}if(!letto&&orecMsg!=="web"){setOrecMsg("web");return;}try{localStorage.setItem("caf-voce-letto","1");}catch(x){}}setOrecMsg("");setOrecOn(v);try{v?localStorage.setItem("caf-voce","1"):localStorage.removeItem("caf-voce");}catch(x){}};
+// il fumetto: a microfono spento invita, solo nelle prime tre preparazioni; a microfono acceso ricorda le due parole a ogni inizio
+const[orecFum,setOrecFum]=useState("");
+useEffect(()=>{if(view!=="brew"||done||!orecPuo){setOrecFum("");return;}if(orecOn){if(!orecOk){setOrecFum("");return;}setOrecFum("parole");}else{let n=0;try{n=+(localStorage.getItem("caf-voce-invito")||0);if(n<3)localStorage.setItem("caf-voce-invito",n+1);}catch(x){}if(n>=3){setOrecFum("");return;}setOrecFum("invito");}
+const t=setTimeout(()=>setOrecFum(""),6000);return()=>clearTimeout(t);},[view,done,orecPuo,orecOn,orecOk]);
+const orecPar=PAROLE_VOCE[LV].di,orecSolo=view==="brew"&&(()=>{const g=gS();return !run||!!g&&(g.steps[cs]||{}).duration===0?orecPar[1]:orecPar[0];})();
+const orecTocca=()=>{const v=!orecOn;if(v&&!NATIVE){let letto=null;try{letto=localStorage.getItem("caf-voce-letto");}catch(x){}if(!letto&&orecMsg!=="web"){setOrecMsg("web");return;}try{localStorage.setItem("caf-voce-letto","1");}catch(x){}}setOrecMsg("");setOrecOn(v);try{v?(localStorage.setItem("caf-voce","1"),localStorage.setItem("caf-voce-invito","3")):localStorage.removeItem("caf-voce");}catch(x){}};
 // FACCIA IN GIÙ: girare il telefono è il comando. Giù la ricetta procede, su si ferma.
 // Nei passi senza tempo: sollevarlo e rimetterlo giù porta al passo successivo.
 giuCtx.current={cs:cs,gS:gS,skip:skip,lang:lang,selR:selR,done:done};
@@ -2238,7 +2250,7 @@ fd.append("entry.18779385",method);
 fd.append("entry.1380311466",dt);;fetch("https://docs.google.com/forms/d/e/1FAIpQLSdh4DEtt91jx58G6KHDF5J28AHxrTNOvPd-jZpeLLtjKHhJkA/formResponse",{method:"POST",body:fd,mode:"no-cors"}).catch(function(){});}catch(ex){}try{var cv=document.createElement("canvas");cv.width=1080;cv.height=1080;var cx=cv.getContext("2d");cx.fillStyle="#E4E3E0";cx.fillRect(0,0,1080,1080);cx.fillStyle="#2F6866";cx.fillRect(0,0,1080,3);cx.fillRect(0,1077,1080,3);cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#2A1C16";cx.font="italic 42px Literata,Georgia,serif";var words=frase.split(" ");var lines=[];var ln="";for(var wi=0;wi<words.length;wi++){var test=ln+(ln?" ":"")+words[wi];if(cx.measureText(test).width>800){lines.push(ln);ln=words[wi];}else ln=test;}if(ln)lines.push(ln);var ly=540-(lines.length-1)*30;for(var li=0;li<lines.length;li++)cx.fillText(lines[li],540,ly+li*60);cx.fillStyle="#5C514B";cx.font="16px 'Atkinson Next',sans-serif";cx.fillText("\u2014 the cafausica brew guide",540,960);cx.font="14px 'Atkinson Next',sans-serif";cx.fillStyle="#5C514BAA";cx.fillText(appUrl,540,990);cv.toBlob(function(blob){if(navigator.share&&navigator.canShare){try{var f2=new File([blob],"il-sorso.png",{type:"image/png"});if(navigator.canShare({files:[f2]})){navigator.share({text:shareTxt,files:[f2]}).catch(function(){});return;}}catch(ex2){}}if(navigator.share){navigator.share({text:shareTxt}).catch(function(){});}else{var a2=document.createElement("a");a2.href=URL.createObjectURL(blob);a2.download="il-sorso.png";a2.click();}},"image/png");}catch(ex){if(navigator.share)navigator.share({text:shareTxt}).catch(function(){});else prompt("copia:",shareTxt);}};
 
 const S={
-pg:{minHeight:"100dvh",background:T.bg,color:T.text,fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",maxWidth:720,margin:"0 auto",padding:"0 env(safe-area-inset-right) 0 env(safe-area-inset-left)"},
+pg:{minHeight:"100dvh",background:T.bg,color:T.text,fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",maxWidth:"calc(720px + env(safe-area-inset-right) + env(safe-area-inset-left))",margin:"0 auto",boxSizing:"border-box",padding:"env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"},
 hd:{padding:"16px 20px",display:"flex",alignItems:"center",gap:"12px",borderBottom:"none"},
 ht:{fontSize:TF.lg(),fontWeight:700,fontFamily:"'Atkinson Next',system-ui,-apple-system,sans-serif",lineHeight:1.2},
 cd:{background:T.surface,borderRadius:12,padding:20,marginBottom:12,border:"1px solid "+T.border,boxShadow:"0 1px 3px rgba(0,0,0,0.08)",cursor:"pointer",overflow:"hidden"},
@@ -2248,7 +2260,7 @@ ib:{width:44,height:44,borderRadius:22,border:"none",background:T.accent+"1A",co
 ibBack:{width:44,height:44,borderRadius:22,border:"1.5px solid "+T.border,background:T.surface,color:T.accent,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0},
 ibSm:{width:48,height:48,borderRadius:14,border:"2px solid "+T.accentLight,background:T.surface,color:T.accentLight,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}
 };
-S.pgW={...S.pg,maxWidth:wide?1180:720};
+S.pgW={...S.pg,maxWidth:"calc("+(wide?1180:720)+"px + env(safe-area-inset-right) + env(safe-area-inset-left))"};
 
 const ICS=84;
 const ICON_IMG={v60:1,switch:1,origami:1,aeropress:1,chemex:1,frenchpress:1,cuccumella:1,moka:1,ibrik:1,jebena:1,coldbrew:1,afa:1,gina:1,rituali:1};
@@ -2400,8 +2412,8 @@ const conserva=()=>{const w=asParola.trim();if(w){const d=new Date();sH([{id:Dat
 const frase={fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(24px,6.4vw,34px)",lineHeight:1.45,color:chiaro,textAlign:"center",maxWidth:560,margin:"0 auto",padding:"0 28px",transition:"opacity 1.6s ease"};
 const btn={padding:"14px 28px",borderRadius:30,border:"1px solid "+grigio,background:"none",color:chiaro,fontSize:17,fontFamily:"inherit",cursor:"pointer"};
 return e("div",{"data-assaggio":"1",onClick:avanti,style:{position:"fixed",inset:0,background:nero,color:chiaro,display:"flex",flexDirection:"column",justifyContent:"center",zIndex:40,userSelect:"none",WebkitUserSelect:"none"}},
-e("button",{onClick:ev=>{ev.stopPropagation();esci();},"aria-label":en?"Close":"Chiudi","data-back":"1",style:{position:"absolute",top:"calc(14px + env(safe-area-inset-top))",left:14,width:44,height:44,border:"none",background:"none",color:grigio,fontSize:28,cursor:"pointer"}},"\u00D7"),
-asI<0?e("div",{style:{textAlign:"center",padding:basso?"16px 28px 16px 60px":"calc(52px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom))",maxHeight:"100%",overflowY:"auto",boxSizing:"border-box",...(basso?{display:"flex",alignItems:"center",justifyContent:"center",gap:32,width:"100%",maxWidth:860,margin:"0 auto"}:{})}},
+e("button",{onClick:ev=>{ev.stopPropagation();esci();},"aria-label":en?"Close":"Chiudi","data-back":"1",style:{position:"absolute",top:"calc(14px + env(safe-area-inset-top))",left:"calc(14px + env(safe-area-inset-left))",width:44,height:44,border:"none",background:"none",color:grigio,fontSize:28,cursor:"pointer"}},"\u00D7"),
+asI<0?e("div",{style:{textAlign:"center",padding:basso?"16px calc(28px + env(safe-area-inset-right)) 16px calc(60px + env(safe-area-inset-left))":"calc(52px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom))",maxHeight:"100%",overflowY:"auto",boxSizing:"border-box",...(basso?{display:"flex",alignItems:"center",justifyContent:"center",gap:32,width:"100%",maxWidth:860,margin:"0 auto"}:{})}},
 e("div",{style:basso?{flex:"0 0 auto"}:{}},
 e("div",{style:{display:"flex",justifyContent:"center",marginBottom:4}},e(FioreRespiro,{n:100000,parole:false,en:en,anello:false,piccolo:true})),
 e("div",{style:{marginBottom:"min(3vh,22px)"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:basso?27:"clamp(26px,7vw,38px)",letterSpacing:"0.16em"}},en?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:17,color:grigio,marginTop:6}},en?"(with coffee)":"(con il caffè)"))),
@@ -2410,7 +2422,7 @@ e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:18,lineHeight:1.5
 e("div",{style:{fontSize:15,lineHeight:1.5,color:grigio,maxWidth:420,margin:"0 auto min(3.5vh,26px)"}},en?"Whole beans, your grinder and brewer, a quarter of an hour. Volume up.":"Chicchi interi, macinino, il tuo metodo, un quarto d'ora. Volume alto."),
 e("button",{"data-comincia":"1",onClick:ev=>{ev.stopPropagation();try{audioUnlock();suonoCarica();}catch(x){}setAsParola("");setAsI(0);},style:btn},en?"Begin":"Comincia"),
 e("div",{style:{fontSize:15,lineHeight:1.45,color:grigio,maxWidth:420,margin:"min(3.5vh,26px) auto 0",opacity:0.85}},en?"If slow breathing makes you dizzy, go back to your natural breath. From Jon Kabat-Zinn's raisin exercise.":"Se il respiro lento ti dà un capogiro, torna a quello naturale. Dall'esercizio dell'uvetta di Jon Kabat-Zinn.")))
-:f&&f.k==="respiro"?e("div",{key:asI,style:basso?{display:"flex",flexDirection:"row",alignItems:"center",width:"100%",maxWidth:940,margin:"0 auto",boxSizing:"border-box",padding:"0 20px 0 52px"}:{display:"flex",flexDirection:"column",alignItems:"center",gap:"min(4vh,28px)",paddingBottom:wsz.h<700?72:0}},
+:f&&f.k==="respiro"?e("div",{key:asI,style:basso?{display:"flex",flexDirection:"row",alignItems:"center",width:"100%",maxWidth:940,margin:"0 auto",boxSizing:"border-box",padding:"0 calc(20px + env(safe-area-inset-right)) 0 calc(52px + env(safe-area-inset-left))"}:{display:"flex",flexDirection:"column",alignItems:"center",gap:"min(4vh,28px)",paddingBottom:wsz.h<700?72:0}},
 e("div",{style:{...frase,fontSize:basso?21:"clamp(19px,5vw,27px)",opacity:asTesto?1:0.6,...(basso?{flex:"1 1 0",minWidth:0,padding:"0 12px 40px"}:{})}},en?f.en:f.it),
 e(FioreRespiro,{n:f.n,parole:!!f.parole,en:en}))
 :f&&f.k!=="parola"?e("div",{key:asI,style:{...frase,opacity:asTesto?1:0.6}},en?f.en:f.it)
@@ -2512,7 +2524,7 @@ const testa=intro?e("div",{"data-intro":"1",style:{padding:wide?"16px 2px 0":"16
 return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},(recs.length+(conMorti?1:0))+(recs.length===1&&!conMorti?(en?" recipe":" ricetta"):(en?" recipes":" ricette")))),
 wide?e("div",{style:{display:"grid",gridTemplateColumns:"minmax(0,5fr) minmax(0,6fr)",columnGap:28,alignItems:"start",padding:"8px 24px 0"}},
-e("div",{style:{position:"sticky",top:76}},quadro,testa),lista)
+e("div",{style:{position:"sticky",top:"calc(76px + env(safe-area-inset-top))"}},quadro,testa),lista)
 :e("div",null,quadro,testa,lista));}
 
 // RECIPE
@@ -2583,8 +2595,8 @@ const sc=gS();if(!sc)return null;const pIT=passiIT(sc);const rito=!!sc.rito;cons
 let cW=0;for(let i=0;i<=cs;i++)cW=Math.round((cW+sc.steps[i].waterAdd)*10)/10;
 
 if(done)return e("div",{style:{...S.pg,background:T.bg,color:T.text}},
-showVentura&&e("div",{"data-ventura-fine":"1",role:"dialog","aria-modal":"true","aria-label":(en?"Messages of chance":"Messaggi di ventura"),style:{position:"fixed",inset:0,zIndex:70,background:T.bg,overflowY:"auto"}},e(VenturaView,{tazza:true,dark:dm==="dark",onBack:()=>setShowVentura(false),onHome:()=>{setShowVentura(false);home();},ven:VEN,lang:lang})),
-e("div",{"data-fine":"1",style:{minHeight:"100dvh",background:T.bg,color:T.text,display:"flex",flexDirection:"column",overflowY:"auto",alignItems:"center"}},
+showVentura&&e("div",{"data-ventura-fine":"1",className:"caf-velo",role:"dialog","aria-modal":"true","aria-label":(en?"Messages of chance":"Messaggi di ventura"),style:{position:"fixed",inset:0,zIndex:70,background:T.bg,overflowY:"auto"}},e(VenturaView,{tazza:true,dark:dm==="dark",onBack:()=>setShowVentura(false),onHome:()=>{setShowVentura(false);home();},ven:VEN,lang:lang})),
+e("div",{"data-fine":"1",style:{minHeight:"calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))",background:T.bg,color:T.text,display:"flex",flexDirection:"column",overflowY:"auto",alignItems:"center"}},
 e("div",{style:{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"24px 20px 8px",width:"100%",boxSizing:"border-box"}},
 e(CupDone,{dark:dm==="dark"})
 ),
@@ -2603,7 +2615,7 @@ e("div",{style:{fontSize:15,color:T.textDim,textAlign:"center",lineHeight:1.5,ma
 ));
 
 
-return e("div",{style:{...S.pgW,display:"flex",flexDirection:"column",height:"100dvh"}},
+return e("div",{style:{...S.pgW,display:"flex",flexDirection:"column",height:"100dvh",paddingBottom:0}},
 e("div",{style:{...S.hd,justifyContent:"space-between",...(basso?{padding:"8px 18px"}:{})}},
 e("button",{onClick:()=>{if(giu)giuEsci();setRun(false);setView("recipe");wakeLockOff();},"aria-label":(lang==="en"?"Stop and go back":"Interrompi e torna alla ricetta"),style:{...S.ibBack,background:T.red+"18"}},ICO.x(24,T.red)),
 e("span",{style:{fontSize:17,fontWeight:600,color:T.textSec,flex:1,textAlign:"center",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},rName(sc,lang)),
@@ -2634,18 +2646,19 @@ d?ICO.check(14,T.onGreen):e("span",{style:{fontSize:16,fontWeight:700,color:a?T.
 e("div",{style:{fontSize:wide?19:18,color:a?T.text:T.textSec,lineHeight:1.4,paddingTop:1}},(liv>=2&&!vedi&&i>cs)?"· · ·":(()=>{var _t=orari(scaleText(lang==="en"&&selR?enStep(selR,i):pIT[i],sc.mult),sc,i);return(!wide&&_t.length>65)?_t.substring(0,62)+"...":_t;})()),
 );})),
 ),
-orecVivo&&orecOk&&e("div",{"data-voce-riga":"1",role:"status",style:{padding:basso?"4px 18px 0":"9px 18px 0",textAlign:"center",fontSize:16,color:T.textSec,background:T.bg}},(lang==="en"?"Say ":"Di’ "),e("b",{style:{color:T.text}},"«"+PAROLE_VOCE[LV].di[0]+"»"),(lang==="en"?" or ":" o "),e("b",{style:{color:T.text}},"«"+PAROLE_VOCE[LV].di[1]+"»")),
-orecMsg&&e("div",{"data-voce-msg":"1",role:"alert",onClick:()=>setOrecMsg(""),style:{position:"fixed",left:16,right:16,bottom:96,zIndex:40,padding:"12px 16px",borderRadius:12,background:T.surfaceHi,border:"1px solid "+T.border,color:T.text,fontSize:16,lineHeight:1.45,textAlign:"center"}},orecMsg==="web"?(en?"On the web, voice is a trial: your browser does the listening, and may use Apple or Google servers. In the iPhone app everything stays on the phone. Tap the microphone again to turn it on.":"Sul web la voce è in prova: ad ascoltare è il browser, che può usare i server di Apple o Google. Nell'app per iPhone resta tutto sul telefono. Tocca di nuovo il microfono per accenderla."):orecMsg==="muto"?(en?"The browser is not listening on this device. In the iPhone app the voice works on the phone itself.":"Su questo dispositivo il browser non ascolta. Nell'app per iPhone la voce funziona sul telefono stesso."):orecMsg==="permesso"?!NATIVE?(en?"To use your voice, allow the microphone for this site in your browser settings.":"Per usare la voce consenti il microfono a questo sito nelle impostazioni del browser."):(en?"To use your voice, allow Microphone and Speech Recognition in Settings, Cafausica.":"Per usare la voce consenti Microfono e Riconoscimento vocale in Impostazioni, Cafausica."):orecMsg==="dettatura"?(en?"This phone does not have the language yet: turn on Dictation in Settings, General, Keyboard, then try again.":"Sul telefono manca ancora la lingua: accendi Dettatura in Impostazioni, Generali, Tastiera, poi riprova."):(en?"The microphone is busy. Try again in a moment.":"Il microfono è occupato. Riprova fra un momento.")),
-e("div",{style:{padding:basso?"6px 18px calc(8px + env(safe-area-inset-bottom))":"10px 18px 24px",display:"flex",gap:8,background:T.bg,borderTop:"1px solid "+T.border}},
+orecVivo&&orecOk&&e("div",{"data-voce-riga":"1",style:{padding:basso?"4px 18px 0":"9px 18px 0",textAlign:"center",background:T.bg,visibility:orecFum?"hidden":"visible"}},e("span",{style:{display:"inline-block",padding:"4px 16px",borderRadius:999,background:T.fill,color:T.onFill,fontSize:17,lineHeight:1.4}},(lang==="en"?"Say ":"Di’ "),e("b",null,"«"+orecSolo+"»"))),
+orecMsg&&e("div",{"data-voce-msg":"1",role:"alert",onClick:()=>setOrecMsg(""),style:{position:"fixed",left:16,right:16,bottom:"calc(72px + max(24px,10px + env(safe-area-inset-bottom)))",zIndex:40,padding:"12px 16px",borderRadius:12,background:T.surfaceHi,border:"1px solid "+T.border,color:T.text,fontSize:16,lineHeight:1.45,textAlign:"center"}},orecMsg==="web"?(en?"On the web, voice is a trial: your browser does the listening, and may use Apple or Google servers. In the iPhone app everything stays on the phone. Tap the microphone again to turn it on.":"Sul web la voce è in prova: ad ascoltare è il browser, che può usare i server di Apple o Google. Nell'app per iPhone resta tutto sul telefono. Tocca di nuovo il microfono per accenderla."):orecMsg==="muto"?(en?"The browser is not listening on this device. In the iPhone app the voice works on the phone itself.":"Su questo dispositivo il browser non ascolta. Nell'app per iPhone la voce funziona sul telefono stesso."):orecMsg==="permesso"?!NATIVE?(en?"To use your voice, allow the microphone for this site in your browser settings.":"Per usare la voce consenti il microfono a questo sito nelle impostazioni del browser."):(en?"To use your voice, allow Microphone and Speech Recognition in Settings, Cafausica.":"Per usare la voce consenti Microfono e Riconoscimento vocale in Impostazioni, Cafausica."):orecMsg==="dettatura"?(en?"This phone does not have the language yet: turn on Dictation in Settings, General, Keyboard, then try again.":"Sul telefono manca ancora la lingua: accendi Dettatura in Impostazioni, Generali, Tastiera, poi riprova."):(en?"The microphone is busy. Try again in a moment.":"Il microfono è occupato. Riprova fra un momento.")),
+e("div",{style:{padding:basso?"6px 18px calc(8px + env(safe-area-inset-bottom))":"10px 18px max(24px,calc(10px + env(safe-area-inset-bottom)))",display:"flex",alignItems:"center",gap:8,background:T.bg,borderTop:"1px solid "+T.border}},
 cs>0&&e("button",{onClick:()=>{setCs(c=>Math.max(0,c-1));setSe(0);if(!sc.rito)beep(330,100);},style:{...S.ibSm,width:48,height:48,borderRadius:14}},ICO.back(18)),
 isDesc?e("button",{onClick:skip,style:{...S.bt(T.fill,T.onFill),flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:8}},ICO.skip(18,T.onFill),(lang==="en"?" Next":" Avanti")):e("button",{onClick:()=>setRun(!run),style:{...S.bt(run?T.surface:T.fill,run?T.text:T.onFill),flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:8,border:run?"1px solid "+T.border:"none"}},
 run?[ICO.pause(18,run?T.text:T.onFill),(lang==="en"?" Pause":" Pausa")]:[ICO.play(18,T.onFill),(lang==="en"?" Resume":" Riprendi")]),
 !isDesc&&e("button",{onClick:skip,"aria-label":(lang==="en"?"Next step":"Passo successivo"),style:{...S.ibSm,width:48,height:48,borderRadius:14}},ICO.skip(18,T.accentLight)),
-orecPuo&&e("button",{onClick:orecTocca,"data-voce":orecOn?"1":"0","aria-pressed":orecOn,"aria-label":en?"Voice commands":"Comandi a voce",style:{...S.ibSm,width:48,height:48,borderRadius:14,...(orecOn?{background:T.fill,borderColor:T.fill}:{})}},ICO.mic(21,orecOn?T.onFill:T.accentLight)),
+orecPuo&&e("div",{style:{position:"relative",flexShrink:0}},e("button",{onClick:orecTocca,"data-voce":orecOn?"1":"0","aria-pressed":orecOn,"aria-label":en?"Voice commands":"Comandi a voce",style:{...S.ibSm,width:48,height:48,borderRadius:14,...(orecOn?{background:T.fill,borderColor:T.fill}:{})}},ICO.mic(21,orecOn?T.onFill:T.accentLight)),
+orecFum&&!orecMsg&&e("div",{"data-voce-fumetto":orecFum,role:"status",onClick:()=>setOrecFum(""),style:{position:"absolute",right:-4,bottom:62,zIndex:39,width:"max-content",maxWidth:"min(270px,calc(100vw - 40px))",padding:"11px 15px",borderRadius:14,background:T.fill,color:T.onFill,fontSize:18,lineHeight:1.35,textAlign:"center",boxShadow:"0 6px 20px rgba(0,0,0,.28)"}},orecFum==="invito"?(lang==="en"?"Tap here, then say ":"Tocca qui, poi di’ "):(lang==="en"?"Say ":"Di’ "),e("b",null,"«"+orecPar[0]+"»"),lang==="en"?" or ":" o ",e("b",null,"«"+orecPar[1]+"»"),e("span",{"aria-hidden":true,style:{position:"absolute",right:20,bottom:-7,width:16,height:16,background:T.fill,transform:"rotate(45deg)",borderRadius:3}}))),
 GIU_ATTIVO&&!done&&e("button",{onClick:giuEntra,"aria-label":(en?"Face down":"Faccia in giù"),title:(en?"Face down":"Faccia in giù"),"data-giu":"1",style:{...S.ibSm,width:48,height:48,borderRadius:14}},ICO.giu(21,T.accent)),
 ),
-giuNo&&e("div",{style:{position:"fixed",left:16,right:16,bottom:96,zIndex:40,padding:"12px 16px",borderRadius:12,background:T.surfaceHi,border:"1px solid "+T.border,color:T.text,fontSize:15,lineHeight:1.45,textAlign:"center"},onClick:()=>setGiuNo(false)},giuNo==="sensore"?(en?"Face down needs a phone: this device cannot tell when it is turned over.":"Faccia in giù funziona su un telefono: questo dispositivo non sa quando è girato."):(en?"Face down needs the motion sensors: allow them when the phone asks.":"Faccia in giù usa i sensori di movimento: consentili quando il telefono lo chiede.")),
-giu&&!done&&e("div",{"data-giu-schermo":giuSu?"su":"giu",style:{position:"fixed",inset:0,zIndex:60,background:giuSu?T.bg:"#000",color:T.text,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"28px 26px",textAlign:"center",boxSizing:"border-box",overflowY:"auto"}},
+giuNo&&e("div",{style:{position:"fixed",left:16,right:16,bottom:"calc(72px + max(24px,10px + env(safe-area-inset-bottom)))",zIndex:40,padding:"12px 16px",borderRadius:12,background:T.surfaceHi,border:"1px solid "+T.border,color:T.text,fontSize:15,lineHeight:1.45,textAlign:"center"},onClick:()=>setGiuNo(false)},giuNo==="sensore"?(en?"Face down needs a phone: this device cannot tell when it is turned over.":"Faccia in giù funziona su un telefono: questo dispositivo non sa quando è girato."):(en?"Face down needs the motion sensors: allow them when the phone asks.":"Faccia in giù usa i sensori di movimento: consentili quando il telefono lo chiede.")),
+giu&&!done&&e("div",{"data-giu-schermo":giuSu?"su":"giu",style:{position:"fixed",inset:0,zIndex:60,background:giuSu?T.bg:"#000",color:T.text,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"calc(28px + env(safe-area-inset-top)) 26px calc(28px + env(safe-area-inset-bottom))",textAlign:"center",boxSizing:"border-box",overflowY:"auto"}},
 !giuSu?null:!giuR.current.avviato?e("div",{style:{maxWidth:420}},
 e("div",{style:{marginBottom:18,display:"flex",justifyContent:"center"}},ICO.giu(46,T.textSec)),
 e("div",{style:{fontSize:28,fontWeight:700,marginBottom:14}},en?"Face down":"Faccia in giù"),

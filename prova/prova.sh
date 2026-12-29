@@ -24,7 +24,7 @@ for m in $MIS; do
     C=$(xcrun simctl get_app_container "$U" $ID data); mkdir -p "$C/Documents"; cp /tmp/voci/*.wav "$C/Documents/"
   fi
   xcrun simctl launch "$U" $ID
-  T0=$(date +%s); for i in $(seq 1 12); do xcrun simctl io "$U" screenshot --type=jpeg "$D/avvio_$(printf %02d $i)_$(( $(date +%s) - T0 ))s.jpg" >/dev/null 2>&1; sleep 2; done
+  T0=$(date +%s); for i in $(seq 1 30); do xcrun simctl io "$U" screenshot --type=jpeg "$D/avvio_$(printf %02d $i)_$(( $(date +%s) - T0 ))s.jpg" >/dev/null 2>&1; sleep 2; done
   C=$(xcrun simctl get_app_container "$U" $ID data)
   for i in $(seq 1 230); do [ -f "$C/Documents/fine.txt" ] && break; sleep 3; done
   rm -f "$C"/Documents/*.wav; cp "$C"/Documents/*.* "$D"/; xcrun simctl io "$U" screenshot "$D/schermo.png"; cat "$D/misure.txt"

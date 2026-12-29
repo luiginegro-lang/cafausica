@@ -48,12 +48,16 @@ extension WebViewController {
         let corre = "[...document.querySelectorAll('button')].some(b=>/^\\s*Pausa/.test(b.textContent))?'corre':'fermo'"
         let riga = "(document.querySelector('[data-voce-riga]')||{innerText:'nessuna riga'}).innerText+' / '+(document.querySelector('[data-voce-msg]')||{innerText:'nessun messaggio'}).innerText"
         let passi: [(String, [String])] = [
-            ("01_home", []),
-            ("01b_home", ["'attesa'", "'attesa'", "'attesa'"]),
-            ("02_ingresso", [clic("[data-rivedi]"), "'attesa'", "'attesa'"]),
-            ("03_derlin", [clic("[data-metodo=aeropress]"), "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^Altre ricette/.test(x.innerText));if(b){b.click();return 'ok'}return 'manca altre'})()", clic("[data-scheda=wac2026]")]),
-            ("04_timer", [clic("[data-metodo=v60]"), clic("[data-scheda=hoffmann-1cup]"), inizia, "'attesa'", "'microfono '+document.querySelectorAll('[data-voce]').length"]),
-            ("05_timer_voce", [clic("[data-metodo=v60]"), clic("[data-scheda=hoffmann-1cup]"), inizia, "'attesa'", clic("[data-voce]"), "'attesa'", "'attesa'", "'attesa'", riga, "window.cafVoce&&window.cafVoce('stop'),'detto stop'", corre, "window.cafVoce&&window.cafVoce('vai'),'detto vai'", corre]),
+            ("00_vuoto", ["'attesa'"]),
+            ("01_home", ["'attesa'", "JSON.stringify(cafBordi())+' alto '+innerHeight"]),
+            ("02_ingresso", [clic("[data-rivedi]"), "'attesa'", "'attesa'", "'attesa'", "'attesa'", "'attesa'"]),
+            ("03_home_giu", ["(()=>{window.scrollTo(0,430);return 'ok'})()", "'attesa'"]),
+            ("04_ricetta_giu", [clic("[data-metodo=v60]"), clic("[data-scheda=hoffmann-1cup]"), "(()=>{window.scrollTo(0,330);return 'ok'})()", "'attesa'"]),
+            ("05_timer", [clic("[data-metodo=v60]"), clic("[data-scheda=hoffmann-1cup]"), inizia, "'attesa'"]),
+            ("06_contemplare", [clic("[data-metodo=__assaggio]"), "'attesa'"]),
+            ("07_mappa", [clic("[data-lu]"), "'attesa'", "'attesa'", "'attesa'", "'attesa'", "'attesa'", "'attesa'", "document.querySelector('[data-mappa] iframe').contentWindow.document.documentElement.style.cssText"]),
+            ("08_scena", [clic("[data-lu]"), "'attesa'", "'attesa'", "'attesa'", "'attesa'", "(()=>{const d=document.querySelector('[data-mappa] iframe').contentWindow.document;d.getElementById('apri').click();const b=[...d.querySelectorAll('#elenco li button')].find(x=>x.textContent==='New York');if(b){b.click();return 'ok'}return 'manca'})()", "'attesa'", "'attesa'", "'attesa'", "'attesa'", "'attesa'", "'attesa'"]),
+            ("09_morti", [clic("[data-metodo=__riti]"), clic("[data-morti]"), "'attesa'"]),
         ]
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 4_000_000_000)
@@ -72,7 +76,6 @@ extension WebViewController {
             scrivi("dopo lo spegnimento audio=\(AVAudioSession.sharedInstance().category.rawValue)")
             _ = wv.load(URLRequest(url: URL(string: "cafausica://localhost/index.html")!))
             try? await Task.sleep(nanoseconds: 2_000_000_000)
-            await Orecchio().provaVoci(docs, scrivi)
             try? "fine".write(to: docs.appendingPathComponent("fine.txt"), atomically: true, encoding: .utf8)
         }
     }
