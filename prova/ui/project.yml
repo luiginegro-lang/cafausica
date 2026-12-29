@@ -1,0 +1,13 @@
+name: ProvaUI
+options: {bundleIdPrefix: it.prova}
+targets:
+  ProvaUI:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.2"
+    sources: [Dito.swift]
+    settings: {GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO, SWIFT_VERSION: "5.0"}
+schemes:
+  ProvaUI:
+    build: {targets: {ProvaUI: all}}
+    test: {targets: [ProvaUI]}
