@@ -1,7 +1,7 @@
 
 // Solo per la prova: voci sintetiche date in pasto allo stesso ascolto dell'app, al posto del microfono.
 extension Orecchio {
-    @MainActor func provaVoci(_ docs: URL, _ log: (String) -> Void) async {
+    @MainActor func provaVoci(_ docs: URL, _ log: @escaping (String) -> Void) async {
         for l in ["it", "en", "zh"] {
             let r = SFSpeechRecognizer(locale: Orecchio.locale(per: l))
             log("lingua \(l): \(r?.locale.identifier ?? "manca") pronta=\(r?.isAvailable ?? false) sul telefono=\(r?.supportsOnDeviceRecognition ?? false)")

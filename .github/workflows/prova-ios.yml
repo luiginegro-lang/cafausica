@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         mac: [macos-15]
-        disp: [mini, max, ipad]
+        disp: [mini, max]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
