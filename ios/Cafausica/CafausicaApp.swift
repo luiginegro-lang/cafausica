@@ -998,8 +998,8 @@ final class Orecchio: NSObject {
     }
 
     static func puo(lingua: String) -> Bool {
-        guard let r = SFSpeechRecognizer(locale: locale(per: lingua)) else { return false }
-        return r.supportsOnDeviceRecognition
+        // il microfono si vede sempre: se al telefono manca ancora la lingua, lo si dice quando lo si tocca
+        SFSpeechRecognizer(locale: locale(per: lingua)) != nil
     }
 
     // Vale solo una frase cortissima (al massimo tre parole): chi chiacchiera in cucina non comanda il timer.
@@ -1030,7 +1030,7 @@ final class Orecchio: NSObject {
         richiesto += 1
         let mia = richiesto
         guard let r = SFSpeechRecognizer(locale: Orecchio.locale(per: lingua)), r.supportsOnDeviceRecognition else {
-            onStato?("no")
+            onStato?("dettatura")
             return
         }
         SFSpeechRecognizer.requestAuthorization { stato in

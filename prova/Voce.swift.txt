@@ -12,7 +12,7 @@ extension Orecchio {
         let file = ((try? FileManager.default.contentsOfDirectory(atPath: docs.path)) ?? []).filter { $0.hasSuffix(".wav") }.sorted()
         for f in file {
             let pezzi = f.dropLast(4).components(separatedBy: "__")   // lingua__voce__atteso__frase
-            guard pezzi.count == 4, let r = SFSpeechRecognizer(locale: Orecchio.locale(per: pezzi[0])), r.supportsOnDeviceRecognition else { log("salto \(f)"); continue }
+            guard pezzi.count == 4, let r = SFSpeechRecognizer(locale: Orecchio.locale(per: pezzi[0]))  else { log("salto \(f)"); continue }
             guard let a = try? AVAudioFile(forReading: docs.appendingPathComponent(f)) else { log("illeggibile \(f)"); continue }
             fermo = pezzi[0] == "it" ? ["stop", "stoppa", "fermo", "ferma", "fermati", "pausa"] : pezzi[0] == "en" ? ["stop", "pause"] : ["暫停", "暂停", "停"]
             vai = pezzi[0] == "it" ? ["vai", "riprendi", "riparti"] : pezzi[0] == "en" ? ["continue", "go", "resume"] : ["繼續", "继续"]
@@ -49,7 +49,7 @@ extension WebViewController {
         let passi: [(String, [String])] = [
             ("01_home", []),
             ("02_ingresso", [clic("[data-rivedi]"), "'attesa'", "'attesa'"]),
-            ("03_derlin", [clic("[data-metodo=aeropress]"), clic("[data-scheda=wac2026]")]),
+            ("03_derlin", [clic("[data-metodo=aeropress]"), "(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^Altre ricette/.test(x.innerText));if(b){b.click();return 'ok'}return 'manca altre'})()", clic("[data-scheda=wac2026]")]),
             ("04_timer", [clic("[data-metodo=v60]"), clic("[data-scheda=hoffmann-1cup]"), inizia, "'attesa'", "'microfono '+document.querySelectorAll('[data-voce]').length"]),
             ("05_timer_voce", [clic("[data-metodo=v60]"), clic("[data-scheda=hoffmann-1cup]"), inizia, "'attesa'", clic("[data-voce]"), "'attesa'", "'attesa'", "'attesa'", riga, "window.cafVoce&&window.cafVoce('stop'),'detto stop'", corre, "window.cafVoce&&window.cafVoce('vai'),'detto vai'", corre]),
         ]
