@@ -8,6 +8,7 @@ import PhotosUI
 import Vision
 import ActivityKit
 import CoreLocation
+import Speech
 
 // The Cafausica Brew Guide — contenitore iOS.
 // L'app web completa sta nella cartella "web" dentro l'app e funziona anche senza rete.
@@ -330,11 +331,37 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             share(text: (body["text"] as? String) ?? "", file: body["file"] as? [String: Any])
         case "where":
             leggiPosizione(chiedi: (body["ask"] as? Bool) ?? false)
+        case "earInfo":
+            let lingua = (body["lang"] as? String) ?? "it"
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let puo = Orecchio.puo(lingua: lingua)
+                DispatchQueue.main.async { self?.diVoce("cafVoceStato", puo ? "puo" : "no") }
+            }
+        case "ear":
+            if (body["on"] as? Bool) == true {
+                orecchio.onComando = { [weak self] c in self?.diVoce("cafVoce", c) }
+                orecchio.onStato = { [weak self] s in
+                    if s == "si" { self?.audioReady = true }
+                    self?.diVoce("cafVoceStato", s)
+                }
+                orecchio.accendi(lingua: (body["lang"] as? String) ?? "it",
+                                 fermo: body["stop"] as? [String] ?? [],
+                                 vai: body["go"] as? [String] ?? [])
+            } else {
+                orecchio.spegni()
+            }
         case "scanLabel":
             startLabelScan(lang: (body["lang"] as? String) ?? "it")
         default:
             break
         }
+    }
+
+    // MARK: la voce
+    private lazy var orecchio = Orecchio()
+
+    private func diVoce(_ funzione: String, _ valore: String) {
+        webView.evaluateJavaScript("window.\(funzione) && window.\(funzione)('\(valore)');", completionHandler: nil)
     }
 
     // MARK: i luoghi
@@ -913,4 +940,252 @@ final class BrewLiveActivity {
         pendingEnd = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
     }
+}
+
+// MARK: - la voce nel timer
+// Due comandi soltanto: fermare e ripartire. Il riconoscimento avviene sul telefono (requiresOnDeviceRecognition):
+// nessun audio viene registrato, salvato o inviato. È acceso solo durante una preparazione, se chi usa l'app lo ha chiesto.
+
+final class Orecchio: NSObject {
+    var onComando: ((String) -> Void)?
+    var onStato: ((String) -> Void)?
+
+    // l'audio arriva su un filo suo: la richiesta in corso sta dietro un lucchetto
+    private final class Ponte {
+        private let lucchetto = NSLock()
+        private var richiesta: SFSpeechAudioBufferRecognitionRequest?
+        func metti(_ nuova: SFSpeechAudioBufferRecognitionRequest?) {
+            lucchetto.lock(); let vecchia = richiesta; richiesta = nuova; lucchetto.unlock()
+            vecchia?.endAudio()
+        }
+        func aggiungi(_ buffer: AVAudioPCMBuffer) {
+            lucchetto.lock(); richiesta?.append(buffer); lucchetto.unlock()
+        }
+    }
+
+    private let ponte = Ponte()
+    private var motore: AVAudioEngine?
+    private var riconoscitore: SFSpeechRecognizer?
+    private var compito: SFSpeechRecognitionTask?
+    private var fermo: [String] = []
+    private var vai: [String] = []
+    private(set) var attivo = false
+    private var richiesto = 0   // chi esce dal timer mentre il telefono chiede il permesso non deve ritrovarsi il microfono acceso
+    private var giro = 0
+    private var iniziato = Date()
+    private var inciampi = 0
+    private var ultimoTesto = ""
+    private var attesa: DispatchWorkItem?
+    private var ricambio: DispatchWorkItem?
+
+    override init() {
+        super.init()
+        let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(interruzione(_:)), name: AVAudioSession.interruptionNotification, object: nil)
+        nc.addObserver(self, selector: #selector(cambioAudio(_:)), name: .AVAudioEngineConfigurationChange, object: nil)
+        nc.addObserver(self, selector: #selector(sfondo), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        nc.addObserver(self, selector: #selector(ritorno), name: UIApplication.willEnterForegroundNotification, object: nil)
+    }
+
+    static func locale(per lingua: String) -> Locale {
+        switch lingua {
+        case "it": return Locale(identifier: "it-IT")
+        case "zh":
+            let paese = Locale.current.region?.identifier ?? "TW"
+            return Locale(identifier: (paese == "HK" || paese == "MO") ? "zh-HK" : "zh-TW")
+        default: return Locale(identifier: "en-US")
+        }
+    }
+
+    static func puo(lingua: String) -> Bool {
+        // il microfono si vede sempre: se al telefono manca ancora la lingua, lo si dice quando lo si tocca
+        SFSpeechRecognizer(locale: locale(per: lingua)) != nil
+    }
+
+    // Vale solo una frase cortissima (al massimo tre parole): chi chiacchiera in cucina non comanda il timer.
+    static func comando(in testo: String, fermo: [String], vai: [String]) -> String? {
+        func pulisci(_ s: String) -> String {
+            s.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil).lowercased()
+        }
+        let parole = pulisci(testo).components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+        guard !parole.isEmpty, parole.count <= 3 else { return nil }
+        let f = fermo.map(pulisci), v = vai.map(pulisci)
+        let ideogrammi = testo.unicodeScalars.contains { (0x3400...0x9FFF).contains($0.value) }
+        for parola in parole.reversed() {
+            if ideogrammi {
+                guard parola.count <= 6 else { return nil }
+                if v.contains(where: { parola.contains($0) }) { return "vai" }
+                if f.contains(where: { parola.contains($0) }) { return "stop" }
+            } else {
+                if f.contains(parola) { return "stop" }
+                if v.contains(parola) { return "vai" }
+            }
+        }
+        return nil
+    }
+
+    func accendi(lingua: String, fermo: [String], vai: [String]) {
+        self.fermo = fermo
+        self.vai = vai
+        richiesto += 1
+        let mia = richiesto
+        guard let r = SFSpeechRecognizer(locale: Orecchio.locale(per: lingua)), r.supportsOnDeviceRecognition else {
+            onStato?("dettatura")
+            return
+        }
+        SFSpeechRecognizer.requestAuthorization { stato in
+            DispatchQueue.main.async {
+                guard mia == self.richiesto else { return }
+                guard stato == .authorized else { self.onStato?("permesso"); return }
+                AVAudioSession.sharedInstance().requestRecordPermission { concesso in
+                    DispatchQueue.main.async {
+                        guard mia == self.richiesto else { return }
+                        guard concesso else { self.onStato?("permesso"); return }
+                        self.riconoscitore = r
+                        self.attivo = true
+                        self.inciampi = 0
+                        if self.avviaMotore() {
+                            self.ascolta()
+                            self.onStato?("si")
+                        } else {
+                            self.spegni()
+                            self.onStato?("audio")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    func spegni() {
+        richiesto += 1
+        guard attivo || motore != nil else { return }
+        attivo = false
+        riposa()
+        // il microfono si chiude davvero: sparisce il puntino arancione, i suoni del timer tornano come prima
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
+    }
+
+    private func riposa() {
+        giro += 1
+        attesa?.cancel(); attesa = nil; ricambio?.cancel()
+        compito?.cancel(); compito = nil
+        ponte.metti(nil)
+        if let m = motore {
+            m.inputNode.removeTap(onBus: 0)
+            m.stop()
+        }
+        motore = nil
+    }
+
+    private func avviaMotore() -> Bool {
+        let sessione = AVAudioSession.sharedInstance()
+        do {
+            try sessione.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
+            try sessione.setActive(true)
+        } catch { return false }
+        let m = AVAudioEngine()
+        let ingresso = m.inputNode
+        let formato = ingresso.outputFormat(forBus: 0)
+        guard formato.sampleRate > 0, formato.channelCount > 0 else { return false }
+        let ponte = self.ponte
+        ingresso.installTap(onBus: 0, bufferSize: 1024, format: formato) { buffer, _ in ponte.aggiungi(buffer) }
+        m.prepare()
+        do { try m.start() } catch {
+            ingresso.removeTap(onBus: 0)
+            return false
+        }
+        motore = m
+        return true
+    }
+
+    // un ascolto alla volta: si ricomincia dopo ogni frase, dopo ogni comando e comunque ogni 50 secondi
+    private func ascolta() {
+        guard attivo, let r = riconoscitore else { return }
+        giro += 1
+        let mio = giro
+        attesa?.cancel(); attesa = nil; ricambio?.cancel()
+        ultimoTesto = ""
+        iniziato = Date()
+        let richiesta = SFSpeechAudioBufferRecognitionRequest()
+        richiesta.shouldReportPartialResults = true
+        richiesta.requiresOnDeviceRecognition = true
+        richiesta.taskHint = .confirmation
+        richiesta.contextualStrings = fermo + vai
+        richiesta.addsPunctuation = false
+        compito?.cancel()
+        ponte.metti(richiesta)
+        compito = r.recognitionTask(with: richiesta) { [weak self] esito, errore in
+            DispatchQueue.main.async {
+                guard let self = self, self.attivo, mio == self.giro else { return }
+                if let testo = esito?.bestTranscription.formattedString, !testo.isEmpty {
+                    self.inciampi = 0
+                    self.sentito(testo)
+                    if esito?.isFinal == true, self.attesa == nil { self.ascolta() }
+                }
+                if errore != nil { self.inciampo() }
+            }
+        }
+        let cambio = DispatchWorkItem { [weak self] in self?.ascolta() }
+        ricambio = cambio
+        DispatchQueue.main.asyncAfter(deadline: .now() + 50, execute: cambio)
+    }
+
+    private func sentito(_ testo: String) {
+        guard testo != ultimoTesto else { return }
+        ultimoTesto = testo
+        attesa?.cancel()
+        let comando = Orecchio.comando(in: testo, fermo: fermo, vai: vai)
+        // si aspetta un attimo: «vai» da solo comanda, «vai a prendere le tazze» no
+        let lavoro = DispatchWorkItem { [weak self] in
+            guard let self = self, self.attivo else { return }
+            self.attesa = nil
+            if let c = comando { self.onComando?(c) }
+            self.ascolta()
+        }
+        attesa = lavoro
+        DispatchQueue.main.asyncAfter(deadline: .now() + (comando == nil ? 1.4 : 0.4), execute: lavoro)
+    }
+
+    private func inciampo() {
+        // il silenzio chiude l'ascolto con un errore: è normale. Troppi errori immediati di fila: manca la lingua sul telefono.
+        inciampi = Date().timeIntervalSince(iniziato) < 1 ? inciampi + 1 : 0
+        if inciampi >= 6 {
+            spegni()
+            onStato?("dettatura")
+            return
+        }
+        giro += 1
+        let mio = giro
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            guard let self = self, self.attivo, mio == self.giro else { return }
+            self.ascolta()
+        }
+    }
+
+    private func riparti() {
+        guard attivo else { return }
+        riposa()
+        if avviaMotore() { ascolta() } else { spegni(); onStato?("audio") }
+    }
+
+    @objc private func interruzione(_ n: Notification) {
+        guard let v = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              let tipo = AVAudioSession.InterruptionType(rawValue: v) else { return }
+        DispatchQueue.main.async {
+            guard self.attivo else { return }
+            if tipo == .began { self.riposa() } else { self.riparti() }
+        }
+    }
+
+    @objc private func cambioAudio(_ n: Notification) {
+        guard let m = n.object as? AVAudioEngine else { return }
+        DispatchQueue.main.async {
+            guard self.attivo, m === self.motore else { return }
+            self.riparti()
+        }
+    }
+
+    @objc private func sfondo() { if attivo { riposa() } }
+    @objc private func ritorno() { if attivo { riparti() } }
 }
