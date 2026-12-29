@@ -1002,24 +1002,38 @@ final class Orecchio: NSObject {
         SFSpeechRecognizer(locale: locale(per: lingua)) != nil
     }
 
-    // Vale solo una frase cortissima (al massimo tre parole): chi chiacchiera in cucina non comanda il timer.
+    // Vale solo una frase cortissima fatta del comando e al più di qualche parola d'accompagnamento:
+    // «ok vai» e «ferma il timer» comandano, «vai a prendere» no.
+    private static let contorno: Set<String> = ["ok", "okay", "e", "si", "dai", "ora", "adesso", "il", "timer", "yes", "now", "and", "the", "please"]
+    private static let contornoCinese = CharacterSet(charactersIn: "請请好了吧啊計计時时器")
+
     static func comando(in testo: String, fermo: [String], vai: [String]) -> String? {
         func pulisci(_ s: String) -> String {
             s.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil).lowercased()
         }
+        let f = fermo.map(pulisci)
+        let v = vai.map(pulisci)
+        let ideogrammi = testo.unicodeScalars.contains { (0x3400...0x9FFF).contains($0.value) }
+        if ideogrammi {
+            var resto = testo.components(separatedBy: CharacterSet.alphanumerics.inverted).joined()
+            var trovato: String?
+            for c in fermo.sorted(by: { $0.count > $1.count }) where resto.contains(c) {
+                resto = resto.replacingOccurrences(of: c, with: "")
+                trovato = "stop"
+            }
+            for c in vai where resto.contains(c) {
+                resto = resto.replacingOccurrences(of: c, with: "")
+                trovato = "vai"
+            }
+            resto = resto.components(separatedBy: contornoCinese).joined()
+            return resto.isEmpty ? trovato : nil
+        }
         let parole = pulisci(testo).components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
         guard !parole.isEmpty, parole.count <= 3 else { return nil }
-        let f = fermo.map(pulisci), v = vai.map(pulisci)
-        let ideogrammi = testo.unicodeScalars.contains { (0x3400...0x9FFF).contains($0.value) }
+        guard parole.allSatisfy({ f.contains($0) || v.contains($0) || contorno.contains($0) }) else { return nil }
         for parola in parole.reversed() {
-            if ideogrammi {
-                guard parola.count <= 6 else { return nil }
-                if v.contains(where: { parola.contains($0) }) { return "vai" }
-                if f.contains(where: { parola.contains($0) }) { return "stop" }
-            } else {
-                if f.contains(parola) { return "stop" }
-                if v.contains(parola) { return "vai" }
-            }
+            if f.contains(parola) { return "stop" }
+            if v.contains(parola) { return "vai" }
         }
         return nil
     }

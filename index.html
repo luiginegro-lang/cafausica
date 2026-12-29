@@ -561,10 +561,11 @@ return txt;};
 
 // La voce sul web: il riconoscimento è del browser. Su Android ogni ripartenza suona: lì niente, per ora.
 const VOCE_WEB=!NATIVE&&!!(window.SpeechRecognition||window.webkitSpeechRecognition)&&window.isSecureContext!==false&&!/Android/i.test(navigator.userAgent);
-// Vale solo una frase cortissima (tre parole al massimo): chi chiacchiera in cucina non comanda il timer.
+// Vale solo il comando, al più con qualche parola d'accompagnamento: «ok vai» e «ferma il timer» sì, «vai a prendere» no.
+const VOCE_CONTORNO=["ok","okay","e","si","dai","ora","adesso","il","timer","yes","now","and","the","please"];
 const comandoVoce=(t,P)=>{const n=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-if(/[\u3400-\u9fff]/.test(t)){const k=t.replace(/[^\u3400-\u9fff]/g,"");return k.length>6?"":P.go.some(x=>k.includes(x))?"vai":P.stop.some(x=>k.includes(x))?"stop":"";}
-const w=n(t).split(/[^a-z0-9]+/).filter(Boolean);if(!w.length||w.length>3)return"";for(const x of w.reverse()){if(P.stop.includes(x))return"stop";if(P.go.includes(x))return"vai";}return"";};
+if(/[\u3400-\u9fff]/.test(t)){let k=t.replace(/[^\u3400-\u9fff]/g,""),c="";for(const x of [...P.stop].sort((a,b)=>b.length-a.length))if(k.includes(x)){k=k.split(x).join("");c="stop";}for(const x of P.go)if(k.includes(x)){k=k.split(x).join("");c="vai";}return k.replace(/[請请好了吧啊計计時时器]/g,"")?"":c;}
+const w=n(t).split(/[^a-z0-9]+/).filter(Boolean);if(!w.length||w.length>3||!w.every(x=>P.stop.includes(x)||P.go.includes(x)||VOCE_CONTORNO.includes(x)))return"";for(const x of w.reverse()){if(P.stop.includes(x))return"stop";if(P.go.includes(x))return"vai";}return"";};
 const voceWeb=P=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let vivo=true,rec=null,att=0,guardia=0,rit=0,sordi=0,partito=false;const di=x=>window.cafVoceStato&&window.cafVoceStato(x);
 const via=()=>{clearTimeout(att);clearTimeout(guardia);clearTimeout(rit);const x=rec;rec=null;if(x){x.onresult=x.onend=x.onerror=x.onstart=null;try{x.abort();}catch(z){}}};
 const poi=ms=>{via();if(vivo)rit=setTimeout(apri,ms);};
