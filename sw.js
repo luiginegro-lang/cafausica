@@ -2,7 +2,7 @@
    La pagina arriva sempre dalla rete quando c'è; la copia salvata serve solo offline.
    React, caratteri e icone restano salvati sul telefono.
    A ogni aggiornamento dell'app cambia VERSION: le copie vecchie vengono cancellate. */
-var VERSION = "cafausica-v20270101t";
+var VERSION = "cafausica-v20270101u";
 var TERRA = "cafausica-terra-6"; // le fotografie del mappamondo e dei luoghi: restano fra un aggiornamento e l'altro
 var CORE = [
   "./",
@@ -72,7 +72,6 @@ var CORE = [
   "./buio/corna0.js",
   "./buio/corna1.js",
   "./buio/corna2.js",
-  "./buio/corridoio.js",
   "./buio/fondo.js",
   "./buio/fumatore.js",
   "./buio/fuoco.js",
@@ -81,12 +80,14 @@ var CORE = [
   "./buio/macina.js",
   "./buio/occhio.js",
   "./buio/peloso.js",
-  "./buio/stellato.js",
+  "./buio/presenza.js",
   "./buio/sguardo.js",
+  "./buio/stella0.js",
+  "./buio/stella1.js",
   "./buio/telo.js",
   "./buio/tenda.js",
-  "./buio/testa.js",
   "./buio/versa.js",
+  "./buio/volta.js",
   "./buio/volto.js",
   "./buio/zampe.js",
   "./metodi/v60.webp",
