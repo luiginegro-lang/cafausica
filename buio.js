@@ -20,6 +20,7 @@ var GIRA={luna:{s:"astro",x:.5058,y:.3725,l:.5,v:-.09}};
 // q(t) dice quale posa; senza posa resta l'immagine ferma.
 var POSE={
 macina:{s:"sguardo",x:.43833,y:.36533,w:.08333,h:.06933,c:21,r:1,q:function(t){t=t%7-3.2;return t<0||t>=2.2?-1:1+min(19,floor(t/2.2*20));}},
+telo:{s:"panno",x:0.29500,y:0.28304,w:0.41000,h:0.51453,c:8,r:6,q:function(t){return floor(t*12)%48;}},
 occhio:{s:"volta",x:0.14500,y:0.35239,w:0.71000,h:0.26523,c:6,r:6,q:function(t){return Math.round(30*(1-liscio(2.5,9.5,t)));}}};
 var IMM={};
 window.BUIO_FOTO=function(k,d){var o=IMM[k]||(IMM[k]={im:new Image(),ok:false});o.im.onload=function(){o.ok=true;};o.im.src=d;};
@@ -52,7 +53,7 @@ b=ferma(k,fy,k===TAZZA?min(1,H/W/1.78)*(W>H?.94:1):1);if(!b)return null;
 if((q=GIRA[k])){o=carica(q.s);if(!o||!o.ok)return null;cx=b.x+q.x*b.dw;cy=b.y+q.y*b.dh;l=q.l*b.dw;return daTela(b,cx-l/2,cy-l/2,cx+l/2,cy+l/2,function(){g.save();g.translate(cx,cy);g.rotate(fermo?0:t*q.v);g.drawImage(o.im,-l/2,-l/2,l,l);g.restore();});}
 if(fermo)return b.d;
 if((q=POSE[k])){o=carica(q.s);if(!o||!o.ok)return k==="macina"?b.d:null;f=q.q(t);if(f<0)return b.d;if(b.posa===f)return b.dp;l=o.im.naturalWidth/q.c;m=o.im.naturalHeight/q.r;cx=b.x+q.x*b.dw;cy=b.y+q.y*b.dh;b.posa=f;
-return b.dp=daTela(b,cx,cy,cx+q.w*b.dw,cy+q.h*b.dh,function(){g.drawImage(o.im,f%q.c*l,floor(f/q.c)*m,l,m,cx,cy,q.w*b.dw,q.h*b.dh);});}
+return b.dp=daTela(b,cx,cy,cx+q.w*b.dw,cy+q.h*b.dh,function(){/* due pixel in dentro: niente bordo della posa accanto */var w=q.w*b.dw,h=q.h*b.dh,i=w/l*2;g.drawImage(o.im,f%q.c*l+2,floor(f/q.c)*m+2,l-4,m-4,cx+i,cy+i,w-2*i,h-2*i);});}
 if(k==="caffe"){cx=b.x+.46*b.dw;cy=b.y+.13*b.dh;return ritocca(b,cx-.11*b.dw,cy-.27*b.dh,cx+.11*b.dw,cy+.27*b.dh,function(v,x0,y0,x1,y1){var x,y,X,Y,r,w,z,a=t*1.25-floor(t*1.25),c=(a+.5)%1,p=1-Math.abs(a*2-1),L=function(x,y){y=max(0,min(H-1.01,y));var j=floor(y),u=y-j,i=j*W+x;return b.v[i]*(1-u)+b.v[i+W]*u;};
 for(y=y0;y<y1;y++)for(x=x0;x<x1;x++){X=(x-cx)/(.11*b.dw);Y=(y-cy)/(.27*b.dh);r=Math.sqrt(X*X+Y*Y);if(r>=1)continue;w=(1-liscio(.55,1,r))*.5*b.dw;if(w<.5)continue;z=w*.8;v[y*W+x]=L(x,y-(a-.5)*z)*p+L(x,y-(c-.5)*z)*(1-p);}});}
 return b.d;}
@@ -71,7 +72,7 @@ window.BUIO={
 carica:function(l){(l||["corna1","macina","sguardo","acqua","caffe","coperchio","fuoco","gira"]).forEach(carica);},
 // l'ordine delle apparizioni: cambia ogni volta, ma nessuna torna
 sogno:function(){return[CORNA,PRIMA].concat(mischia(ALTRI),ULTIMI);},
-buio:function(){["corna0","corna1","corna2",PRIMA].concat(ALTRI,["stella0","stella1","occhio","volta","astro",VOLTO,"carbone","versa","bevi","tenda","fondo"]).forEach(carica);},
+buio:function(){["corna0","corna1","corna2",PRIMA].concat(ALTRI,["stella0","stella1","occhio","volta","panno","astro",VOLTO,"carbone","versa","bevi","tenda","fondo"]).forEach(carica);},
 // una scena del rito sulla tela c: w e h in puntini, t in secondi da quando si apre. Torna falso finché l'immagine non c'è. La copertina sta ferma e c'è subito.
 scena:function(c,w,h,k,t,fermo){pronta(w,h);if(k===TAZZA)fermo=true;var d=disegno(k,ALTEZZA[k]||.5,t,fermo);mostra(c,d,fermo?1:liscio(-.3,.5,t),fermo?1:1+.07*(1-Math.exp(-t/16)));return!!d;},
 // il buio mentre il caffè scende: che cosa si vede dopo «s» secondi su «tot».
