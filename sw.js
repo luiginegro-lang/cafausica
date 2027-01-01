@@ -2,7 +2,7 @@
    La pagina arriva sempre dalla rete quando c'è; la copia salvata serve solo offline.
    React, caratteri e icone restano salvati sul telefono.
    A ogni aggiornamento dell'app cambia VERSION: le copie vecchie vengono cancellate. */
-var VERSION = "cafausica-v20270101i";
+var VERSION = "cafausica-v20270101j";
 var TERRA = "cafausica-terra-6"; // le fotografie del mappamondo e dei luoghi: restano fra un aggiornamento e l'altro
 var CORE = [
   "./",
@@ -11,7 +11,6 @@ var CORE = [
   "./react.production.min.js",
   "./react-dom.production.min.js",
   "./gesti.js",
-  "./buio.js",
   "./luoghi.html",
   "./luoghi-dati-6.js",
   "./atkinson-next.woff2",
@@ -56,28 +55,6 @@ var CORE = [
   "./suoni/avviso.m4a",
   "./suoni/gong.m4a",
   "./suoni/gonglungo.m4a",
-  "./buio/acqua.webp",
-  "./buio/albero.webp",
-  "./buio/anisetta.webp",
-  "./buio/bevi.webp",
-  "./buio/caffe.webp",
-  "./buio/carbone.webp",
-  "./buio/cielo.webp",
-  "./buio/fumatore.webp",
-  "./buio/fuoco.webp",
-  "./buio/gira.webp",
-  "./buio/macina.webp",
-  "./buio/mini.webp",
-  "./buio/occhio.webp",
-  "./buio/occhio1.webp",
-  "./buio/occhio2.webp",
-  "./buio/occhio3.webp",
-  "./buio/peloso.webp",
-  "./buio/stellato.webp",
-  "./buio/stelle.webp",
-  "./buio/telo.webp",
-  "./buio/tenda.webp",
-  "./buio/versa.webp",
   "./metodi/v60.webp",
   "./metodi/contemplare.webp",
   "./metodi/switch.webp",

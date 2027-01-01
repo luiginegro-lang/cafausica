@@ -385,10 +385,10 @@ const PF=.8;
 const METODI=[
 {id:'v60',n:'V60',r:'15 g · 250 g d’acqua',p:[
  P.piega('v60'),P.bagna('v60'),P.dose('v60',15),
- P.versa('v60',{t:'Versa 50 g, a spirale',s:'Parti dal centro, allarga piano, torna al centro. In circa 15 secondi.',a:0,b:50,st:[.02,.18],pk:[.4],l:[0,.06]}),
- P.ruota('v60',{}),P.aspetta('v60',{t:'Aspetta 25 secondi'}),
- P.versa('v60',{t:'Versa altre 4 volte, 50 g',s:'Sempre a spirale, una versata ogni 15 secondi, fino a 250 g. Alla fine ruota piano.',a:50,b:250,n:4,st:[.05,.2,.2,.2,.3],pk:[.7,.72,.72,.72],l:[.12,.67]}),
- P.scola('v60',{s:'Poco più di un minuto. Quando quasi non gocciola più, togli il cono. Il fondo è piatto: ben fatto.',l:[.67,.88],q:.3})]},
+ P.versa('v60',{t:'Versa 50 g, a spirale',s:'Parti dal centro, allarga piano, torna al centro. In circa 10 secondi.',a:0,b:50,st:[.02,.18],pk:[.4],l:[0,.06]}),
+ P.ruota('v60',{}),P.aspetta('v60',{t:'Aspetta 30 secondi'}),
+ P.versa('v60',{t:'Versa altre 4 volte, 50 g',s:'Sempre a spirale, una versata ogni 20 secondi, fino a 250 g. Alla fine ruota piano.',a:50,b:250,n:4,st:[.05,.2,.2,.2,.3],pk:[.7,.72,.72,.72],l:[.12,.67]}),
+ P.scola('v60',{s:'Circa un minuto. Quando quasi non gocciola più, togli il cono. Il fondo è piatto: ben fatto.',l:[.67,.88],q:.3})]},
 
 {id:'origami',n:'Origami',r:'20 g · 320 g d’acqua',p:[
  P.metti('origami','Metti dentro il filtro a onde','La carta è più piccola del cono e resta tutta dentro, sotto il bordo. Non serve piegarla.'),
@@ -507,11 +507,10 @@ const TRAD={
 "Il caffè si gonfia e fa bolle: esce il gas. Non versare ancora.": "The coffee swells and bubbles: gas is escaping. Don't pour yet.",
 "Lascia scendere": "Let it drain",
 "Versa 50 g, a spirale": "Pour 50 g, in a spiral",
-"Parti dal centro, allarga piano, torna al centro. In circa 15 secondi.": "Start at the centre, widen slowly, come back to the centre. In about 15 seconds.",
-"Aspetta 25 secondi": "Wait 25 seconds",
+"Parti dal centro, allarga piano, torna al centro. In circa 10 secondi.": "Start at the centre, widen slowly, come back to the centre. In about 10 seconds.",
 "Versa altre 4 volte, 50 g": "Pour 4 more times, 50 g",
-"Sempre a spirale, una versata ogni 15 secondi, fino a 250 g. Alla fine ruota piano.": "Always in a spiral, one pour every 15 seconds, up to 250 g. At the end, swirl gently.",
-"Poco più di un minuto. Quando quasi non gocciola più, togli il cono. Il fondo è piatto: ben fatto.": "A little over a minute. When it has almost stopped dripping, take the cone off. The bed is flat: well done.",
+"Sempre a spirale, una versata ogni 20 secondi, fino a 250 g. Alla fine ruota piano.": "Always in a spiral, one pour every 20 seconds, up to 250 g. At the end, swirl gently.",
+"Circa un minuto. Quando quasi non gocciola più, togli il cono. Il fondo è piatto: ben fatto.": "About a minute. When it has almost stopped dripping, take the cone off. The bed is flat: well done.",
 "Metti dentro il filtro a onde": "Put the wave filter inside",
 "La carta è più piccola del cono e resta tutta dentro, sotto il bordo. Non serve piegarla.": "The paper is smaller than the cone and sits fully inside, below the rim. No need to fold it.",
 "Con molta acqua: la ceramica fredda ruba calore al caffè. Poi butta l’acqua.": "Use plenty of water: cold ceramic steals heat from the coffee. Then throw the water away.",
