@@ -22,7 +22,10 @@ coperchio:{c:5,r:4,n:20,p:function(t){t%=8.4;return 19*(t<5?liscio(-.5,3.2,t):1-
 // i pezzi che si muovono dentro un'immagine per il resto ferma: x, y, w, h in frazioni dell'immagine; p dice la posa, -1 nessuna
 var occhio=function(s,x,y,w,h,da){return{s:s,x:x,y:y,w:w,h:h,c:21,r:1,n:21,p:function(t){t=t%9.6-da;return t<0||t>=2.1?-1:1+min(19,floor(t/2.1*20));}};};
 var sguardo=function(t,D){var u=t%11,a=u<3.9?28-28*liscio(-.6,3.4,u):u<6.9?-24*liscio(3.9,6.6,u):-24+52*liscio(6.9,10.8,u);if(D)a*=1-liscio(D-5.5,D-2.5,t);return(a+26)/2;};
-var PEZZI={macina:[occhio("sguardo",.43833,.36533,.08333,.06933,0.0)],corna1:[],occhio:[{s:"volta",x:0.19213,y:0.38151,w:0.61574,h:0.23698,c:7,r:4,n:28,p:sguardo}]};
+var PEZZI={macina:[occhio("sguardo",.43833,.36533,.08333,.06933,0.0),
+occhio("sguardo2",0.31833,0.36400,0.08000,0.06533,2.4),
+occhio("sguardo3",0.56833,0.34800,0.08000,0.06533,4.8),
+occhio("sguardo4",0.36667,0.27467,0.08167,0.06533,7.2)],corna1:[{s:"onda",x:0.17167,y:0.54120,w:0.63667,h:0.12828,c:4,r:6,n:24,f:4.6}],occhio:[{s:"volta",x:0.19213,y:0.38151,w:0.61574,h:0.23698,c:7,r:4,n:28,p:sguardo}]};
 // la stella di anice della luna sta in un'immagine sua e gira piano: x, y il centro e l il lato
 var GIRA={luna:{s:"astro",x:.5058,y:.3725,l:.5,v:-.09}};
 var IMM={},TURNO=[];
