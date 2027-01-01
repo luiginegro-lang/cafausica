@@ -34,9 +34,11 @@ function carica(k){var o=prendi(k),i=TURNO.indexOf(k),q;o.vuole=true;if(!o.im)ap
 var tela=null,g=null,piccola=null,pg=null,quadro=null,W=0,H=0;
 function pronta(w,h){if(!tela){tela=document.createElement("canvas");g=tela.getContext("2d",{willReadFrequently:true});piccola=document.createElement("canvas");pg=piccola.getContext("2d");}
 if(W!==w||H!==h){tela.width=piccola.width=w;tela.height=piccola.height=h;W=w;H=h;FERME.length=0;VIVA.k="";quadro=pg.createImageData(w,h);for(var i=3;i<quadro.data.length;i+=4)quadro.data[i]=255;}}
-// dai grigi ai puntini, distribuendo l'errore sui vicini (Atkinson). «prima» sono i puntini di un istante fa: un puntino cambia solo quando il grigio, lì, è cambiato davvero; così ciò che è fermo resta fermo.
-var TIENE=.2;
-function punti(v,prima){var L=W+4,b=new Float32Array(L*(H+3)),d=new Uint8Array(W*H),x,y,p,i,o,n,e;for(y=0,i=0;y<H;y++){p=y*L+1;for(x=0;x<W;x++,p++,i++){o=b[p]+v[i]/255;n=o>(prima?prima[i]?.5-TIENE:.5+TIENE:.5)?1:0;e=(o-n)*.125;if(e){b[p+1]+=e;b[p+2]+=e;b[p+L-1]+=e;b[p+L]+=e;b[p+L+1]+=e;b[p+2*L]+=e;}d[i]=n;}b[y*L+L]=0;}return d;}
+// dai grigi ai puntini, distribuendo l'errore sui vicini (Atkinson). «prima» è il disegno di un istante fa: dove il grigio è rimasto quello, i puntini tengono il loro posto;
+// dove è cambiato si ricalcolano per qualche istante, così chi si sposta non lascia scie.
+var TIENE=.2,POCO=.04;
+function punti(v,prima){var L=W+4,b=new Float32Array(L*(H+3)),d=new Uint8Array(W*H),P=prima&&prima.d,R=P?prima.r:v.slice(),C=P?prima.c:new Uint8Array(W*H),x,y,p,i,o,n,e,k;
+for(y=0,i=0;y<H;y++){p=y*L+1;for(x=0;x<W;x++,p++,i++){o=b[p]+v[i]/255;k=.5;if(P){e=v[i]-R[i];if(e>7||e<-7){R[i]=v[i];C[i]=8;}else if(C[i])C[i]--;k=C[i]?POCO:TIENE;k=P[i]?.5-k:.5+k;}n=o>k?1:0;e=(o-n)*.125;if(e){b[p+1]+=e;b[p+2]+=e;b[p+L-1]+=e;b[p+L]+=e;b[p+L+1]+=e;b[p+2*L]+=e;}d[i]=n;}b[y*L+L]=0;}return{d:d,r:R,c:C};}
 // il posto di un'immagine sulla tela: intera, al centro
 function posto(iw,ih,ing){var s=min(W/iw,H/ih)*(ing||1);return{x:(W-iw*s)/2,y:(H-ih*s)*.48,dw:iw*s,dh:ih*s};}
 function nero(){g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,W,H);g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";}
@@ -62,13 +64,13 @@ function stella(t,D,fermo){var p=fermo?.35:min(1,max(0,t/D)/.84),q=passo(FOGLI.s
 if(VIVA.k==="stella"&&VIVA.q===c)return VIVA.d;
 ritrai("stella0",t,D,fermo);a=grigi();b=ritrai.b;if(STE.w!==W||STE.h!==H){STE={w:W,h:H,G:new Float32Array(W*H)};for(y=0,i=0;y<H;y++)for(x=0;x<W;x++,i++){X=(x-b.x)/b.dw-.5;Y=(y-b.y-.4545*b.dh)/b.dw;r=Math.sqrt(X*X+Y*Y);h=Math.pow(Math.abs(Math.cos(4*Math.atan2(Y,X)+.55)),26);STE.G[i]=.0011/(r*r+.0011)+.9*h*.008/(r*r*1.6+.008)*Math.exp(-r*1.2);}}
 ritrai("stella1",t,D,fermo);b=grigi();I=(Math.exp(5.4*p)-1)/16;k=min(1,p*2.2);h=min(6,I*.62);v=new Uint8Array(W*H);for(i=0;i<v.length;i++){x=a[i]*(1-.55*k)+255*((b[i]/255*.9+.02)*h+STE.G[i]*I*1.9*(1+.05*sin(t*5))+max(0,p-.78)*6);v[i]=x>255?255:x;}
-VIVA={k:"stella",q:c,d:punti(v,VIVA.k==="stella"?VIVA.d:null)};return VIVA.d;}
+a=punti(v,VIVA.k==="stella"?VIVA.m:null);VIVA={k:"stella",q:c,d:a.d,m:a};return a.d;}
 // i puntini della scena k al suo istante t
 function disegno(k,t,fermo,D){var c;if(k==="stella")return stella(t,D,fermo);c=ritrai(k,t,D,fermo);if(!c)return null;if(VIVA.k===k&&VIVA.q===c)return VIVA.d;
-VIVA={k:k,q:c,d:punti(grigi(),VIVA.k===k?VIVA.d:null)};return VIVA.d;}
+c={k:k,q:c,m:punti(grigi(),VIVA.k===k?VIVA.m:null)};c.d=c.m.d;VIVA=c;return c.d;}
 // Le corna crescono davvero: corna0 è la tazza sola, corna1 le corna intere, corna2 dice quando arriva ogni punto (0 = non è corno). c va da 0 a 1. I puntini già arrivati non si muovono più.
 var FERME=[];
-function ferma(k,netta){var i,o,b,v;for(i=0;i<FERME.length;i++)if(FERME[i].k===k)return FERME[i];o=carica(k);if(!o.ok)return null;nero();g.imageSmoothingEnabled=!netta;b=posto(o.im.naturalWidth,o.im.naturalHeight,W>H?.94:1);g.drawImage(o.im,b.x,b.y,b.dw,b.dh);v=grigi();b={k:k,v:v,d:netta?null:punti(v)};FERME.push(b);return b;}
+function ferma(k,netta){var i,o,b,v;for(i=0;i<FERME.length;i++)if(FERME[i].k===k)return FERME[i];o=carica(k);if(!o.ok)return null;nero();g.imageSmoothingEnabled=!netta;b=posto(o.im.naturalWidth,o.im.naturalHeight,W>H?.94:1);g.drawImage(o.im,b.x,b.y,b.dw,b.dh);v=grigi();b={k:k,v:v,d:netta?null:punti(v).d};FERME.push(b);return b;}
 function corna(c){var a=ferma("corna0"),b=ferma("corna1"),m=ferma("corna2",true),i,q,o,d;if(!a||!b||!m)return null;d=new Uint8Array(a.d.length);c*=1.07;for(i=0;i<d.length;i++){q=m.v[i];o=q?(c-q/255)*30:c;d[i]=o>CASO[i&65535]?b.d[i]:a.d[i];}return d;}
 // quando un'immagine arriva o se ne va, i puntini si accendono e si spengono uno a uno
 var CASO=new Float32Array(65536);(function(){for(var i=0;i<65536;i++)CASO[i]=.002+.996*Math.random();})();
