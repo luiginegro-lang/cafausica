@@ -2005,13 +2005,9 @@ const STELLE_P=(en,gr)=>en?[
 {k:"fondo",t:"Di che colore era?",s:"Riaccendete la candela. Il fondo si lascia.",a:"Fine"}];
 const STELLE_LISTA=(en,gr)=>en?[["Cuccumella",gr?" of nine cups":" of six cups"],[(gr?"42 g":"28 g")+" of coffee"," a natural Ethiopian, very floral, ground medium-fine"],[(gr?"600 g":"400 g")+" of water"," cold, low in minerals"],[gr?"One star anise":"One small star anise"," Illicium verum, sold as food, never for babies"],["Food-grade activated charcoal",", in very fine powder: half a level teaspoon, then just enough"],[gr?"Six cups":"Four cups"," dark"],["Two cloths and a candle",""],["Medicines:"," charcoal can weaken them, the pill included. If you take any, ask your pharmacist first."]]
 :[["Cuccumella",gr?" da nove tazze":" da sei tazze"],[(gr?"42 g":"28 g")+" di caffè"," etiope naturale, molto floreale, macinato medio-fine"],[(gr?"600 g":"400 g")+" d’acqua"," fredda, minerale leggera"],[gr?"Una stella di anice":"Una stella di anice, piccola"," Illicium verum, alimentare, mai per i neonati"],["Carbone vegetale attivo"," alimentare, in polvere finissima: mezzo cucchiaino raso, poi quanto basta"],[gr?"Sei tazze":"Quattro tazze"," scure"],["Due presine e una candela",""],["Medicine:"," il carbone può ridurne l’effetto, pillola compresa. Chi ne prende chieda prima al farmacista."]];
-// IL SUONO: pioggia, vento e tuoni lontani in giro continuo (suoni/tempesta.m4a) e le gocce della cuccumella, che rallentano fino a smettere.
+// IL SUONO: silenzio, le gocce della cuccumella che rallentano fino a smettere, e le campane.
 const _bufB={};const buioSuono=k=>{const c=acGet();if(!c||_bufB[k])return;_bufB[k]="attesa";fetch("suoni/"+k+".m4a").then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ko)=>c.decodeAudioData(a,ok,ko))).then(b=>{_bufB[k]=b;}).catch(()=>{delete _bufB[k];});};
-const tempesta=()=>{if(NATIVE){NB({t:"sound",n:"tempesta",v:.6,loop:true});return()=>NB({t:"sound",n:"",stop:true});}
-const c=acGet();if(!c)return()=>{};["tempesta","goccia1","goccia2","goccia3","campane"].forEach(buioSuono);suonoCarica();let via=false,g=null,s=null;
-const prova=n=>{if(via)return;const b=_bufB.tempesta;if(c.state==="running"&&b&&b!=="attesa"){try{s=c.createBufferSource();s.buffer=b;s.loop=true;g=c.createGain();g.gain.value=.0001;g.gain.setTargetAtTime(document.visibilityState==="hidden"?0:.6,c.currentTime,1.2);s.connect(g);g.connect(c.destination);s.start(0,3);}catch(x){}return;}if(n<100)setTimeout(()=>prova(n+1),200);};prova(0);
-const vis=()=>{try{g&&g.gain.setTargetAtTime(document.visibilityState==="hidden"?0:.6,c.currentTime,.4);}catch(x){}};document.addEventListener("visibilitychange",vis);
-return()=>{via=true;campaneZitte();document.removeEventListener("visibilitychange",vis);try{g&&g.gain.setTargetAtTime(0,c.currentTime,.25);s&&s.stop(c.currentTime+1.5);}catch(x){}};};
+const suoniBuio=()=>{if(NATIVE)return()=>NB({t:"sound",n:"",stop:true});if(!acGet())return()=>{};["goccia1","goccia2","goccia3","campane"].forEach(buioSuono);suonoCarica();return()=>campaneZitte();};
 // le campane della sera, da un paese lontano: una volta, piano, quando comincia il buio; poi quando il buio finisce
 let _camp=null;const campaneZitte=()=>{try{const c=acGet();if(_camp){_camp.g.gain.setTargetAtTime(0,c.currentTime,.3);_camp.s.stop(c.currentTime+2);}}catch(x){}_camp=null;};
 const campane=v=>{if(NATIVE){NB({t:"sound",n:"campane",v:v});return;}const c=acGet();if(!c)return;buioSuono("campane");const prova=n=>{const b=_bufB.campane;if(!b||b==="attesa"){if(n<20)setTimeout(()=>prova(n+1),150);return;}try{campaneZitte();const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=v;s.connect(g);g.connect(c.destination);s.start();_camp={s:s,g:g};}catch(x){}};prova(0);};
@@ -2027,7 +2023,7 @@ const P=STELLE_P(en,lit),N=P.length,q=i>=0?P[i]:{k:"corna1"},tot=STELLE_BUIO[lit
 const C={bg:"#000000",f:"#FFFFFF",g:"#D8D5D0",l:"#6a6662"};
 useEffect(()=>{BUIO.carica();},[]);useEffect(()=>{if(i>=1)BUIO.buio();},[i>=1]);
 useEffect(()=>{const c={bg:C.bg,dark:true};FASCIA.pila.push(c);FASCIA.mostra();return()=>{FASCIA.pila=FASCIA.pila.filter(x=>x!==c);FASCIA.mostra();};},[]);
-const iniziato=i>-2;useEffect(()=>{if(iniziato&&audio)return tempesta();},[iniziato,audio]);
+const iniziato=i>-2;useEffect(()=>{if(iniziato&&audio)return suoniBuio();},[iniziato,audio]);
 const cv=useRef(null),box=useRef(null),nero=useRef(null),t0=useRef(0),dal=useRef(0),turno=useRef({i:0,da:0,via:0,ord:["corna"]});
 // la scena del passaggio
 useEffect(()=>{if(i===-1||buio)return;const b=box.current,c=cv.current;if(!b||!c)return;t0.current=performance.now();let w=0,h=0,id=0,ult=0;
@@ -2637,7 +2633,8 @@ vediAltre&&altre.length>0&&e("div",{style:{fontSize:16,color:T.textSec,fontWeigh
 vediAltre&&altre.map(scheda));
 // il dipinto più grande possibile, come nella home di prima: a tutta larghezza in verticale, a tutta altezza di fianco alle ricette in orizzontale
 const fianco=wide&&wsz.w>wsz.h;const qAlt=fianco?Math.max(300,wsz.h-76-(intro?214:30)):(basso?wsz.h*.86:wide?Math.min(pagW,wsz.h*.76):Math.min(pagW*1.25,wsz.h*(wsz.h<760?.54:.66)));
-const quadro=e("div",{"data-quadro":"1",style:{position:"relative",overflow:"hidden",background:"#0B0B0B",width:basso?"min(100%,"+Math.round(qAlt)+"px)":"100%",height:Math.round(qAlt),margin:"0 auto"}},e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.parentNode.style.display="none";},style:{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:(CAR_FX[selM]||"50%")+" 50%"}}),isRiti&&e("span",{className:"caf-velina ambra"}));
+// sempre intero, quadrato come è dipinto: niente tagli né sopra né di lato
+const quadro=e("div",{"data-quadro":"1",style:{position:"relative",overflow:"hidden",background:"#0B0B0B",width:fianco||basso?"min(100%,"+Math.round(qAlt)+"px)":"100%",aspectRatio:"1 / 1",margin:"0 auto"}},e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.parentNode.style.display="none";},style:{display:"block",width:"100%",height:"100%",objectFit:"contain"}}),isRiti&&e("span",{className:"caf-velina ambra"}));
 const testa=intro?e("div",{"data-intro":"1",style:{padding:fianco?"16px 2px 0":"18px 22px 2px"}},e("p",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontSize:wide?23:21,lineHeight:1.42,color:T.text}},en?intro[2]:intro[0]),e("p",{style:{margin:"6px 0 0",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:wide?21:19,lineHeight:1.42,color:T.textSec}},en?intro[3]:intro[1])):null;
 return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name)),

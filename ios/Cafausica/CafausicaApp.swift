@@ -599,7 +599,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     // I suoni registrati dell'app (legni, gong, gong lungo di Contemplare), presi dalla cartella web/suoni.
     // quiet: il gong dei luoghi, che tace quando il telefono è in silenzioso.
-    // loop: la pioggia e il vento di Caffè buio, che girano finché non si fermano.
+    // loop: un suono che gira finché non si ferma.
     private func playSound(named name: String, volume: Float, quiet: Bool = false, loop: Bool = false) {
         guard !name.isEmpty, name.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil else { return }
         if quiet {

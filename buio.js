@@ -1,93 +1,111 @@
 /* Cafausica — Caffè buio: le immagini del rito e quelle del buio.
    Sono scene modellate in tre dimensioni (cartella buio/), in grigi; qui diventano puntini bianchi e neri, come i dipinti dei metodi.
-   Il disegno non si deforma mai: i puntini si calcolano una volta e restano quelli. Si muove solo la distanza (piano, avanti o indietro)
-   e, dentro qualche scena, una cosa sola che gira o cade davvero.
+   Ogni immagine si vede intera, mai tagliata dallo schermo, e si muove da subito: il movimento è modellato, posa per posa, dentro la scena
+   (il pelo al vento, la stoffa, l'acqua, le tende); il disegno non si stira mai.
    Ogni immagine è un piccolo file .js che la porta dentro di sé: così anche nell'app iPhone i suoi pixel si possono leggere.
    Espone window.BUIO. */
 (function(){
 "use strict";
-var max=Math.max,min=Math.min,floor=Math.floor;
+var max=Math.max,min=Math.min,floor=Math.floor,sin=Math.sin;
 var liscio=function(a,b,x){x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
-// La copertina è il caffè con le corna al completo, fermo. Nel buio la tazza torna liscia e le corna ricrescono; poi il chicco peloso e gli altri, ognuno una volta sola;
-// verso la fine una stella piccola che si accende fino a cancellare la scena, un occhio che si volta, e per ultimo il ritratto, fermo.
+// La copertina è il caffè con le corna al completo. Nel buio la tazza torna liscia e le corna ricrescono; poi il chicco peloso e gli altri, ognuno una volta sola;
+// verso la fine una stella piccola che si accende fino a cancellare la scena, un occhio che si guarda attorno, e per ultimo il ritratto: lui fermo, dietro si muovono le tende.
 var ALTRI=["presenza","zampe","cielo","fumatore","luna","telo"],ULTIMI=["stella","occhio"];
 var CORNA="corna",TAZZA="corna1",PRIMA="peloso",VOLTO="volto";
-var APRE=66,CRESCE=60,CHIUSA=45;                           // secondi della prima e dell'ultima; il resto del tempo si divide fra le altre
-var ALTEZZA={cielo:.6,telo:.4,fumatore:.4,volto:.37,corna:.5,corna1:.5,zampe:.5,luna:.4,presenza:.42,stella:.45};                 // che parte tenere quando lo schermo è largo e l'immagine si taglia
-// la stella che gira: sta in un'immagine sua, appoggiata sulla scena senza stella. x, y il centro e l il lato, in frazioni della larghezza e dell'altezza
+var APRE=62,CRESCE=58,CHIUSA=45;                           // secondi della prima e dell'ultima; il resto del tempo si divide fra le altre
+// I fogli di pose: c colonne, r righe, n pose, f pose al secondo in un giro che si richiude. Con p(t,durata) la posa la dice la scena.
+var giro=function(n,f){return{c:n===20?5:n===48?8:6,r:n===48?6:4,n:n,f:f};};
+var FOGLI={presenza:giro(24,4.6),peloso:giro(24,5),zampe:giro(24,5),cielo:giro(24,4.6),fumatore:giro(24,5),luna:giro(24,4.6),telo:giro(48,7),volto:giro(20,3.4),stella0:giro(24,4.6),stella1:giro(24,4.6),
+acqua:giro(24,4.6),caffe:giro(24,12.2),fuoco:giro(20,12.2),carbone:giro(24,10),versa:giro(24,10),bevi:giro(24,4.6),tenda:giro(24,4.6),fondo:giro(24,4.6),
+gira:{c:6,r:4,n:24,p:function(t){return 23*(.5+.5*sin(t*1.05));}},                                   // la cuccumella dondola intera, rigida, avanti e indietro
+coperchio:{c:5,r:4,n:20,p:function(t){t%=8.4;return 19*(t<5?liscio(-.5,3.2,t):1-liscio(5,8.2,t));}}}; // scende, si posa, risale
+// i pezzi che si muovono dentro un'immagine per il resto ferma: x, y, w, h in frazioni dell'immagine; p dice la posa, -1 nessuna
+var occhio=function(s,x,y,w,h,da){return{s:s,x:x,y:y,w:w,h:h,c:21,r:1,n:21,p:function(t){t=t%9.6-da;return t<0||t>=2.1?-1:1+min(19,floor(t/2.1*20));}};};
+var sguardo=function(t,D){var u=t%11,a=u<3.9?28-28*liscio(-.6,3.4,u):u<6.9?-24*liscio(3.9,6.6,u):-24+52*liscio(6.9,10.8,u);if(D)a*=1-liscio(D-5.5,D-2.5,t);return(a+26)/2;};
+var PEZZI={macina:[occhio("sguardo",.43833,.36533,.08333,.06933,0.0)],corna1:[],occhio:[{s:"volta",x:0.19213,y:0.38151,w:0.61574,h:0.23698,c:7,r:4,n:28,p:sguardo}]};
+// la stella di anice della luna sta in un'immagine sua e gira piano: x, y il centro e l il lato
 var GIRA={luna:{s:"astro",x:.5058,y:.3725,l:.5,v:-.09}};
-// pose modellate una per una, in un foglio di c colonne: un occhio solo fra quelli del macinino fa il giro; il lenzuolo è stoffa vera, mossa dall'aria e da dentro; il grande occhio guarda a destra e piano si volta verso chi guarda.
-// q(t) dice quale posa; senza posa resta l'immagine ferma.
-var POSE={
-macina:{s:"sguardo",x:.43833,y:.36533,w:.08333,h:.06933,c:21,r:1,q:function(t){t=t%7-3.2;return t<0||t>=2.2?-1:1+min(19,floor(t/2.2*20));}},
-telo:{s:"panno",x:0.29500,y:0.28304,w:0.41000,h:0.51453,c:8,r:6,q:function(t){return floor(t*12)%48;}},
-occhio:{s:"volta",x:0.14500,y:0.35239,w:0.71000,h:0.26523,c:6,r:6,q:function(t){return Math.round(30*(1-liscio(2.5,9.5,t)));}}};
-var IMM={};
-window.BUIO_FOTO=function(k,d){var o=IMM[k]||(IMM[k]={im:new Image(),ok:false});o.im.onload=function(){o.ok=true;};o.im.src=d;};
-function carica(k){var o=IMM[k];if(!o){o=IMM[k]={im:new Image(),ok:false};var s=document.createElement("script");s.async=true;s.onload=function(){s.remove();};s.onerror=function(){s.remove();setTimeout(function(){IMM[k]=null;},4000);};s.src="buio/"+k+".js";document.head.appendChild(s);}return o;}
+var IMM={},TURNO=[];
+window.BUIO_FOTO=function(k,d){(IMM[k]||(IMM[k]={})).d=d;if(IMM[k].vuole)apri(k);};
+function prendi(k){var o=IMM[k];if(!o){o=IMM[k]={d:"",im:null,ok:false};var s=document.createElement("script");s.async=true;s.onload=function(){s.remove();};s.onerror=function(){s.remove();setTimeout(function(){IMM[k]=null;},4000);};s.src="buio/"+k+".js";document.head.appendChild(s);}return o;}
+function apri(k){var o=IMM[k],i;if(o.im||!o.d)return;i=o.im=new Image();i.onload=function(){var f=function(){if(o.im===i)o.ok=true;};if(i.decode)i.decode().then(f,f);else f();};i.src=o.d;}
+// un'immagine pronta da disegnare. Aperte ne restano poche: un foglio aperto pesa molto più del suo file
+function carica(k){var o=prendi(k),i=TURNO.indexOf(k),q;o.vuole=true;if(!o.im)apri(k);if(i!==TURNO.length-1||i<0){if(i>=0)TURNO.splice(i,1);TURNO.push(k);while(TURNO.length>9){q=IMM[TURNO.shift()];if(q){q.im=null;q.ok=false;q.vuole=false;}}}return o;}
 var tela=null,g=null,piccola=null,pg=null,quadro=null,W=0,H=0;
 function pronta(w,h){if(!tela){tela=document.createElement("canvas");g=tela.getContext("2d",{willReadFrequently:true});piccola=document.createElement("canvas");pg=piccola.getContext("2d");}
-if(W!==w||H!==h){tela.width=piccola.width=w;tela.height=piccola.height=h;W=w;H=h;FERME.length=0;quadro=pg.createImageData(w,h);for(var i=3;i<quadro.data.length;i+=4)quadro.data[i]=255;}}
-// dai grigi ai puntini, distribuendo l'errore sui vicini (Atkinson). Fino alla riga «fino».
-function punti(v,fino,prima){var L=W+4,b=new Float32Array(L*(H+3)),d=new Uint8Array(W*H),x,y,p,i,o,n,e;for(y=0,i=0;y<fino;y++){p=y*L+1;for(x=0;x<W;x++,p++,i++){o=b[p]+v[i]/255;n=o>.5||prima&&prima[i]?1:0;e=max(-1,o-n)*.125;if(e){b[p+1]+=e;b[p+2]+=e;b[p+L-1]+=e;b[p+L]+=e;b[p+L+1]+=e;b[p+2*L]+=e;}d[i]=n;}b[y*L+L]=0;}return d;}
-// un'immagine ferma: riempie il riquadro; fy dice quale altezza tenere al centro quando si taglia, ing la avvicina. v i grigi, d i puntini: una volta sola.
-var FERME=[];
-function ferma(k,fy,ing,soloGrigi){var o=carica(k);if(!o||!o.ok)return null;var c=k+"|"+ing+"|"+fy,i,b;for(i=0;i<FERME.length;i++)if(FERME[i].c===c){b=FERME.splice(i,1)[0];FERME.push(b);return b;}
-var iw=o.im.naturalWidth,ih=o.im.naturalHeight,s=max(W/iw,H/ih)*ing,dw=iw*s,dh=ih*s,x=(W-dw)/2,y=min(0,max(H-dh,H/2-dh*fy));g.fillStyle="#000";g.fillRect(0,0,W,H);g.imageSmoothingEnabled=!soloGrigi;g.imageSmoothingQuality="high";g.drawImage(o.im,x,y,dw,dh);
-var a=g.getImageData(0,0,W,H).data,v=new Uint8Array(W*H);for(i=0;i<v.length;i++)v[i]=a[i*4];
-b={c:c,v:v,d:soloGrigi?null:punti(v,H),x:x,y:y,dw:dw,dh:dh};FERME.push(b);if(FERME.length>7)FERME.shift();return b;}
-// cambia solo un riquadro: dove i grigi sono rimasti quelli, restano anche i puntini di prima
-function ritocca(b,x0,y0,x1,y1,grigi){x0=max(0,floor(x0));y0=max(0,floor(y0));x1=min(W,Math.ceil(x1));y1=min(H,Math.ceil(y1));if(x1<=x0||y1<=y0)return b.d;
-var v=b.v.slice(),d,o=b.d.slice(),x,y,i;grigi(v,x0,y0,x1,y1);d=punti(v,y1);for(y=y0;y<y1;y++)for(x=x0,i=y*W+x0;x<x1;x++,i++)if(Math.abs(v[i]-b.v[i])>9)o[i]=d[i];return o;}
-function daTela(b,x0,y0,x1,y1,disegna){return ritocca(b,x0,y0,x1,y1,function(v,x0,y0,x1,y1){var w=x1-x0,a,x,y,i;g.putImageData(grigioInTela(b,x0,y0,w,y1-y0),x0,y0);g.imageSmoothingEnabled=true;disegna();a=g.getImageData(x0,y0,w,y1-y0).data;for(y=y0,i=0;y<y1;y++)for(x=x0;x<x1;x++,i+=4)v[y*W+x]=a[i];});}
-function grigioInTela(b,x0,y0,w,h){var q=g.createImageData(w,h),a=q.data,x,y,i=0;for(y=0;y<h;y++)for(x=0;x<w;x++,i+=4){a[i]=a[i+1]=a[i+2]=b.v[(y+y0)*W+x+x0];a[i+3]=255;}return q;}
-// La stella: stella0 è la stanza quasi al buio, stella1 la stessa stanza vista con la sua luce. p da 0 a 1: la luce cresce finché tutto è bianco. Un puntino acceso non si spegne più.
-var STE={p:-1};
-function stella(fy,p){var a=ferma("stella0",fy,1),b=ferma("stella1",fy,1),i,x,y,X,Y,r,R,h,I,k,v,q;if(!a||!b)return null;q=floor(p*80)/80;if(STE.a!==a||q<STE.p||STE.p<0){STE={a:a,p:-1,d:null,G:new Float32Array(W*H)};R=a.dw;for(y=0,i=0;y<H;y++)for(x=0;x<W;x++,i++){X=(x-a.x)/R-.5;Y=(y-a.y-.4545*a.dh)/R;r=Math.sqrt(X*X+Y*Y);h=Math.pow(Math.abs(Math.cos(4*Math.atan2(Y,X)+.55)),26);STE.G[i]=.0011/(r*r+.0011)+.9*h*.008/(r*r*1.6+.008)*Math.exp(-r*1.2);}}
-if(q===STE.p)return STE.d;STE.p=q;if(q<=0)return STE.d=a.d;I=(Math.exp(5.4*q)-1)/16;k=min(1,q*2.2);v=new Uint8Array(W*H);for(i=0;i<v.length;i++){x=a.v[i]*(1-.55*k)+255*((b.v[i]/255*.9+.02)*min(6,I*.62)+STE.G[i]*I*1.9+max(0,q-.78)*6);v[i]=x>255?255:x;}
-return STE.d=punti(v,H,STE.d);}
+if(W!==w||H!==h){tela.width=piccola.width=w;tela.height=piccola.height=h;W=w;H=h;FERME.length=0;VIVA.k="";quadro=pg.createImageData(w,h);for(var i=3;i<quadro.data.length;i+=4)quadro.data[i]=255;}}
+// dai grigi ai puntini, distribuendo l'errore sui vicini (Atkinson). «prima» sono i puntini di un istante fa: un puntino cambia solo quando il grigio, lì, è cambiato davvero; così ciò che è fermo resta fermo.
+var TIENE=.2;
+function punti(v,prima){var L=W+4,b=new Float32Array(L*(H+3)),d=new Uint8Array(W*H),x,y,p,i,o,n,e;for(y=0,i=0;y<H;y++){p=y*L+1;for(x=0;x<W;x++,p++,i++){o=b[p]+v[i]/255;n=o>(prima?prima[i]?.5-TIENE:.5+TIENE:.5)?1:0;e=(o-n)*.125;if(e){b[p+1]+=e;b[p+2]+=e;b[p+L-1]+=e;b[p+L]+=e;b[p+L+1]+=e;b[p+2*L]+=e;}d[i]=n;}b[y*L+L]=0;}return d;}
+// il posto di un'immagine sulla tela: intera, al centro
+function posto(iw,ih,ing){var s=min(W/iw,H/ih)*(ing||1);return{x:(W-iw*s)/2,y:(H-ih*s)*.48,dw:iw*s,dh:ih*s};}
+function nero(){g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,W,H);g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";}
+function grigi(){var a=g.getImageData(0,0,W,H).data,v=new Uint8Array(W*H),i;for(i=0;i<v.length;i++)v[i]=a[i*4];return v;}
+// la posa p di un foglio, in x y w h: fra una posa e l'altra si sfuma. Due pixel in dentro: niente bordo della posa accanto
+function posa(o,q,p,x,y,w,h){var l=o.im.naturalWidth/q.c,m=o.im.naturalHeight/q.r,j=floor(p),k=p-j,f=function(j,a){j=q.f?j%q.n:min(q.n-1,j);var i=w/l*2,e=h/m*2;g.globalAlpha=a;g.drawImage(o.im,j%q.c*l+2,floor(j/q.c)*m+2,l-4,m-4,x+i,y+e,w-2*i,h-2*e);};f(j,1);if(k>.02)f(j+1,k);g.globalAlpha=1;}
+function passo(q,t,D,fermo){var p=q.p?q.p(fermo?0:t,D):fermo?0:t*q.f%q.n;return p<0?-1:Math.round(p*3)/3;}
+// disegna i grigi della scena k all'istante t; torna una chiave (se è la stessa, non è cambiato niente) oppure falso se l'immagine non c'è ancora
+var VIVA={k:"",q:"",d:null};
+function ritrai(k,t,D,fermo){var F=FOGLI[k],o=carica(k),b,q,p,c,s,i,l;if(!o.ok)return false;
+if(F){p=passo(F,t,D,fermo);b=posto(o.im.naturalWidth/F.c,o.im.naturalHeight/F.r);c=""+p;}
+else{b=posto(o.im.naturalWidth,o.im.naturalHeight,k===TAZZA&&W>H?.94:1);c="";}
+var P=(PEZZI[k]||[]).map(function(q){var o=carica(q.s),p=o.ok?passo(q,t,D,fermo):-1;c+="|"+p;return{q:q,o:o,p:p};});
+if((q=GIRA[k])){s=carica(q.s);if(!s.ok)return false;l=fermo?0:Math.round(t*12)/12*q.v;c+="|"+l;}
+if(VIVA.k===k&&VIVA.q===c)return c||"0";
+nero();if(F)posa(o,F,p,b.x,b.y,b.dw,b.dh);else g.drawImage(o.im,b.x,b.y,b.dw,b.dh);
+for(i=0;i<P.length;i++)if(P[i].p>=0){q=P[i].q;posa(P[i].o,q,P[i].p,b.x+q.x*b.dw,b.y+q.y*b.dh,q.w*b.dw,q.h*b.dh);}
+if(s){q=GIRA[k];g.save();g.translate(b.x+q.x*b.dw,b.y+q.y*b.dh);g.rotate(l);i=q.l*b.dw;g.drawImage(s.im,-i/2,-i/2,i,i);g.restore();}
+ritrai.b=b;return c||"0";}
+// La stella: stella0 è la stanza quasi al buio, stella1 la stessa stanza vista con la sua luce. La luce cresce da subito, finché tutto è bianco.
+var STE={};
+function stella(t,D,fermo){var p=fermo?.35:min(1,max(0,t/D)/.84),q=passo(FOGLI.stella0,t,D,fermo),c=q+"|"+p.toFixed(3),a,b,i,x,y,X,Y,r,h,I,k,v;if(!carica("stella0").ok||!carica("stella1").ok)return null;
+if(VIVA.k==="stella"&&VIVA.q===c)return VIVA.d;
+ritrai("stella0",t,D,fermo);a=grigi();b=ritrai.b;if(STE.w!==W||STE.h!==H){STE={w:W,h:H,G:new Float32Array(W*H)};for(y=0,i=0;y<H;y++)for(x=0;x<W;x++,i++){X=(x-b.x)/b.dw-.5;Y=(y-b.y-.4545*b.dh)/b.dw;r=Math.sqrt(X*X+Y*Y);h=Math.pow(Math.abs(Math.cos(4*Math.atan2(Y,X)+.55)),26);STE.G[i]=.0011/(r*r+.0011)+.9*h*.008/(r*r*1.6+.008)*Math.exp(-r*1.2);}}
+ritrai("stella1",t,D,fermo);b=grigi();I=(Math.exp(5.4*p)-1)/16;k=min(1,p*2.2);h=min(6,I*.62);v=new Uint8Array(W*H);for(i=0;i<v.length;i++){x=a[i]*(1-.55*k)+255*((b[i]/255*.9+.02)*h+STE.G[i]*I*1.9*(1+.05*sin(t*5))+max(0,p-.78)*6);v[i]=x>255?255:x;}
+VIVA={k:"stella",q:c,d:punti(v,VIVA.k==="stella"?VIVA.d:null)};return VIVA.d;}
 // i puntini della scena k al suo istante t
-function disegno(k,fy,t,fermo,D){var b,q,o,cx,cy,l,m,f;
-if(k==="stella")return stella(fy,fermo?.35:min(1,max(0,t/D-.1)/.72));
-b=ferma(k,fy,k===TAZZA?min(1,H/W/1.78)*(W>H?.94:1):1);if(!b)return null;
-if((q=GIRA[k])){o=carica(q.s);if(!o||!o.ok)return null;cx=b.x+q.x*b.dw;cy=b.y+q.y*b.dh;l=q.l*b.dw;return daTela(b,cx-l/2,cy-l/2,cx+l/2,cy+l/2,function(){g.save();g.translate(cx,cy);g.rotate(fermo?0:t*q.v);g.drawImage(o.im,-l/2,-l/2,l,l);g.restore();});}
-if(fermo)return b.d;
-if((q=POSE[k])){o=carica(q.s);if(!o||!o.ok)return k==="macina"?b.d:null;f=q.q(t);if(f<0)return b.d;if(b.posa===f)return b.dp;l=o.im.naturalWidth/q.c;m=o.im.naturalHeight/q.r;cx=b.x+q.x*b.dw;cy=b.y+q.y*b.dh;b.posa=f;
-return b.dp=daTela(b,cx,cy,cx+q.w*b.dw,cy+q.h*b.dh,function(){/* due pixel in dentro: niente bordo della posa accanto */var w=q.w*b.dw,h=q.h*b.dh,i=w/l*2;g.drawImage(o.im,f%q.c*l+2,floor(f/q.c)*m+2,l-4,m-4,cx+i,cy+i,w-2*i,h-2*i);});}
-if(k==="caffe"){cx=b.x+.46*b.dw;cy=b.y+.13*b.dh;return ritocca(b,cx-.11*b.dw,cy-.27*b.dh,cx+.11*b.dw,cy+.27*b.dh,function(v,x0,y0,x1,y1){var x,y,X,Y,r,w,z,a=t*1.25-floor(t*1.25),c=(a+.5)%1,p=1-Math.abs(a*2-1),L=function(x,y){y=max(0,min(H-1.01,y));var j=floor(y),u=y-j,i=j*W+x;return b.v[i]*(1-u)+b.v[i+W]*u;};
-for(y=y0;y<y1;y++)for(x=x0;x<x1;x++){X=(x-cx)/(.11*b.dw);Y=(y-cy)/(.27*b.dh);r=Math.sqrt(X*X+Y*Y);if(r>=1)continue;w=(1-liscio(.55,1,r))*.5*b.dw;if(w<.5)continue;z=w*.8;v[y*W+x]=L(x,y-(a-.5)*z)*p+L(x,y-(c-.5)*z)*(1-p);}});}
-return b.d;}
+function disegno(k,t,fermo,D){var c;if(k==="stella")return stella(t,D,fermo);c=ritrai(k,t,D,fermo);if(!c)return null;if(VIVA.k===k&&VIVA.q===c)return VIVA.d;
+VIVA={k:k,q:c,d:punti(grigi(),VIVA.k===k?VIVA.d:null)};return VIVA.d;}
 // Le corna crescono davvero: corna0 è la tazza sola, corna1 le corna intere, corna2 dice quando arriva ogni punto (0 = non è corno). c va da 0 a 1. I puntini già arrivati non si muovono più.
-function corna(fy,ing,c){var a=ferma("corna0",fy,ing),b=ferma("corna1",fy,ing),m=ferma("corna2",fy,ing,true),i,q,o,d;if(!a||!b||!m)return null;d=new Uint8Array(a.d.length);c*=1.07;for(i=0;i<d.length;i++){q=m.v[i];o=q?(c-q/255)*30:c;d[i]=o>CASO[i&65535]?b.d[i]:a.d[i];}return d;}
+var FERME=[];
+function ferma(k,netta){var i,o,b,v;for(i=0;i<FERME.length;i++)if(FERME[i].k===k)return FERME[i];o=carica(k);if(!o.ok)return null;nero();g.imageSmoothingEnabled=!netta;b=posto(o.im.naturalWidth,o.im.naturalHeight,W>H?.94:1);g.drawImage(o.im,b.x,b.y,b.dw,b.dh);v=grigi();b={k:k,v:v,d:netta?null:punti(v)};FERME.push(b);return b;}
+function corna(c){var a=ferma("corna0"),b=ferma("corna1"),m=ferma("corna2",true),i,q,o,d;if(!a||!b||!m)return null;d=new Uint8Array(a.d.length);c*=1.07;for(i=0;i<d.length;i++){q=m.v[i];o=q?(c-q/255)*30:c;d[i]=o>CASO[i&65535]?b.d[i]:a.d[i];}return d;}
 // quando un'immagine arriva o se ne va, i puntini si accendono e si spengono uno a uno
 var CASO=new Float32Array(65536);(function(){for(var i=0;i<65536;i++)CASO[i]=.002+.996*Math.random();})();
 var ULT=null;
-function mostra(c,d,f,zoom){var x=c.getContext("2d"),K=c.width/W,a=quadro.data,i,j,n,z="scale("+zoom.toFixed(5)+")";if(c.style.transform!==z)c.style.transform=z;
+function mostra(c,d,f,zoom,o){o=o||"50% 46%";if(c.style.transformOrigin!==o)c.style.transformOrigin=o;var x=c.getContext("2d"),K=c.width/W,a=quadro.data,i,j,n,z="scale("+zoom.toFixed(5)+")";if(c.style.transform!==z)c.style.transform=z;
 if(d&&f>=1&&ULT&&ULT.d===d&&ULT.c===c&&ULT.n===c.width)return;ULT=f>=1?{d:d,c:c,n:c.width}:null;
 for(i=0,j=0;i<W*H;i++,j+=4){n=d&&d[i]&&(f>=1||f>CASO[(i*7919+(i>>8))&65535])?255:0;a[j]=a[j+1]=a[j+2]=n;}
 pg.putImageData(quadro,0,0);x.imageSmoothingEnabled=false;x.drawImage(piccola,0,0,W*K,H*K);}
 function mischia(l){var o=l.slice(),i,j,t;for(i=o.length-1;i>0;i--){j=floor(Math.random()*(i+1));t=o[i];o[i]=o[j];o[j]=t;}return o;}
-var VICINO=.1;                                              // quanto ci si avvicina, o ci si allontana, in un'apparizione
+// quanto ci si avvicina, da quando l'immagine appare a quando se ne va. Il chicco e la presenza vengono da lontano e continuano a crescere
+var DA={peloso:.82,presenza:.86},A={peloso:1.9,presenza:1.75,corna:1.05,telo:1.04,occhio:1.14,volto:1.14,stella:1.1};
+var VERSO={presenza:"66% 32%"};                            // dove si va avvicinandosi
+function vicino(k,p){var a=DA[k]||1;return a*Math.pow((A[k]||1.1)/a,min(1,max(0,p)));}
+// i file di una scena
+function file(k){return k===CORNA?["corna0","corna1","corna2"]:k==="stella"?["stella0","stella1"]:[k].concat((PEZZI[k]||[]).map(function(q){return q.s;}),GIRA[k]?[GIRA[k].s]:[]);}
+function tutti(l){l.forEach(function(k){file(k).forEach(prendi);});}
 window.BUIO={
-carica:function(l){(l||["corna1","macina","sguardo","acqua","caffe","coperchio","fuoco","gira"]).forEach(carica);},
+carica:function(){tutti([TAZZA,"macina","acqua","caffe","coperchio","fuoco","gira"]);},
 // l'ordine delle apparizioni: cambia ogni volta, ma nessuna torna
 sogno:function(){return[CORNA,PRIMA].concat(mischia(ALTRI),ULTIMI);},
-buio:function(){["corna0","corna1","corna2",PRIMA].concat(ALTRI,["stella0","stella1","occhio","volta","panno","astro",VOLTO,"carbone","versa","bevi","tenda","fondo"]).forEach(carica);},
-// una scena del rito sulla tela c: w e h in puntini, t in secondi da quando si apre. Torna falso finché l'immagine non c'è. La copertina sta ferma e c'è subito.
-scena:function(c,w,h,k,t,fermo){pronta(w,h);if(k===TAZZA)fermo=true;var d=disegno(k,ALTEZZA[k]||.5,t,fermo);mostra(c,d,fermo?1:liscio(-.3,.5,t),fermo?1:1+.07*(1-Math.exp(-t/16)));return!!d;},
+buio:function(){tutti([CORNA,PRIMA].concat(ALTRI,ULTIMI,[VOLTO,"carbone","versa","bevi","tenda","fondo"]));},
+// una scena del rito sulla tela c: w e h in puntini, t in secondi da quando si apre. Torna falso finché l'immagine non c'è.
+scena:function(c,w,h,k,t,fermo){pronta(w,h);var d=disegno(k,t,fermo);mostra(c,d,fermo||k===TAZZA?1:liscio(-.3,.5,t),fermo?1:1+.05*(1-Math.exp(-t/16)));return!!d;},
 // il buio mentre il caffè scende: che cosa si vede dopo «s» secondi su «tot».
 // z tiene il turno: {i: quale, da: da quando, via: quando è stata toccata, verso: 1 avanti, -1 indietro, ord: l'ordine di questa volta, fin: da quando c'è il volto}. Con z.ora il volto arriva prima; arriva prima anche se, a forza di toccare, le altre sono finite.
 attesa:function(c,w,h,s,tot,z,fermo){pronta(w,h);var u,f,k,q,n=z.ord.length,D,d,C;
 if(!z.dur)z.dur=APRE;
 if(!z.fin&&(s>=tot-CHIUSA||z.ora)){z.fin=s;z.via=0;}
-if(z.fin&&z.via&&z.verso<0&&!z.ora&&s<tot-CHIUSA-2){if(s-z.via<=.4){mostra(c,ferma(VOLTO,ALTEZZA.volto,1).d,1-liscio(0,.36,s-z.via),1);return;}z.fin=0;z.da=s;z.via=0;z.visto=1;z.dur=max(6,(tot-CHIUSA-s)/(n-z.i));}
+if(z.fin&&z.via&&z.verso<0&&!z.ora&&s<tot-CHIUSA-2){if(s-z.via<=.4){mostra(c,disegno(VOLTO,s-z.fin,fermo),1-liscio(0,.36,s-z.via),fermo?1:vicino(VOLTO,(s-z.fin-.5)/CHIUSA));return;}z.fin=0;z.da=s;z.via=0;z.visto=1;z.dur=max(6,(tot-CHIUSA-s)/(n-z.i));}
 if(!z.fin&&((z.via&&s-z.via>.4)||s-z.da>z.dur)){if(z.via&&z.verso<0){z.i=max(0,z.i-1);}else if(z.i>=n-1)z.fin=s;else z.i++;
 z.visto=z.via&&z.verso<0;z.da=s;z.via=0;if(!z.fin)z.dur=(tot-CHIUSA-s)/(n-z.i);}
-if(z.fin&&s-z.fin>=.5){z.k=VOLTO;d=ferma(VOLTO,ALTEZZA.volto,1);mostra(c,d&&d.d,liscio(0,3.5,s-z.fin-.5),1);return;}
+if(z.fin&&s-z.fin>=.5){z.k=VOLTO;d=disegno(VOLTO,s-z.fin,fermo);mostra(c,d,liscio(0,3.5,s-z.fin-.5),fermo?1:vicino(VOLTO,(s-z.fin-.5)/CHIUSA));return;}
 u=s-z.da;k=z.k=z.ord[z.i];D=z.dur;q=k===CORNA;f=(q&&!z.visto?1:liscio(-.15,1,u))*(1-liscio(D-1.1,D-.05,u));if(z.via)f*=1-liscio(0,.36,s-z.via);if(z.fin)f*=1-liscio(0,.45,s-z.fin);
-C=fermo||z.visto?1:u<3?0:min(1,.09+.9*(u-3)/(CRESCE-3));
-d=q?corna(ALTEZZA.corna,min(1,H/W/1.78)*(W>H?.94:1),C):disegno(k,ALTEZZA[k]||.46,u,fermo,D);
+C=fermo||z.visto?1:min(1,.05+.95*u/CRESCE);                // le corna cominciano subito
+d=q&&C<1?corna(C):disegno(q?TAZZA:k,u,fermo,D);
 if(!d&&!z.via)z.da=s;
-mostra(c,d,f,fermo||k==="stella"?1:z.i%2&&k!=="occhio"?1+VICINO*(1-min(1,u/D)):1+VICINO*(q?.5:1)*min(1,u/D));}
+if(u>1.5)file(z.i<n-1?z.ord[z.i+1]:VOLTO).forEach(carica);
+mostra(c,d,f,fermo?1:vicino(k,u/D),VERSO[k]);}
 };
 })();
