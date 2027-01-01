@@ -40,7 +40,8 @@ var TIENE=.2,POCO=.04;
 function punti(v,prima){var L=W+4,b=new Float32Array(L*(H+3)),d=new Uint8Array(W*H),P=prima&&prima.d,R=P?prima.r:v.slice(),C=P?prima.c:new Uint8Array(W*H),x,y,p,i,o,n,e,k;
 for(y=0,i=0;y<H;y++){p=y*L+1;for(x=0;x<W;x++,p++,i++){o=b[p]+v[i]/255;k=.5;if(P){e=v[i]-R[i];if(e>7||e<-7){R[i]=v[i];C[i]=8;}else if(C[i])C[i]--;k=C[i]?POCO:TIENE;k=P[i]?.5-k:.5+k;}n=o>k?1:0;e=(o-n)*.125;if(e){b[p+1]+=e;b[p+2]+=e;b[p+L-1]+=e;b[p+L]+=e;b[p+L+1]+=e;b[p+2*L]+=e;}d[i]=n;}b[y*L+L]=0;}return{d:d,r:R,c:C};}
 // il posto di un'immagine sulla tela: intera, al centro
-function posto(iw,ih,ing){var s=min(W/iw,H/ih)*(ing||1);return{x:(W-iw*s)/2,y:(H-ih*s)*.48,dw:iw*s,dh:ih*s};}
+// solo la stella riempie tutto lo schermo, perché lo deve cancellare
+function posto(iw,ih,ing,piena){var s=(piena?max:min)(W/iw,H/ih)*(ing||1);return{x:(W-iw*s)/2,y:piena?min(0,max(H-ih*s,H/2-ih*s*.4545)):(H-ih*s)*.48,dw:iw*s,dh:ih*s};}
 function nero(){g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,W,H);g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";}
 function grigi(){var a=g.getImageData(0,0,W,H).data,v=new Uint8Array(W*H),i;for(i=0;i<v.length;i++)v[i]=a[i*4];return v;}
 // la posa p di un foglio, in x y w h: fra una posa e l'altra si sfuma. Due pixel in dentro: niente bordo della posa accanto
@@ -49,7 +50,7 @@ function passo(q,t,D,fermo){var p=q.p?q.p(fermo?0:t,D):fermo?0:t*q.f%q.n;return 
 // disegna i grigi della scena k all'istante t; torna una chiave (se è la stessa, non è cambiato niente) oppure falso se l'immagine non c'è ancora
 var VIVA={k:"",q:"",d:null};
 function ritrai(k,t,D,fermo){var F=FOGLI[k],o=carica(k),b,q,p,c,s,i,l;if(!o.ok)return false;
-if(F){p=passo(F,t,D,fermo);b=posto(o.im.naturalWidth/F.c,o.im.naturalHeight/F.r);c=""+p;}
+if(F){p=passo(F,t,D,fermo);b=posto(o.im.naturalWidth/F.c,o.im.naturalHeight/F.r,1,k.indexOf("stella")===0);c=""+p;}
 else{b=posto(o.im.naturalWidth,o.im.naturalHeight,k===TAZZA&&W>H?.94:1);c="";}
 var P=(PEZZI[k]||[]).map(function(q){var o=carica(q.s),p=o.ok?passo(q,t,D,fermo):-1;c+="|"+p;return{q:q,o:o,p:p};});
 if((q=GIRA[k])){s=carica(q.s);if(!s.ok)return false;l=fermo?0:Math.round(t*12)/12*q.v;c+="|"+l;}
