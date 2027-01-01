@@ -1794,13 +1794,13 @@ return e("div",{"data-schede":"1",role:"dialog","aria-modal":"true",style:{posit
 e("div",{onClick:ev=>ev.stopPropagation(),style:{width:"100%",maxWidth:560,background:T.bg,color:T.text,borderRadius:"20px 20px 0 0",padding:"26px 24px calc(22px + env(safe-area-inset-bottom))",boxSizing:"border-box",boxShadow:"0 -10px 40px rgba(0,0,0,0.35)",maxHeight:"calc(100dvh - env(safe-area-inset-top) - 8px)",overflowY:"auto"}},
 e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}},
 e("div",{style:{display:"flex",gap:7}},SCHEDE.map((x,k)=>e("span",{key:k,style:{width:k===i?22:7,height:7,borderRadius:4,background:k===i?T.accent:T.border,transition:"width .25s"}}))),
-e("button",{onClick:chiudi,"aria-label":en?"Close":"Chiudi","data-schede-chiudi":"1",style:{width:44,height:44,border:"none",background:"none",color:T.textSec,fontSize:26,cursor:"pointer",lineHeight:1}},"\u00D7")),
+i===N-1?e("span",{style:{height:44}}):e("button",{onClick:chiudi,"aria-label":en?"Close":"Chiudi","data-schede-chiudi":"1",style:{width:44,height:44,border:"none",background:"none",color:T.textSec,fontSize:26,cursor:"pointer",lineHeight:1}},"\u00D7")),
 e("div",{key:i,style:{animation:"fadeInstruction 0.35s ease-in"}},
 e("div",{style:{fontFamily:"inherit",fontSize:28,fontWeight:700,marginBottom:12}},en?sc[2]:sc[0]),
 e("div",{style:{fontSize:19,lineHeight:1.6,color:T.textSec,minHeight:"6.4em"}},en?sc[3]:sc[1]),
 sc[4]&&e("div",{"data-nota":"1",style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:16,lineHeight:1.55,color:T.textSec,borderTop:"1px solid "+T.border,paddingTop:12,marginTop:14}},en?sc[5]:sc[4])),
 e("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginTop:20,flexWrap:"wrap"}},
-i>0?e("button",{onClick:()=>setI(i-1),style:{background:"none",border:"none",color:T.textSec,fontSize:17,cursor:"pointer",padding:"10px 6px",minHeight:44,minWidth:44,fontFamily:"inherit"}},en?"Back":"Indietro"):(i===N-1?null:e("button",{onClick:chiudi,style:{background:"none",border:"none",color:T.textSec,fontSize:17,cursor:"pointer",padding:"10px 6px",minHeight:44,minWidth:44,fontFamily:"inherit"}},en?"Skip":"Salta")),
+i>0?e("button",{onClick:()=>setI(i-1),style:{background:"none",border:"none",color:T.textSec,fontSize:17,cursor:"pointer",padding:"10px 6px",minHeight:44,minWidth:44,fontFamily:"inherit"}},en?"Back":"Indietro"):e("span",null),
 i<N-1?e("button",{onClick:()=>setI(i+1),"data-schede-avanti":"1",style:pulsante},en?"Next":"Avanti"):e("button",{onClick:chiudi,"data-schede-comincia":"1",style:pulsante},en?"Begin":"Comincia")),
 i===N-1?e("button",{onClick:leggi,"data-schede-leggi":"1",style:{display:"block",margin:"10px auto 0",minHeight:44,padding:"8px 10px",background:"none",border:"none",color:T.accent,fontSize:17,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}},en?"More about Cafausica \u203A":"Leggi di più su Cafausica \u203A"):null));
 }
