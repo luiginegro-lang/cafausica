@@ -108,9 +108,10 @@ if(!z.fin&&((z.via&&s-z.via>.4)||s-z.da>z.dur)){if(z.via&&z.verso<0){z.i=max(0,z
 z.visto=z.via&&z.verso<0;z.da=s;z.via=0;if(!z.fin)z.dur=(tot-CHIUSA-s)/(n-z.i);}
 if(z.fin&&s-z.fin>=.5){z.k=VOLTO;d=disegno(VOLTO,s-z.fin,fermo);mostra(c,d,liscio(0,3.5,s-z.fin-.5),fermo?1:vicino(VOLTO,(s-z.fin-.5)/CHIUSA));return;}
 u=s-z.da;k=z.k=z.ord[z.i];D=z.dur;q=k===CORNA;f=(q&&!z.visto?1:liscio(-.15,1,u))*(1-liscio(D-1.1,D-.05,u));if(z.via)f*=1-liscio(0,.36,s-z.via);if(z.fin)f*=1-liscio(0,.45,s-z.fin);
-C=fermo||z.visto?1:min(1,.05+.95*u/CRESCE);                // le corna cominciano subito
-d=q&&C<1?corna(C):disegno(q?TAZZA:k,u,fermo,D);
-if(!d&&!z.via)z.da=s;
+C=fermo||z.visto?1:min(1,.165+.835*u/CRESCE);                // le corna cominciano subito
+if(q&&u>CRESCE-15)file(TAZZA).forEach(carica);              // la tazza intera è pronta prima che la crescita finisca
+d=q&&C<1?corna(C):disegno(q?TAZZA:k,u,fermo,D)||(q?corna(1):null);
+if(!d&&!z.via&&u<1.5)z.da=s;                                  // il tempo parte quando l'immagine c'è; poi non torna indietro
 if(u>1.5)file(z.i<n-1?z.ord[z.i+1]:VOLTO).forEach(carica);
 mostra(c,d,f,fermo?1:vicino(k,u/D),VERSO[k]);}
 };
