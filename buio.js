@@ -7,7 +7,7 @@
 var sin=Math.sin,cos=Math.cos,max=Math.max,min=Math.min,abs=Math.abs,floor=Math.floor;
 var liscio=function(a,b,x){x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
 var LUME={carbone:1,versa:1,fuoco:.5};           // scene a lume di candela o di fiamma: la luce trema
-// Nel buio: prima la tazza ferma della copertina, e dal caffè salgono piano le corna; poi il chicco peloso e gli altri, in movimento, ognuno una volta sola; alla fine il volto, fermo.
+// Nel buio: prima la tazza ferma della copertina, e dal caffè salgono piano le corna; poi il chicco peloso e gli altri, in movimento, ognuno una volta sola; alla fine il volto, bianco e fermo.
 var ALTRI=["stellato","occhio","zampe","cielo","fumatore","corridoio","luna","telo"];
 var CORNA="corna",TAZZA="corna0",PRIMA="peloso",VOLTO="volto";
 var APRE=66,CRESCE=60,CHIUSA=45;                           // secondi della prima e dell'ultima; il resto del tempo si divide fra le altre
