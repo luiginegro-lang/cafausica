@@ -37,29 +37,19 @@ body::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe
 body{font-family:'Atkinson Next',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font-family:inherit}
 img[src*='metodi/']{image-rendering:crisp-edges;image-rendering:pixelated}
-.caf-car,.caf-rul{scrollbar-width:none;-ms-overflow-style:none}.caf-car::-webkit-scrollbar,.caf-rul::-webkit-scrollbar{display:none}
-.caf-lato{position:absolute;top:0;width:54px;border:none;background:none;padding:0;margin:0;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
-.caf-lato svg{position:absolute;top:50%;margin-top:-20px;opacity:1;transition:opacity .2s,transform .15s;filter:drop-shadow(0 0 1.5px #000) drop-shadow(0 0 4px rgba(0,0,0,.8))}
-.caf-lato.sx svg{left:8px}.caf-lato.dx svg{right:8px}
-@media (hover:hover){.caf-lato:hover svg{opacity:1;transform:scale(1.12)}.caf-quadro:hover .caf-velina{opacity:.42}.caf-quadro:hover .caf-velina.ambra{opacity:1;background:#FBD48F}}
-.caf-lato:active svg{transform:scale(.88)}
-.caf-tacche{display:flex;gap:4px;padding:6px 14px 0}.caf-tacche button{color:inherit;flex:1 1 0;min-width:0;height:28px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center}.caf-tacche span{display:block;width:100%;height:3px;border-radius:2px;background:currentColor;opacity:.22;transition:opacity .25s,height .15s}.caf-tacche .qui span{opacity:1}
-@media (hover:hover) and (pointer:fine){.caf-lato{width:76px}.caf-lato svg{box-sizing:border-box;width:52px;height:52px;margin-top:-26px;padding:14px;border-radius:50%;background:rgba(0,0,0,.82);filter:none;box-shadow:0 0 0 2px #fff}.caf-lato.sx svg{left:14px}.caf-lato.dx svg{right:14px}.caf-tacche button:hover span{opacity:.7;height:6px}.caf-nome{font-weight:500!important}.caf-voce:hover .caf-nome,.caf-voce:focus-within .caf-nome{font-weight:800!important}.caf-car{cursor:grab}.caf-car.tira,.caf-car.tira *{cursor:grabbing!important}}
+@media (hover:hover){.caf-quadro:hover .caf-velina{opacity:.42}.caf-quadro:hover .caf-velina.ambra{opacity:1;background:#FBD48F}}
 .caf-velina{position:absolute;inset:0;background:#A3C9C7;mix-blend-mode:multiply;opacity:0;transition:opacity .35s;pointer-events:none;will-change:opacity}
 .caf-velina.ambra{background:#EDB65C;opacity:1;transition:background .3s}
 .caf-quadro{-webkit-tap-highlight-color:transparent}
 /* il colore si accende solo a tocco compiuto (classe scelto): se cambiasse sotto il dito, l'iPad perderebbe il trascinamento */
 .caf-quadro.scelto .caf-velina{opacity:1;transition:opacity .09s}.caf-quadro.scelto .caf-velina.ambra{background:#A3C9C7;transition:background .09s}
-.caf-bollo{position:absolute;right:10px;bottom:10px;width:60px;height:60px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;pointer-events:none;animation:bolloSu .32s cubic-bezier(.2,.8,.3,1) both}
-.caf-bollo>span{position:relative;z-index:1}
-.caf-bollo.nuovo{animation:bolloSu .32s cubic-bezier(.2,.8,.3,1) both,bolloBatte 1.4s ease-in-out calc(.45s + var(--r,0s)) 3}
-.caf-bollo.nuovo::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #FFFFFF;opacity:0;animation:bolloOnda 1.4s ease-out calc(.45s + var(--r,0s)) 3 both}
-.caf-bollo.nuovo::before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 62%) 130% 0/260% 100% no-repeat;animation:bolloLuce 1.4s ease-in-out calc(.45s + var(--r,0s)) 3 both}
-.caf-quadro:active .caf-bollo{transform:scale(.92)}
-@keyframes bolloSu{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
-@keyframes bolloOnda{0%{opacity:0;transform:scale(1)}18%{opacity:1}75%,100%{opacity:0;transform:scale(1.34)}}
-@keyframes bolloBatte{0%,60%,100%{transform:scale(1)}22%{transform:scale(1.1)}}
-@keyframes bolloLuce{0%{background-position:130% 0}60%,100%{background-position:-30% 0}}
+/* la griglia della home: nelle miniature il retino si sfuma, in grande resta a punti netti */
+.caf-quadro{display:block;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.caf-quadro .caf-tela{display:block;position:relative;overflow:hidden;background:#0B0B0B}
+.caf-tela img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto}
+.caf-porta{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;min-height:96px;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.caf-porta:active{transform:scale(.98)}
+.caf-volo{position:fixed;z-index:50;overflow:hidden;pointer-events:none;background:#0B0B0B}.caf-volo img{display:block;width:100%;height:100%;object-fit:cover}
 @keyframes smokeUp{0%{opacity:0.8;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(1.8)}}
 @keyframes cupAppear{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
 @keyframes fadeInstruction{0%{opacity:0}100%{opacity:1}}
@@ -1738,7 +1728,7 @@ az&&e("button",{onClick:az,style:{width:"100%",padding:"12px 10px",borderRadius:
 const SCHEDE=[
 ["Cos'è","Un'opera d'arte di Lu Cafausu che si usa per fare il caffè. Tredici metodi, dalla moka al filtro giapponese, con il tempo che ti guida passo per passo. Mentre l'acqua scende, resta posto per chi c'è e per chi manca.","What it is","A work of art by Lu Cafausu, used to make coffee. Thirteen methods, from the moka pot to the Japanese dripper, with the time guiding you step by step. While the water goes down, there is room for those who are here and those who are missing."],
 ["Per chi","Per chiunque: per chi non ha mai fatto un caffè filtro e per chi lo fa da anni. Si comincia dal semplice; il resto si apre con la pratica.","Who it is for","For anyone: for those who have never made a filter coffee and for those who have for years. You start simple; the rest opens up with practice."],
-["Come si usa","Scegli un metodo nel carosello: «Come si fa» ti mostra i gesti. Poi apri la ricetta «per cominciare», premi Inizia e segui il tempo. Alla fine assaggia: l'app ti propone una parola da cercare nella tazza.","How to use it","Choose a method in the carousel: «How it's made» shows you the gestures. Then open the recipe «to begin», press Start and follow the time. At the end, taste: the app offers you a word to look for in the cup."]
+["Come si usa","Scegli un metodo nella home: «Come si fa» ti mostra i gesti. Poi apri la ricetta «per cominciare», premi Inizia e segui il tempo. Alla fine assaggia: l'app ti propone una parola da cercare nella tazza.","How to use it","Choose a method on the home screen: «How it's made» shows you the gestures. Then open the recipe «to begin», press Start and follow the time. At the end, taste: the app offers you a word to look for in the cup."]
 ];
 // IL FIORE DEL CAFFÈ — cinque petali che si aprono con l'inspirazione e si chiudono con l'espirazione.
 // Tre giri di petali in sequenza (dal centro verso fuori) e un alone che si allarga: l'espansione del petto.
@@ -1989,18 +1979,15 @@ useEffect(()=>{const on=()=>setWsz(vpw());window.addEventListener("resize",on);w
 const wide=wsz.w>=640&&wsz.h>=520;
 // telefono in orizzontale: schermo basso, due colonne compatte (preparazione e Contemplare)
 const basso=wsz.w>=560&&wsz.h<520&&wsz.w>wsz.h;const righe2=wide||basso;
-// Carosello dei metodi: un dipinto per schermo sul telefono, due o tre affiancati su iPad, telefono aperto o computer.
-const carPageW=Math.min(wsz.w,wide?1180:720);
-const carPer=carPageW>=1100?3:(carPageW>=700?2:1);
-// i dipinti restano verticali (4:5): se lo schermo è basso (telefono in orizzontale, iPhone piccoli) si stringono in larghezza e il successivo si affaccia
-const carCap=wsz.h*(carPer>1?0.62:(wsz.h<760?0.54:0.66));let carSW=carPageW/carPer,carH=carSW*1.25;const carStretto=carH>carCap&&wsz.w>wsz.h;if(carStretto){carH=carCap;carSW=carH/1.25;}else if(carH>carCap){carH=Math.max(carCap,carSW);}
-const carVis=Math.max(1,Math.floor(carPageW/carSW+0.05));
-const [carFermo,setCarFermo]=useState(true);const carFermoRef=useRef(0);const carRef=useRef(null),rulRef=useRef(null),frecciaX=useRef(null);
-const[carI,setCarI]=useState(0);
-// All'apertura (e a ogni passaggio dalla soglia) la home riparte dal primo metodo, in alto.
-useEffect(()=>{const f=()=>{setCarI(0);try{const sc=carRef.current;if(sc)sc.scrollLeft=0;window.scrollTo(0,0);}catch(x){}};window.addEventListener("caf-entrato",f);return()=>window.removeEventListener("caf-entrato",f);},[]);
+// La home mostra tutti i metodi insieme: due colonne sul telefono, tre su iPad, quattro sugli schermi grandi.
+const pagW=Math.min(wsz.w,wide?1180:720);
+const gCol=pagW>=1000?4:(pagW>=560?3:2);
+// Il dipinto che si apre: dalla miniatura toccata vola fino al suo posto nella pagina del metodo.
+const voloDa=useRef(null);
+// All'apertura (e a ogni passaggio dalla soglia) la home riparte dall'alto.
+useEffect(()=>{const f=()=>{try{window.scrollTo(0,0);}catch(x){}};window.addEventListener("caf-entrato",f);return()=>window.removeEventListener("caf-entrato",f);},[]);
 const[benv,setBenv]=useState(()=>!LS.get("caf-benv"));
-// il bollo del carosello aspetta che la schermata d'ingresso e il benvenuto siano chiusi: solo allora appare e il suo anello si allarga
+// i luoghi aspettano che la schermata d'ingresso sia chiusa
 const[ingresso,setIngresso]=useState(()=>sogliaDovuta());
 useEffect(()=>{let t=0;const su=()=>{clearTimeout(t);setIngresso(true);};const giu=()=>{t=setTimeout(()=>setIngresso(false),650);};const v=()=>{if(document.visibilityState==="visible"&&sogliaDovuta())su();};
 window.addEventListener("caf-soglia",su);window.addEventListener("caf-entrato",giu);document.addEventListener("visibilitychange",v);
@@ -2009,12 +1996,6 @@ return()=>{clearTimeout(t);window.removeEventListener("caf-soglia",su);window.re
 useEffect(()=>{if(view!=="home"||ingresso||benv)return;let vivo=true;const ok=()=>vivo&&viewNow.current==="home"&&document.visibilityState==="visible";const va=()=>{if(document.visibilityState!=="visible")return;if(PROVA_LUOGO){if(ok()&&apparizione(PROVA_LUOGO,lang==="en"))PROVA_LUOGO=null;return;}controllaLuoghi(lang==="en",ok);};const t=setTimeout(va,900);document.addEventListener("visibilitychange",va);return()=>{vivo=false;clearTimeout(t);document.removeEventListener("visibilitychange",va);};},[view,ingresso,benv,lang]);
 const[avviso,setAvviso]=useState("");
 useEffect(()=>{if(!avviso)return;const t=setTimeout(()=>setAvviso(""),5200);return()=>clearTimeout(t);},[avviso]);
-useEffect(()=>{if(view!=="home")return;const sc=carRef.current;if(!sc||!sc.firstChild)return;sc.scrollLeft=carI*sc.firstChild.getBoundingClientRect().width;},[view,wsz.w,wsz.h]);
-const rulCentra=useRef(null),rulT=useRef(0);
-rulCentra.current=liscio=>{const r=rulRef.current,c=r&&r.children[carI+1];if(!c)return;const a=c.getBoundingClientRect(),b=r.getBoundingClientRect(),d=(a.left+a.right-b.left-b.right)/2;if(Math.abs(d)<1)return;if(liscio){try{r.scrollTo({left:r.scrollLeft+d,behavior:"smooth"});return;}catch(x){}}r.scrollLeft+=d;};
-useEffect(()=>{rulCentra.current(true);const t=setTimeout(()=>rulCentra.current(false),700);return()=>clearTimeout(t);},[carI,view,carPer,wsz.w,lang]);
-useEffect(()=>{const f=()=>{setTimeout(()=>rulCentra.current(false),80);};window.addEventListener("caf-entrato",f);window.addEventListener("caf-soglia",f);try{document.fonts.ready.then(f);}catch(x){}return()=>{clearTimeout(rulT.current);window.removeEventListener("caf-entrato",f);window.removeEventListener("caf-soglia",f);};},[]);
-const rulScorre=()=>{clearTimeout(rulT.current);rulT.current=setTimeout(()=>rulCentra.current(true),2500);};
 // Rientrando dopo almeno 5 minuti (da un'altra app, dalla posta…) la guida riparte dalla home,
 // tranne durante un brew (timer o frase del sorso), mentre si crea una ricetta e mentre si guardano i gesti.
 const viewNow=useRef(view);viewNow.current=view;const goHome=useRef(null);
@@ -2196,9 +2177,21 @@ return()=>{clearInterval(ir.current);document.removeEventListener("visibilitycha
 useEffect(()=>{if(view!=="brew"||done||!selR)return;const l=(selR.steps[cs]||{}).ore,p=(selR.steps[cs-1]||{}).ore;if(l)wakeLockOff();else if(p)wakeLockOn();},[view,cs,done]);
 useEffect(()=>{NB({t:"theme",bg:T.bg,dark:dm==="dark"});FASCIA.tema={bg:T.bg,dark:dm==="dark"};FASCIA.mostra();},[dm]);
 useFascia(view==="assaggio",CT.bg);
+// la posizione di ogni pagina la ricorda l'app: il browser, tornando indietro, riporterebbe la home in cima
+useEffect(()=>{try{history.scrollRestoration="manual";}catch(x){}},[]);
 const scrollMem=useRef({});const scrollKeyRef=useRef("");
 useEffect(()=>{const on=()=>{scrollMem.current[scrollKeyRef.current]=window.scrollY;};window.addEventListener("scroll",on,{passive:true});return()=>window.removeEventListener("scroll",on);},[]);
 React.useLayoutEffect(()=>{const k=view+"|"+(view==="method"?selM:"");scrollKeyRef.current=k;const keep=view==="home"||view==="method";window.scrollTo(0,keep?(scrollMem.current[k]||0):0);},[view,selM,selR&&selR.id]);
+React.useLayoutEffect(()=>{const da=voloDa.current;voloDa.current=null;if(view!=="method"||!da||FERMO())return;
+const q=document.querySelector("[data-quadro]");if(!q||!q.animate)return;const a=q.getBoundingClientRect();if(!a.width)return;
+const v=document.createElement("div");v.className="caf-volo";const im=document.createElement("img");im.src=da.img;im.style.objectPosition=da.fx+" 50%";v.appendChild(im);
+if(da.ambra){const w=document.createElement("span");w.className="caf-velina ambra";v.appendChild(w);}
+const px=r=>({left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});
+Object.assign(v.style,px(a));document.body.appendChild(v);q.style.visibility="hidden";
+let via=false;const fine=()=>{if(via)return;via=true;v.remove();q.style.visibility="";};
+const an=v.animate([px(da.r),px(a)],{duration:380,easing:"cubic-bezier(.2,.8,.2,1)"});an.onfinish=fine;an.oncancel=fine;const t=setTimeout(fine,600);
+window.addEventListener("touchmove",fine,{passive:true});window.addEventListener("wheel",fine,{passive:true});
+return()=>{clearTimeout(t);window.removeEventListener("touchmove",fine);window.removeEventListener("wheel",fine);fine();};},[view,selM]);
 useEffect(()=>{window.cafScanResult=function(t){t=String(t||"").trim();setView("advisor");if(!t){setCafMsg(lang==="en"?"I couldn't read any text: try again with more light, closer to the label.":"Non ho letto nessun testo: riprova con più luce e più vicino all'etichetta.");return;}setCaf({testo:t});cafApplica(t,lang==="en");};return()=>{window.cafScanResult=null;};},[lang]);
 
 const start=()=>{webAvvisiChiedi();setCs(0);setSe(0);setTe(0);setRun(true);setDone(false);setRat(0);setNotes("");setParola(null);setPagina(false);setVedi(false);setVediTutto(false);setView("brew");if(!selR?.rito)beep(660,200);wakeLockOn();};
@@ -2305,22 +2298,22 @@ const cafScan=()=>{setView("advisor");if(NATIVE)NB({t:"scanLabel",lang:lang});el
 // ===== CAROSELLO DEI METODI =====
 const CAR_FX={ibrik:"88%"};
 const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length+(window.GESTI&&GESTI.scena?1:0)},{id:"__assaggio",name:lang==="en"?"Contemplate":"Contemplare",img:"metodi/contemplare.webp",fx:"50%",n:null}]);
-const CAR_N=CAR.length;
 const nRic=n=>n===null?(lang==="en"?"with coffee, a practice":"con il caffè, una pratica"):n+" "+(lang==="en"?(n===1?"recipe":"recipes"):(n===1?"ricetta":"ricette"));
-const carW=()=>{const sc=carRef.current;return sc&&sc.firstChild?(sc.firstChild.getBoundingClientRect().width||1):1;};
-const carScroll=()=>{const sc=carRef.current;if(!sc)return;if(carFermo)setCarFermo(false);clearTimeout(carFermoRef.current);carFermoRef.current=setTimeout(()=>setCarFermo(true),160);const i=Math.max(0,Math.min(CAR_N-1,Math.round(sc.scrollLeft/carW())));if(i!==carI)setCarI(i);};
-const carGo=i=>{const sc=carRef.current;if(!sc)return;i=Math.max(0,Math.min(CAR_N-1,i));sc.scrollTo({left:i*carW(),behavior:"smooth"});setCarI(i);};
-// con il mouse si trascina come con il dito; un trascinamento non apre la ricetta
-const carTira=ev=>{if(ev.pointerType!=="mouse"||ev.button)return;const sc=carRef.current;if(!sc)return;const x0=ev.clientX,s0=sc.scrollLeft;let mosso=false;
-const mv=q=>{const d=q.clientX-x0;if(!mosso&&Math.abs(d)<6)return;if(!mosso){mosso=true;sc.style.scrollSnapType="none";sc.classList.add("tira");}sc.scrollLeft=s0-d;};
-const su=q=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",su);removeEventListener("pointercancel",su);if(!mosso)return;const d=q.clientX-x0,w=carW(),k=s0/w-d/w,i=Math.max(0,Math.min(CAR_N-carVis,d<0?Math.ceil(k-.15):Math.floor(k+.15)));sc.classList.remove("tira");const no=c=>{c.preventDefault();c.stopPropagation();};addEventListener("click",no,true);setTimeout(()=>removeEventListener("click",no,true),0);carGo(i);setTimeout(()=>{sc.style.scrollSnapType="x mandatory";},520);};
-addEventListener("pointermove",mv);addEventListener("pointerup",su);addEventListener("pointercancel",su);};
-const carTasti=ev=>{const d=ev.key==="ArrowRight"?1:ev.key==="ArrowLeft"?-1:0;if(!d||ev.altKey||ev.metaKey||ev.ctrlKey)return;ev.preventDefault();carGo(Math.max(0,Math.min(CAR_N-carVis,carI+d)));};
-const bollo=(c,on)=>on&&!ingresso&&!benv?e("span",{"aria-hidden":"true","data-bollo":c.id,className:"caf-bollo nuovo",style:{"--r":(carPer>1?Math.max(0,CAR.indexOf(c)-carI)*.18:0)+"s",background:T.fill,color:T.onFill,...(c.id==="__riti"?{right:"auto",left:10}:{})}},c.n===null?e("span",{style:{fontSize:16,fontWeight:700}},lang==="en"?"enter":"entra"):[e("span",{key:"n",style:{fontSize:23,fontWeight:800}},c.n),e("span",{key:"r",style:{fontSize:lang==="en"?12:13,fontWeight:700,marginTop:2}},lang==="en"?(c.n===1?"recipe":"recipes"):(c.n===1?"ricetta":"ricette"))]):null;
 const rigaTx=c=>c.id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0]):c.n===null?(lang==="en"?"with coffee":"con il caffè"):"";
-const apriMetodo=id=>{LS.set("caf-aperto",1);if(id==="__assaggio"){setAsI(-1);setAsParola("");setView("assaggio");return;}setSelM(id);setView("method");try{window.scrollTo(0,0);}catch(x){}};
+const apriMetodo=(id,q)=>{LS.set("caf-aperto",1);if(id==="__assaggio"){setAsI(-1);setAsParola("");setView("assaggio");return;}
+const c=CAR.find(x=>x.id===id),t=q&&q.querySelector(".caf-tela");voloDa.current=c&&t?{img:c.img,fx:c.fx||"50%",ambra:id==="__riti",r:t.getBoundingClientRect()}:null;
+scrollMem.current["method|"+id]=0;setSelM(id);setView("method");};
+const tocca=(id,ev)=>{const q=ev.currentTarget;if(q.classList.contains("scelto"))return;q.classList.add("scelto");setTimeout(()=>{q.classList.remove("scelto");apriMetodo(id,q);},130);};
 
 // HOME
+const portaSt={color:T.text,background:T.surface,border:"1px solid "+T.border,borderRadius:12,padding:"14px"};
+const porta=(t,sub,go,extra)=>e("button",{...extra,onClick:go,className:"caf-porta",style:portaSt},e("span",{style:{fontWeight:700,fontSize:19,lineHeight:1.2}},t),e("span",{style:{fontSize:16,lineHeight:1.3,color:T.textSec}},sub));
+const titolo=t=>e("h2",{style:{margin:"26px 20px 12px",fontSize:23,lineHeight:1.2,fontWeight:800,color:T.text}},t);
+const griglia=n=>({display:"grid",gridTemplateColumns:"repeat("+n+",minmax(0,1fr))",gap:"18px 10px",padding:"0 16px"});
+// ogni dipinto con il suo nome sotto; l'AFA, che è di Lu Cafausu, sta da sola e intera
+const quadretto=(c,o={})=>{const fianco=o.largo&&gCol>2;const sotto=c.n===null?(lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti"):rigaTx(c)||nRic(c.n);return e("button",{key:c.id,onClick:ev=>tocca(c.id,ev),className:"caf-quadro","aria-label":c.name+", "+sotto,"data-metodo":c.id,style:o.largo?{margin:"18px 16px 0",width:"calc(100% - 32px)",display:fianco?"grid":"block",gridTemplateColumns:"minmax(0,3fr) minmax(0,2fr)",columnGap:20,alignItems:"end"}:null},
+e("span",{className:"caf-tela",style:{aspectRatio:o.largo||o.tondo?"1 / 1":"4 / 5"}},e("img",{src:c.img,alt:"",decoding:"sync",draggable:false,style:{objectPosition:(c.fx||"50%")+" 50%"}}),e("span",{className:"caf-velina"+(c.id.slice(0,2)==="__"?" ambra":"")})),
+e("span",{style:{display:"block",padding:"8px 2px 0"}},e("span",{style:{display:"block",fontSize:fianco?26:18,fontWeight:700,lineHeight:1.2}},c.name),e("span",{style:{display:"block",fontSize:16,lineHeight:1.35,color:T.textSec,marginTop:2}},sotto)));};
 if(view==="home")return e("div",{"data-home":"1",style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:{padding:"22px 20px 6px"}},
 e("div",{style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12,flexWrap:"wrap"}},
@@ -2331,32 +2324,16 @@ e("button",{onClick:toggleLang,"aria-label":lang==="it"?"English":"Italiano",sty
 e("button",{onClick:togTh,"aria-label":dm==="dark"?(lang==="en"?"Light theme":"Tema chiaro"):(lang==="en"?"Dark theme":"Tema scuro"),style:{width:44,height:44,borderRadius:"50%",border:"1.5px solid "+T.border,background:T.surface,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0,flexShrink:0,fontSize:18,color:T.accentLight}},dm==="dark"?"\u2600\uFE0E":"\u263D\uFE0E"))),
 e("button",{onClick:()=>setBenv(true),"data-che-cos-e":"1",style:{background:"none",border:"none",padding:"8px 0",marginTop:0,minHeight:44,fontSize:17,fontWeight:600,color:T.accentLight,lineHeight:1.3,fontFamily:"inherit",cursor:"pointer",textAlign:"left"}},lang==="en"?"What is it? \u203A":"Che cos'è? \u203A"),
 ),
-(()=>{const per=carPer;const H=Math.round(carH);const base=carStretto?Math.round(carSW)+"px":(100/per)+"%";
-const freccia=(dir)=>{const off=dir<0?carI<=0:carI>=CAR_N-carVis;if(off)return null;return e("button",{onClick:()=>carGo(Math.max(0,Math.min(CAR_N-carVis,carI+dir*Math.max(1,carVis)))),className:"caf-lato "+(dir<0?"sx":"dx"),"aria-label":dir<0?(lang==="en"?"Previous":"Precedente"):(lang==="en"?"Next":"Successivo"),"data-freccia":dir<0?"sx":"dx",onTouchStart:ev=>{const t=ev.touches[0];frecciaX.current=t?t.clientX:null;},onTouchEnd:ev=>{const t=ev.changedTouches[0],x=frecciaX.current;frecciaX.current=null;if(!t||x===null||Math.abs(t.clientX-x)<24)return;if(ev.cancelable)ev.preventDefault();carGo(Math.max(0,Math.min(CAR_N-carVis,carI+(t.clientX<x?1:-1))));},style:{top:Math.round(H/2-60),height:120,touchAction:"pan-y",[dir<0?"left":"right"]:0}},
-e("svg",{width:24,height:40,viewBox:"0 0 26 44",fill:"none",stroke:"#FFFFFF",strokeWidth:4.8,strokeLinecap:"round",strokeLinejoin:"round"},e("path",{d:dir<0?"M19 6 L7 22 L19 38":"M7 6 L19 22 L7 38"})));};
-return e("div",{"data-carosello":"1",onKeyDown:carTasti,style:{position:"relative",marginTop:10}},
-e("div",{ref:carRef,className:"caf-car",onScroll:carScroll,onPointerDown:carTira,style:{display:"flex",overflowX:"auto",overflowY:"hidden",scrollSnapType:"x mandatory",WebkitOverflowScrolling:"touch",overscrollBehaviorX:"contain"}},
-CAR.map((c,i)=>e("div",{key:c.id,className:"caf-voce",style:{flex:"0 0 "+base,minWidth:0,scrollSnapAlign:"start",scrollSnapStop:"always",boxSizing:"border-box",borderLeft:(i>0&&per>1)?"4px solid "+T.bg:"none"}},
-e("button",{onClick:ev=>{const q=ev.currentTarget;if(q.classList.contains("scelto"))return;q.classList.add("scelto");setTimeout(()=>{q.classList.remove("scelto");apriMetodo(c.id);},130);},className:"caf-quadro","aria-label":c.name+", "+nRic(c.n),"data-metodo":c.id,style:{display:"block",width:"100%",height:H,padding:0,margin:0,border:"none",cursor:"pointer",background:"#0B0B0B",position:"relative",overflow:"hidden"}},
-c.img?e("img",{src:c.img,alt:"",loading:Math.abs(i-carI)<=carVis?"eager":"lazy",decoding:"async",draggable:false,style:{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:c.fx+" 50%"}})
-:e("div",{style:{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"0 10%"}},e("div",{style:{textAlign:"center"}},e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:"clamp(28px,7.6vw,42px)",letterSpacing:"0.16em",color:"#E4E3E0",lineHeight:1.1}},lang==="en"?"CONTEMPLATE":"CONTEMPLARE"),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:24,color:"#E4E3E0",marginTop:8}},lang==="en"?"with coffee":"con il caffè")),e("div",{style:{width:36,height:1,background:"#6E6A66"}}),e("div",{style:{fontFamily:"'Literata',Georgia,serif",fontSize:17,color:"#9A958F",textAlign:"center",lineHeight:1.5}},lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti")),e("span",{className:"caf-velina"+(c.id==="__riti"||c.id==="__assaggio"?" ambra":"")}),bollo(c,per>1||(carFermo&&i===carI))),
-per>1?e("div",{style:{padding:"12px 14px 4px"}},e("div",{className:"caf-nome",style:{fontFamily:"inherit",fontSize:21,fontWeight:700,color:T.text,lineHeight:1.2}},c.name),rigaTx(c)?e("div",{style:{fontSize:15,color:T.textSec,marginTop:2}},rigaTx(c)):null):null))),
-freccia(-1),freccia(1),per>1&&CAR_N>carVis?e("div",{className:"caf-tacche","data-tacche":"1",style:{color:T.text}},CAR.map((c,i)=>e("button",{key:c.id,title:c.name,"aria-label":c.name,className:i>=carI&&i<carI+carVis?"qui":"",onClick:()=>carGo(Math.max(0,Math.min(CAR_N-carVis,i-(carVis>2?1:0))))},e("span",null)))):null,
-per===1?e("div",{ref:rulRef,onScroll:rulScorre,className:"caf-rul","data-righello":"1",style:{display:"flex",alignItems:"baseline",gap:24,overflowX:"auto",whiteSpace:"nowrap",padding:"14px 0 2px"}},
-e("span",{style:{flex:"0 0 40%"}}),
-CAR.map((c,i)=>e("button",{key:c.id,onClick:()=>{if(i===carI)apriMetodo(c.id);else carGo(i);},style:{flex:"0 0 auto",background:"none",border:"none",padding:"8px 0",minHeight:44,minWidth:44,cursor:"pointer",fontFamily:"inherit",fontSize:i===carI?23:17,fontWeight:i===carI?700:500,color:i===carI?T.text:T.textDim,transition:"font-size .25s, color .25s"}},c.name)),
-e("span",{style:{flex:"0 0 40%"}})):null,
-per===1?e("div",{style:{textAlign:"center",fontSize:15,lineHeight:"20px",minHeight:20,color:T.textSec,padding:"0 0 4px"}},CAR[carI]?rigaTx(CAR[carI]):""):null);})(),
-e("div",{style:{padding:"4px 16px 6px"}},(()=>{const som=cafSommario(caf,lang);return e("div",{...KB,"data-tuo-caffe":"1",onClick:()=>setView("advisor"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
-e("div",{style:{minWidth:0}},e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},lang==="en"?"What coffee do you have?":"Che caffè hai?"),e("div",{style:{fontSize:16,color:T.textSec}},som||(lang==="en"?"From the label to the recipe":"Dall'etichetta alla ricetta"))),
-e("div",{style:{marginLeft:"auto",flexShrink:0}},ICO.right(16)));})()),
-e(InstallaCard,{lang,place:"home"}),
-e("div",{style:wide?{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",alignItems:"start",paddingTop:8}:null},
-hist.length>0&&e("div",{style:{padding:wide?"8px 16px 4px":"14px 16px 4px"}},e("div",{...KB,onClick:()=>setView("history"),style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12}},ICO.history(20),e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},(lang==="en"?"Your diary":"Il tuo diario")),e("div",{style:{fontSize:16,color:T.textSec}},hist.length+(lang==="en"?(hist.length===1?" page":" pages"):(hist.length===1?" pagina":" pagine")))),e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
-e("div",{style:{padding:"4px 16px 6px"}},e("div",{...KB,onClick:()=>{setView("laboratorio");window.scrollTo(0,0);},"data-laboratorio":"1",style:{...S.cd,background:T.surface,border:"1px solid "+T.border,display:"flex",alignItems:"center",gap:12,cursor:"pointer"}},
-e("div",null,e("div",{style:{fontWeight:700,fontSize:TF.bLg()}},lang==="en"?"Existential workshop":"Laboratorio esistenziale"),e("div",{style:{fontSize:16,color:T.textSec}},lang==="en"?"Grind · water · roasting · words · your recipes · memory":"Macinatura · acqua · tostatura · parole · ricette tue · memoria")),
-e("div",{style:{marginLeft:"auto"}},ICO.right(16)))),
-),
+e("div",{style:{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10,padding:"6px 16px 0"}},
+porta(lang==="en"?"What coffee do you have?":"Che caffè hai?",cafSommario(caf,lang)||(lang==="en"?"From the label to the recipe":"Dall'etichetta alla ricetta"),()=>setView("advisor"),{"data-tuo-caffe":"1"}),
+porta(lang==="en"?"Existential workshop":"Laboratorio esistenziale",lang==="en"?"Grind, water, roasting, words":"Macinatura, acqua, tostatura, parole",()=>setView("laboratorio"),{"data-laboratorio":"1"}),
+hist.length>0&&e("button",{onClick:()=>setView("history"),"data-diario":"1",className:"caf-porta",style:{...portaSt,gridColumn:"1 / -1",minHeight:52,padding:"10px 14px",flexDirection:"row",alignItems:"center",justifyContent:"flex-start",gap:12}},ICO.history(20),e("span",{style:{fontWeight:700,fontSize:18}},lang==="en"?"Your diary":"Il tuo diario"),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},hist.length+(lang==="en"?(hist.length===1?" page":" pages"):(hist.length===1?" pagina":" pagine"))),ICO.right(16))),
+titolo(lang==="en"?"Methods":"I metodi"),
+e("div",{"data-griglia":"metodi",style:griglia(gCol)},CAR.filter(c=>c.id!=="afa"&&c.id.slice(0,2)!=="__").map(c=>quadretto(c))),
+CAR.filter(c=>c.id==="afa").map(c=>quadretto(c,{largo:true})),
+titolo(lang==="en"?"With coffee":"Con il caffè"),
+e("div",{"data-griglia":"caffe",style:griglia(2)},CAR.filter(c=>c.id.slice(0,2)==="__").map(c=>quadretto(c,{tondo:true}))),
+e("div",{style:{paddingTop:16}},e(InstallaCard,{lang,place:"home"})),
 e("div",{style:{padding:"16px 20px 32px",textAlign:"center"}},e("div",{style:{fontSize:16,color:T.textDim,marginTop:8,letterSpacing:2}},e(LuPunto,{lang,centro:true}))),
 benv&&e(Benvenuto,{lang,chiudi:()=>{LS.set("caf-benv",1);setBenv(false);},leggi:()=>{LS.set("caf-benv",1);setBenv(false);setView("cafausica");try{window.scrollTo(0,0);}catch(x){}}}),
 avviso&&e("div",{"data-avviso":"1",onClick:()=>setAvviso(""),style:{position:"fixed",left:16,right:16,bottom:"calc(18px + env(safe-area-inset-bottom))",zIndex:60,maxWidth:520,margin:"0 auto",padding:"14px 18px",borderRadius:14,background:T.surfaceHi,border:"1px solid "+T.accent,color:T.text,fontSize:16,lineHeight:1.45,boxShadow:"0 8px 24px rgba(0,0,0,0.3)",cursor:"pointer"}},avviso),
@@ -2528,16 +2505,18 @@ const st=!isRiti&&window.GESTI&&GESTI.ha(selM)?ALL_R.find(r=>r.id===STARTER[selM
 const comeSiFa=st?e("button",{onClick:()=>{setSelR(st);setCc(st.baseCoffee);setFromAdv(false);setView("gesti");},"data-mai-fatto":"1",style:{...S.cd,display:"flex",alignItems:"center",gap:14,width:"100%",textAlign:"left",padding:"10px 16px 10px 10px",cursor:"pointer",fontFamily:"inherit",color:T.text,boxSizing:"border-box"}},e(GestiMini,{metodo:selM,scuro:dm==="dark"}),e("span",{style:{minWidth:0,flex:1}},e("span",{style:{display:"block",fontWeight:700,fontSize:TF.md(),lineHeight:1.25}},en?"How it's made":"Come si fa"),e("span",{style:{display:"block",fontSize:16,color:T.textSec,marginTop:3}},GESTI.passi(selM,en).length+(en?" drawn steps":" gesti disegnati"))),ICO.right(16)):null;
 const conMorti=isRiti&&window.GESTI&&GESTI.scena;
 const morti=conMorti?e("button",{onClick:()=>setView("morti"),"data-morti":"1",style:{...S.cd,display:"flex",alignItems:"center",gap:14,width:"100%",textAlign:"left",padding:"14px 16px 14px 12px",cursor:"pointer",fontFamily:"inherit",color:T.text,boxSizing:"border-box"}},e(MortiMini,{scuro:dm==="dark"}),e("span",{style:{minWidth:0,flex:1}},e("span",{style:{display:"block",fontWeight:700,fontSize:TF.md(),lineHeight:1.25}},en?"The coffee of the dead":"Il caffè dei morti"),e("span",{style:{display:"block",fontSize:TF.bMd(),color:T.textSec,marginTop:6,lineHeight:1.45}},en?"Two coffees, for those who are here and for the one who is absent.":"Due caffè, per chi c’è e per chi manca."),e("span",{style:{display:"block",fontSize:16,color:T.textDim,marginTop:6}},en?"before dawn · no timer":"prima dell’alba · senza timer")),ICO.right(16)):null;
-const lista=e("div",{style:{padding:wide?"4px 0 20px":"16px 20px 20px"}},
+const lista=e("div",{style:{padding:wide&&wsz.w>wsz.h?"0 0 20px":"16px 20px 20px"}},
 morti,comeSiFa,prime.map(scheda),
 altre.length>0&&!vediAltre&&e("button",{onClick:()=>setAltreAperte(true),"data-altre":"1",style:{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",padding:"16px 18px",borderRadius:12,border:"1px solid "+T.border,background:T.surface,color:T.text,fontSize:17,fontWeight:600,cursor:"pointer",fontFamily:"inherit",boxSizing:"border-box",marginBottom:12}},e("span",null,(en?"Other recipes":"Altre ricette")+" ("+altre.length+")"),ICO.right(16)),
 vediAltre&&altre.length>0&&e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,margin:"14px 2px 10px"}},en?"Other recipes":"Altre ricette"),
 vediAltre&&altre.map(scheda));
-const quadro=e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.style.display="none";},style:{display:"block",width:wide?"100%":"min(100%, 62vh)",aspectRatio:"1 / 1",height:"auto",margin:"0 auto",objectFit:"cover"}});
-const testa=intro?e("div",{"data-intro":"1",style:{padding:wide?"16px 2px 0":"16px 22px 0"}},e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.text}},en?intro[2]:intro[0]),e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.textSec,marginTop:4}},en?intro[3]:intro[1])):null;
+// il dipinto più grande possibile, come nella home di prima: a tutta larghezza in verticale, a tutta altezza di fianco alle ricette in orizzontale
+const fianco=wide&&wsz.w>wsz.h;const qAlt=fianco?Math.max(300,wsz.h-76-(intro?190:30)):(basso?wsz.h*.86:Math.min(pagW*1.25,wsz.h*(wide?.62:(wsz.h<760?.54:.66))));
+const quadro=e("div",{"data-quadro":"1",style:{position:"relative",overflow:"hidden",background:"#0B0B0B",width:basso?"min(100%,"+Math.round(qAlt)+"px)":"100%",height:Math.round(qAlt),margin:"0 auto"}},e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.parentNode.style.display="none";},style:{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:(CAR_FX[selM]||"50%")+" 50%"}}),isRiti&&e("span",{className:"caf-velina ambra"}));
+const testa=intro?e("div",{"data-intro":"1",style:{padding:fianco?"16px 2px 0":"16px 22px 0"}},e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.text}},en?intro[2]:intro[0]),e("div",{style:{fontSize:TF.bLg(),lineHeight:1.55,color:T.textSec,marginTop:4}},en?intro[3]:intro[1])):null;
 return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:S.hd},e("button",{onClick:home,style:S.ibBack,"aria-label":(en?"Back":"Indietro"),"data-back":"1"},ICO.chev(22,T.accent)),e("span",{style:{...S.ht,fontSize:TF.md()}},mo?.name),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},(recs.length+(conMorti?1:0))+(recs.length===1&&!conMorti?(en?" recipe":" ricetta"):(en?" recipes":" ricette")))),
-wide?e("div",{style:{display:"grid",gridTemplateColumns:"minmax(0,5fr) minmax(0,6fr)",columnGap:28,alignItems:"start",padding:"8px 24px 0"}},
+fianco?e("div",{style:{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)",columnGap:28,alignItems:"start",padding:"8px 24px 0"}},
 e("div",{style:{position:"sticky",top:"calc(76px + env(safe-area-inset-top))"}},quadro,testa),lista)
 :e("div",null,quadro,testa,lista));}
 
