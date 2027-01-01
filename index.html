@@ -2388,10 +2388,10 @@ const portaSt={color:T.text,background:T.surface,border:"1px solid "+T.border,bo
 const porta=(t,sub,go,extra)=>e("button",{...extra,onClick:go,className:"caf-porta",style:portaSt},e("span",{style:{fontWeight:700,fontSize:19,lineHeight:1.2}},t),e("span",{style:{fontSize:16,lineHeight:1.3,color:T.textSec}},sub));
 const titolo=t=>e("h2",{style:{margin:"26px 20px 12px",fontSize:23,lineHeight:1.2,fontWeight:800,color:T.text}},t);
 const griglia=n=>({display:"grid",gridTemplateColumns:"repeat("+n+",minmax(0,1fr))",gap:"18px 10px",padding:"0 16px",alignItems:"start"});
-// ogni dipinto con il suo nome sotto; l'AFA, che è di Lu Cafausu, sta da sola e intera
-const quadretto=(c,o={})=>{const fianco=o.largo&&gCol>2;const tz=METODO_TAZZA[c.id];const sotto=tz?tz[lang==="en"?1:0]:rigaTx(c);return e("button",{key:c.id,onClick:ev=>tocca(c.id,ev),className:"caf-quadro","aria-label":c.name+", "+sotto,"data-metodo":c.id,style:o.largo?{margin:"18px 16px 0",width:"calc(100% - 32px)",display:fianco?"grid":"block",gridTemplateColumns:"minmax(0,3fr) minmax(0,2fr)",columnGap:20,alignItems:"end"}:null},
-e("span",{className:"caf-tela",style:{aspectRatio:o.largo||o.tondo?"1 / 1":"4 / 5"}},e("img",{src:c.img,alt:"",decoding:"sync",draggable:false,style:{objectPosition:(c.fx||"50%")+" 50%",transformOrigin:(c.id==="ibrik"?"100%":"50%")+" 0",transform:CAR_ZOOM[c.id]?"scale("+CAR_ZOOM[c.id]+")":"none"}}),e("span",{className:"caf-velina"+(c.id.slice(0,2)==="__"?" ambra":"")})),
-e("span",{style:{display:"block",padding:"8px 2px 0"}},e("span",{style:{display:"block",fontSize:fianco?26:18,fontWeight:700,lineHeight:1.2}},c.name),e("span",{style:{display:"block",fontSize:16,lineHeight:1.35,color:T.textSec,marginTop:2}},sotto)));};
+// ogni dipinto con il suo nome sotto; l'AFA, i rituali e contemplare stanno da soli, grandi e interi
+const quadretto=(c,o={})=>{const tz=METODO_TAZZA[c.id];const sotto=tz?tz[lang==="en"?1:0]:rigaTx(c);return e("button",{key:c.id,onClick:ev=>tocca(c.id,ev),className:"caf-quadro","aria-label":c.name+", "+sotto,"data-metodo":c.id},
+e("span",{className:"caf-tela",style:{aspectRatio:o.largo?"1 / 1":"4 / 5"}},e("img",{src:c.img,alt:"",decoding:"sync",draggable:false,style:{objectPosition:(c.fx||"50%")+" 50%",transformOrigin:(c.id==="ibrik"?"100%":"50%")+" 0",transform:CAR_ZOOM[c.id]?"scale("+CAR_ZOOM[c.id]+")":"none"}}),e("span",{className:"caf-velina"+(c.id.slice(0,2)==="__"?" ambra":"")})),
+e("span",{style:{display:"block",padding:"8px 2px 0"}},e("span",{style:{display:"block",fontSize:o.largo&&gCol>2?22:18,fontWeight:700,lineHeight:1.2}},c.name),e("span",{style:{display:"block",fontSize:16,lineHeight:1.35,color:T.textSec,marginTop:2}},sotto)));};
 if(view==="home")return e("div",{"data-home":"1",style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:{padding:"22px 20px 6px"}},
 e("div",{style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12,flexWrap:"wrap"}},
@@ -2408,9 +2408,7 @@ porta(lang==="en"?"Existential workshop":"Laboratorio esistenziale",lang==="en"?
 hist.length>0&&e("button",{onClick:()=>setView("history"),"data-diario":"1",className:"caf-porta",style:{...portaSt,gridColumn:"1 / -1",minHeight:52,padding:"10px 14px",flexDirection:"row",alignItems:"center",justifyContent:"flex-start",gap:12}},ICO.history(20),e("span",{style:{fontWeight:700,fontSize:18}},lang==="en"?"Your diary":"Il tuo diario"),e("span",{style:{marginLeft:"auto",fontSize:16,color:T.textSec}},hist.length+(lang==="en"?(hist.length===1?" page":" pages"):(hist.length===1?" pagina":" pagine"))),ICO.right(16))),
 titolo(lang==="en"?"Methods":"I metodi"),
 e("div",{"data-griglia":"metodi",style:griglia(gCol)},CAR.filter(c=>c.id!=="afa"&&c.id.slice(0,2)!=="__").map(c=>quadretto(c))),
-CAR.filter(c=>c.id==="afa").map(c=>quadretto(c,{largo:true})),
-titolo(lang==="en"?"With coffee":"Con il caffè"),
-e("div",{"data-griglia":"caffe",style:griglia(2)},CAR.filter(c=>c.id.slice(0,2)==="__").map(c=>quadretto(c,{tondo:true}))),
+e("div",{"data-griglia":"grandi",style:{...griglia(wsz.w>wsz.h?3:1),marginTop:18}},["afa","__riti","__assaggio"].map(k=>CAR.find(c=>c.id===k)).filter(Boolean).map(c=>quadretto(c,{largo:true}))),
 e("div",{style:{paddingTop:16}},e(InstallaCard,{lang,place:"home"})),
 e("div",{style:{padding:"16px 20px 32px",textAlign:"center"}},e("div",{style:{fontSize:16,color:T.textDim,marginTop:8,letterSpacing:2}},e(LuPunto,{lang,centro:true}))),
 benv&&e(Benvenuto,{lang,chiudi:()=>{LS.set("caf-benv",1);setBenv(false);},leggi:()=>{LS.set("caf-benv",1);setBenv(false);setView("cafausica");try{window.scrollTo(0,0);}catch(x){}}}),
