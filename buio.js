@@ -1,16 +1,18 @@
 /* Cafausica — Caffè nero con stelle: le immagini del rito e quelle del buio.
    Sono scene modellate in tre dimensioni (cartella buio/), in grigi; qui diventano puntini bianchi e neri, come i dipinti dei metodi.
+   Ogni immagine è un piccolo file .js che la porta dentro di sé: così anche nell'app iPhone i suoi pixel si possono leggere.
    Espone window.BUIO. */
 (function(){
 "use strict";
 var sin=Math.sin,max=Math.max,min=Math.min;
 var liscio=function(a,b,x){x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
-var LUME={carbone:1,versa:1,anisetta:1,fuoco:.5};           // scene a lume di candela o di fiamma: la luce trema
+var LUME={carbone:1,versa:1,fuoco:.5};           // scene a lume di candela o di fiamma: la luce trema
 var CREATURE=["stellato","occhio","peloso","cielo","fumatore","albero","telo"];
 var BATTE=["occhio","occhio1","occhio2","occhio3"];          // l'occhio che si chiude
 var ALTEZZA={cielo:.6,telo:.4,albero:.58,stellato:.38,fumatore:.4};                 // che parte tenere quando lo schermo è largo e l'immagine si taglia
 var IMM={},prima="";
-function carica(k){var o=IMM[k];if(!o){o=IMM[k]={im:new Image(),ok:false};o.im.onload=function(){o.ok=true;};o.im.onerror=function(){setTimeout(function(){IMM[k]=null;},4000);};o.im.decoding="async";o.im.src="buio/"+k+".webp";}return o;}
+window.BUIO_FOTO=function(k,d){var o=IMM[k]||(IMM[k]={im:new Image(),ok:false});o.im.onload=function(){o.ok=true;};o.im.src=d;};
+function carica(k){var o=IMM[k];if(!o){o=IMM[k]={im:new Image(),ok:false};var s=document.createElement("script");s.async=true;s.onload=function(){s.remove();};s.onerror=function(){s.remove();setTimeout(function(){IMM[k]=null;},4000);};s.src="buio/"+k+".js";document.head.appendChild(s);}return o;}
 var tela=null,g=null,W=0,H=0,buf=null;
 function pronta(w,h){if(!tela){tela=document.createElement("canvas");g=tela.getContext("2d",{willReadFrequently:true});}
 if(tela.width!==w||tela.height!==h||!buf){tela.width=w;tela.height=h;buf=new Float32Array((w+4)*(h+3));}W=w;H=h;g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,w,h);}
@@ -26,7 +28,7 @@ quante:CREATURE.length,
 carica:function(l){(l||["tenda","macina","caffe","acqua","fuoco","gira"]).forEach(carica);},
 // l'ordine delle apparizioni: ogni volta diverso, e mai la stessa per prima due volte di fila
 sogno:function(){var o=CREATURE.slice(),i,j,t;do{for(i=o.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=o[i];o[i]=o[j];o[j]=t;}}while(o[0]===prima);prima=o[0];return o;},
-buio:function(){CREATURE.concat(BATTE,["stelle","carbone","versa","anisetta","bevi"]).forEach(carica);},
+buio:function(){CREATURE.concat(BATTE,["stelle","carbone","versa","bevi"]).forEach(carica);},
 // una scena del rito: w e h in puntini, t in secondi da quando si apre. Torna falso finché l'immagine non c'è.
 scena:function(ctx,w,h,k,t,fermo){pronta(w,h);var ok=stendi(k,.5,fermo?1:1+.05*(1-Math.exp(-t/14)),1);punti(ctx,(fermo?1:liscio(0,1.5,t))*(LUME[k]&&!fermo?1+.09*LUME[k]*(sin(t*7.3)*.5+sin(t*11.9+1)*.3+sin(t*3.1)*.4):1));return ok;},
 // il buio: che cosa si vede dopo «s» secondi su «tot». z tiene il turno: {i: creatura, da: inizio del turno, via: quando è stata toccata, ord: l'ordine di questa volta}.
