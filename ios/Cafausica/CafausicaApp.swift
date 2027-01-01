@@ -300,7 +300,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             if (body["stop"] as? Bool) == true {
                 stopSounds()
             } else {
-                playSound(named: name, volume: volume, quiet: (body["piano"] as? Bool) ?? false)
+                playSound(named: name, volume: volume, quiet: (body["piano"] as? Bool) ?? false, loop: (body["loop"] as? Bool) ?? false)
             }
         case "tone":
             let frequency = (body["f"] as? NSNumber)?.doubleValue ?? 880
@@ -599,7 +599,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     // I suoni registrati dell'app (legni, gong, gong lungo di Contemplare), presi dalla cartella web/suoni.
     // quiet: il gong dei luoghi, che tace quando il telefono è in silenzioso.
-    private func playSound(named name: String, volume: Float, quiet: Bool = false) {
+    // loop: la pioggia e il vento di Caffè buio, che girano finché non si fermano.
+    private func playSound(named name: String, volume: Float, quiet: Bool = false, loop: Bool = false) {
         guard !name.isEmpty, name.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil else { return }
         if quiet {
             try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
@@ -613,6 +614,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let url = webRoot.appendingPathComponent("suoni/\(name).m4a")
         guard let player = try? AVAudioPlayer(contentsOf: url) else { return }
         player.volume = max(0, min(1, volume))
+        if loop { player.numberOfLoops = -1 }
         players.removeAll { !$0.isPlaying }
         players.append(player)
         player.play()
