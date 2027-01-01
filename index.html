@@ -2036,7 +2036,7 @@ return()=>{cancelAnimationFrame(id);if(ro)ro.disconnect();window.removeEventList
 useEffect(()=>{if(buio!==1)return;const c=nero.current;if(!c)return;let w=0,h=0,id=0,ult=0;
 const misura=()=>{const W=c.parentNode.clientWidth,H=c.parentNode.clientHeight,p=PUNTO(W,H);w=Math.ceil(W/p);h=Math.ceil(H/p);const K=Math.max(1,Math.round(p*(window.devicePixelRatio||1)));c.width=w*K;c.height=h*K;c.style.width=w*p+"px";c.style.height=h*p+"px";ult=0;};
 misura();window.addEventListener("resize",misura);
-const giro=o=>{if(o-ult>(still?400:82)){ult=o;const s=(Date.now()-dal.current)/1000;BUIO.attesa(c,w,h,s,tot,turno.current,still);}id=requestAnimationFrame(giro);};id=requestAnimationFrame(giro);
+const giro=o=>{if(o-ult>(still?400:turno.current.fin?36:82)){ult=o;const s=(Date.now()-dal.current)/1000;BUIO.attesa(c,w,h,s,tot,turno.current,still);}id=requestAnimationFrame(giro);};id=requestAnimationFrame(giro);
 return()=>{cancelAnimationFrame(id);window.removeEventListener("resize",misura);};},[buio]);
 // il tempo del buio, che va avanti anche se lo schermo si ferma
 useEffect(()=>{if(!buio||pronto)return;const fine=buio===1?tot:STELLE_SORSO;const batti=()=>{const r=Math.max(0,Math.ceil(fine-(Date.now()-dal.current)/1000));setResta(r);if(r)return;if(audio||buio===2)campane(.9);NB({t:"haptic",k:"end"});try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(x){}if(buio===1)setPronto(true);else{setBuio(0);setI(N-1);}};batti();const t=setInterval(batti,500);return()=>clearInterval(t);},[buio,pronto,audio]);

@@ -9,14 +9,14 @@
 var max=Math.max,min=Math.min,floor=Math.floor,sin=Math.sin;
 var liscio=function(a,b,x){x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
 // La copertina è il caffè con le corna al completo. Nel buio la tazza torna liscia e le corna ricrescono; poi il chicco peloso e gli altri, ognuno una volta sola;
-// verso la fine una stella piccola che si accende fino a cancellare la scena, un occhio che si guarda attorno, una figura ferma fra le tende sotto una luce che non tiene, e per ultimo il ritratto: lui fermo, dietro si muovono le tende.
+// verso la fine una stella piccola che si accende fino a cancellare la scena, un occhio che si guarda attorno, e per ultima una figura ferma fra le tende, sotto una luce che non tiene.
 var NEONE="corridoio";
-var ALTRI=["presenza","zampe","cielo","fumatore","luna","telo"],ULTIMI=["stella","occhio",NEONE];
-var CORNA="corna",TAZZA="corna1",PRIMA="peloso",VOLTO="volto";
+var ALTRI=["presenza","zampe","cielo","fumatore","luna","telo"],ULTIMI=["stella","occhio"];
+var CORNA="corna",TAZZA="corna1",PRIMA="peloso",VOLTO=NEONE;
 var APRE=62,CRESCE=58,CHIUSA=45;                           // secondi della prima e dell'ultima; il resto del tempo si divide fra le altre
 // I fogli di pose: c colonne, r righe, n pose, f pose al secondo in un giro che si richiude. Con p(t,durata) la posa la dice la scena.
 var giro=function(n,f){return{c:n===20?5:n===48?8:6,r:n===48?6:4,n:n,f:f};};
-var FOGLI={presenza:giro(24,4.6),peloso:giro(24,5),zampe:giro(24,5),cielo:giro(24,4.6),fumatore:giro(24,5),luna:giro(24,4.6),telo:giro(48,7),volto:giro(20,3.4),stella0:giro(24,4.6),stella1:giro(24,4.6),corridoio:{c:4,r:4,n:16,f:2.7},
+var FOGLI={presenza:giro(24,4.6),peloso:giro(24,5),zampe:giro(24,5),cielo:giro(24,4.6),fumatore:giro(24,5),luna:giro(24,4.6),telo:giro(48,7),stella0:giro(24,4.6),stella1:giro(24,4.6),corridoio:{c:4,r:4,n:16,f:2.7},
 acqua:giro(24,4.6),caffe:giro(24,12.2),fuoco:giro(20,12.2),carbone:giro(24,10),versa:giro(24,10),bevi:giro(24,4.6),tenda:giro(24,4.6),fondo:giro(24,4.6),
 gira:{c:6,r:4,n:24,p:function(t){return 23*(.5+.5*sin(t*1.05));}},                                   // la cuccumella dondola intera, rigida, avanti e indietro
 coperchio:{c:5,r:4,n:20,p:function(t){t%=8.4;return 19*(t<5?liscio(-.5,3.2,t):1-liscio(5,8.2,t));}}}; // scende, si posa, risale
@@ -89,15 +89,15 @@ function mischia(l){var o=l.slice(),i,j,t;for(i=o.length-1;i>0;i--){j=floor(Math
 var NEON=[[0,0],[.6,.6],[.76,.1],[1.45,.4],[1.62,.1],[2.3,1],[6.1,.3],[6.3,1],[9.2,.1],[9.5,.75],[9.7,.1],[11.1,.5],[11.3,1],[15.4,.6],[15.6,1],[17.7,.1],[19.2,.35],[19.4,.1],[20.1,1],[24.2,.25],[24.4,1]],TORNA=3.2,GIRO=25;
 function neon(t){var i,l=0;if(t>=GIRO)t=TORNA+(t-TORNA)%(GIRO-TORNA);for(i=0;i<NEON.length&&NEON[i][0]<=t;i++)l=NEON[i][1];return l===1?.97+.03*sin(t*9):l;}
 // Il corridoio è l'unica scena senza puntini: grigi pieni, disegnati alla misura vera dello schermo. Le tende sono un foglio di pose, la figura un'immagine ferma e nitida sopra.
-// Sta in alto, perché il conto non le copra i piedi. f è quanto è comparsa; torna falso finché le immagini non ci sono
-function corridoio(c,h,t,D,f,fermo){var F=FOGLI.corridoio,o=carica("corridoio"),p=carica("figura"),x=c.getContext("2d"),K=c.height/h,l,w,a,s,X,G=g,z;ULT=null;
+// Sta in alto, perché il conto e poi le parole della fine non le coprano i piedi. f è quanto è comparsa; torna falso finché le immagini non ci sono
+function corridoio(c,h,t,D,f,fermo){var F=FOGLI.corridoio,o=carica("corridoio"),p=carica("figura"),x=c.getContext("2d"),B=c.clientHeight||h,K=c.height/B,l,w,a,s,X,G=g,z;ULT=null;
 x.globalAlpha=1;x.fillStyle="#000";x.fillRect(0,0,c.width,c.height);if(!o.ok||!p.ok)return false;
-w=p.im.naturalWidth;a=p.im.naturalHeight;s=c.width>c.height?c.height/a:min(c.width/w,(c.height-118*K)/a);X=(c.width-w*s)/2;x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+w=p.im.naturalWidth;a=p.im.naturalHeight;s=c.width>c.height&&B<520?c.height/a:min(c.width/w,(c.height-150*K)/a);X=(c.width-w*s)/2;x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
 g=x;posa(o,F,fermo?0:t*F.f%F.n,X,0,w*s,a*s);g=G;x.drawImage(p.im,X,0,w*s,a*s);
 l=f*(fermo?1:neon(t));if(l<1){x.globalAlpha=1-l;x.fillRect(0,0,c.width,c.height);x.globalAlpha=1;}
 z="50% 74%";if(c.style.transformOrigin!==z)c.style.transformOrigin=z;c.style.transform="scale("+(fermo?1:vicino(NEONE,t/D)).toFixed(5)+")";return true;}
 // quanto ci si avvicina, da quando l'immagine appare a quando se ne va. Il chicco e la presenza vengono da lontano e continuano a crescere
-var DA={peloso:.82,presenza:.86,corridoio:.88},A={peloso:1.9,presenza:1.75,corna:1.05,telo:1.04,occhio:1.14,corridoio:1.04,volto:1.14,stella:1.1};
+var DA={peloso:.82,presenza:.86,corridoio:.88},A={peloso:1.9,presenza:1.75,corna:1.05,telo:1.04,occhio:1.14,corridoio:1.04,stella:1.1};
 var VERSO={presenza:"66% 32%"};                            // dove si va avvicinandosi
 function vicino(k,p){var a=DA[k]||1;return a*Math.pow((A[k]||1.1)/a,min(1,max(0,p)));}
 // i file di una scena
@@ -111,20 +111,20 @@ buio:function(){tutti([CORNA,PRIMA].concat(ALTRI,ULTIMI,[VOLTO,"carbone","versa"
 // una scena del rito sulla tela c: w e h in puntini, t in secondi da quando si apre. Torna falso finché l'immagine non c'è.
 scena:function(c,w,h,k,t,fermo){pronta(w,h);var d=disegno(k,t,fermo);mostra(c,d,fermo||k===TAZZA?1:liscio(-.3,.5,t),fermo?1:1+.05*(1-Math.exp(-t/16)));return!!d;},
 // il buio mentre il caffè scende: che cosa si vede dopo «s» secondi su «tot».
-// z tiene il turno: {i: quale, da: da quando, via: quando è stata toccata, verso: 1 avanti, -1 indietro, ord: l'ordine di questa volta, fin: da quando c'è il volto}. Con z.ora il volto arriva prima; arriva prima anche se, a forza di toccare, le altre sono finite.
+// z tiene il turno: {i: quale, da: da quando, via: quando è stata toccata, verso: 1 avanti, -1 indietro, ord: l'ordine di questa volta, fin: da quando c'è la figura}. Con z.ora la figura arriva prima; arriva prima anche se, a forza di toccare, le altre sono finite.
 attesa:function(c,w,h,s,tot,z,fermo){pronta(w,h);var u,f,k,q,n=z.ord.length,D,d,C;
 if(!z.dur)z.dur=APRE;
 if(!z.fin&&(s>=tot-CHIUSA||z.ora)){z.fin=s;z.via=0;}
-if(z.fin&&z.via&&z.verso<0&&!z.ora&&s<tot-CHIUSA-2){if(s-z.via<=.4){mostra(c,disegno(VOLTO,s-z.fin,fermo),1-liscio(0,.36,s-z.via),fermo?1:vicino(VOLTO,(s-z.fin-.5)/CHIUSA));return;}z.fin=0;z.da=s;z.via=0;z.visto=1;z.dur=max(6,(tot-CHIUSA-s)/(n-z.i));}
+if(z.fin&&z.via&&z.verso<0&&!z.ora&&s<tot-CHIUSA-2){if(s-z.via<=.4){corridoio(c,h,max(0,s-z.fin-.5),CHIUSA,1-liscio(0,.36,s-z.via),fermo);return;}z.fin=0;z.da=s;z.via=0;z.visto=1;z.dur=max(6,(tot-CHIUSA-s)/(n-z.i));}
 if(!z.fin&&((z.via&&s-z.via>.4)||s-z.da>z.dur)){if(z.via&&z.verso<0){z.i=max(0,z.i-1);}else if(z.i>=n-1)z.fin=s;else z.i++;
 z.visto=z.via&&z.verso<0;z.da=s;z.via=0;if(!z.fin)z.dur=(tot-CHIUSA-s)/(n-z.i);}
-if(z.fin&&s-z.fin>=.5){z.k=VOLTO;d=disegno(VOLTO,s-z.fin,fermo);mostra(c,d,liscio(0,3.5,s-z.fin-.5),fermo?1:vicino(VOLTO,(s-z.fin-.5)/CHIUSA));return;}
+if(z.fin&&s-z.fin>=.5){z.k=VOLTO;if(!corridoio(c,h,s-z.fin-.5,CHIUSA,1,fermo))z.fin=s-.5;return;}
 u=s-z.da;k=z.k=z.ord[z.i];D=z.dur;q=k===CORNA;f=(q&&!z.visto?1:liscio(-.15,1,u))*(1-liscio(D-1.1,D-.05,u));if(z.via)f*=1-liscio(0,.36,s-z.via);if(z.fin)f*=1-liscio(0,.45,s-z.fin);
 C=fermo||z.visto?1:min(1,.165+.835*u/CRESCE);                // le corna cominciano subito
 if(q&&u>CRESCE-15)file(TAZZA).forEach(carica);              // la tazza intera è pronta prima che la crescita finisca
-d=k===NEONE?corridoio(c,h,u,D,f,fermo):q&&C<1?corna(C):disegno(q?TAZZA:k,u,fermo,D)||(q?corna(1):null);
+d=q&&C<1?corna(C):disegno(q?TAZZA:k,u,fermo,D)||(q?corna(1):null);
 if(!d&&!z.via&&u<1.5)z.da=s;                                  // il tempo parte quando l'immagine c'è; poi non torna indietro
 if(u>1.5)file(z.i<n-1?z.ord[z.i+1]:VOLTO).forEach(carica);
-if(k!==NEONE)mostra(c,d,f,fermo?1:vicino(k,u/D),VERSO[k]);}
+mostra(c,d,f,fermo?1:vicino(k,u/D),VERSO[k]);}
 };
 })();
