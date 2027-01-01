@@ -9,7 +9,7 @@ var LUME={carbone:1,versa:1,anisetta:1,fuoco:.5};           // scene a lume di c
 var CREATURE=["stellato","occhio","peloso","cielo","fumatore","albero","telo"];
 var BATTE=["occhio","occhio1","occhio2","occhio3"];          // l'occhio che si chiude
 var ALTEZZA={cielo:.6,telo:.4,albero:.58,stellato:.38,fumatore:.4};                 // che parte tenere quando lo schermo è largo e l'immagine si taglia
-var IMM={};
+var IMM={},prima="";
 function carica(k){var o=IMM[k];if(!o){o=IMM[k]={im:new Image(),ok:false};o.im.onload=function(){o.ok=true;};o.im.onerror=function(){setTimeout(function(){IMM[k]=null;},4000);};o.im.decoding="async";o.im.src="buio/"+k+".webp";}return o;}
 var tela=null,g=null,W=0,H=0,buf=null;
 function pronta(w,h){if(!tela){tela=document.createElement("canvas");g=tela.getContext("2d",{willReadFrequently:true});}
@@ -24,17 +24,19 @@ ctx.putImageData(d,0,0);}
 window.BUIO={
 quante:CREATURE.length,
 carica:function(l){(l||["tenda","macina","caffe","acqua","fuoco","gira"]).forEach(carica);},
+// l'ordine delle apparizioni: ogni volta diverso, e mai la stessa per prima due volte di fila
+sogno:function(){var o=CREATURE.slice(),i,j,t;do{for(i=o.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=o[i];o[i]=o[j];o[j]=t;}}while(o[0]===prima);prima=o[0];return o;},
 buio:function(){CREATURE.concat(BATTE,["stelle","carbone","versa","anisetta","bevi"]).forEach(carica);},
 // una scena del rito: w e h in puntini, t in secondi da quando si apre. Torna falso finché l'immagine non c'è.
 scena:function(ctx,w,h,k,t,fermo){pronta(w,h);var ok=stendi(k,.5,fermo?1:1+.05*(1-Math.exp(-t/14)),1);punti(ctx,(fermo?1:liscio(0,1.5,t))*(LUME[k]&&!fermo?1+.09*LUME[k]*(sin(t*7.3)*.5+sin(t*11.9+1)*.3+sin(t*3.1)*.4):1));return ok;},
-// il buio: che cosa si vede dopo «s» secondi su «tot». z tiene il turno: {i: creatura, da: inizio del turno, via: quando è stata toccata}.
+// il buio: che cosa si vede dopo «s» secondi su «tot». z tiene il turno: {i: creatura, da: inizio del turno, via: quando è stata toccata, ord: l'ordine di questa volta}.
 // Ogni creatura sale dal nero piano piano; se la si tocca svanisce e presto ne arriva un'altra. Alla fine, le stelle.
 attesa:function(ctx,w,h,s,tot,z,fermo){pronta(w,h);var f,k,ok;
 if(s>=tot){z.viva=false;stendi("stelle",.42,fermo?1:1+.0025*min(60,s-tot),1);punti(ctx,liscio(.3,6,s-tot));return;}
 var D=tot/CREATURE.length;
 if((z.via&&s-z.via>1)||s-z.da>D){z.da=z.via?s-2:s;z.i=(z.i+1)%CREATURE.length;z.via=0;}
 var u=s-z.da;f=liscio(4,15,u)*(1-liscio(D-9,D-1,u))*(1-liscio(tot-5,tot-1,s));if(z.via)f*=1-liscio(0,.9,s-z.via);
-if(f>.004){k=CREATURE[z.i];var b=u%7.5,zo=fermo?1:1+.0011*min(70,u);if(k==="occhio"&&!fermo&&b>7){var q=(b-7)/.5;k=BATTE[q<.14||q>.86?1:q<.28||q>.7?2:3];}ok=stendi(k,ALTEZZA[k]||.46,zo,1);if(!ok)f=0;}
+if(f>.004){k=(z.ord||CREATURE)[z.i];var b=u%7.5,zo=fermo?1:1+.0011*min(70,u);if(k==="occhio"&&!fermo&&b>7){var q=(b-7)/.5;k=BATTE[q<.14||q>.86?1:q<.28||q>.7?2:3];}ok=stendi(k,ALTEZZA[k]||.46,zo,1);if(!ok)f=0;}
 punti(ctx,f);z.viva=f>.05;}
 };
 })();
