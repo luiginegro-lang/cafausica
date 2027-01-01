@@ -2189,7 +2189,7 @@ if(da.ambra){const w=document.createElement("span");w.className="caf-velina ambr
 const px=r=>({left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});
 Object.assign(v.style,px(a));document.body.appendChild(v);q.style.visibility="hidden";
 let via=false;const fine=()=>{if(via)return;via=true;v.remove();q.style.visibility="";};
-const an=v.animate([px(da.r),px(a)],{duration:380,easing:"cubic-bezier(.2,.8,.2,1)"});an.onfinish=fine;an.oncancel=fine;const t=setTimeout(fine,600);
+const come={duration:380,easing:"cubic-bezier(.2,.8,.2,1)"};const an=v.animate([px(da.r),px(a)],come);im.style.transformOrigin=(selM==="ibrik"?"100%":"50%")+" 0";im.animate([{transform:"scale("+da.zoom+")"},{transform:"scale(1)"}],come);an.onfinish=fine;an.oncancel=fine;const t=setTimeout(fine,600);
 window.addEventListener("touchmove",fine,{passive:true});window.addEventListener("wheel",fine,{passive:true});
 return()=>{clearTimeout(t);window.removeEventListener("touchmove",fine);window.removeEventListener("wheel",fine);fine();};},[view,selM]);
 useEffect(()=>{window.cafScanResult=function(t){t=String(t||"").trim();setView("advisor");if(!t){setCafMsg(lang==="en"?"I couldn't read any text: try again with more light, closer to the label.":"Non ho letto nessun testo: riprova con più luce e più vicino all'etichetta.");return;}setCaf({testo:t});cafApplica(t,lang==="en");};return()=>{window.cafScanResult=null;};},[lang]);
@@ -2297,11 +2297,13 @@ const cafScan=()=>{setView("advisor");if(NATIVE)NB({t:"scanLabel",lang:lang});el
 
 // ===== CAROSELLO DEI METODI =====
 const CAR_FX={ibrik:"88%"};
+// nelle miniature gli oggetti poggiano tutti sulla stessa linea, al 95% dell'altezza: chi nel dipinto sta più su viene ingrandito quanto basta
+const CAR_ZOOM={v60:1.016,origami:1.009,chemex:1.021,moka:1.056,jebena:1.053,ibrik:1.059};
 const CAR=METHODS.map(m=>({id:m.id,name:m.name,img:"metodi/"+m.id+".webp",fx:CAR_FX[m.id]||"50%",n:ALL_R.filter(r=>r.method===m.id&&!r.rito).length})).concat([{id:"__riti",name:lang==="en"?"Rituals":"Rituali",img:"metodi/rituali.webp",n:ALL_R.filter(r=>r.rito).length+(window.GESTI&&GESTI.scena?1:0)},{id:"__assaggio",name:lang==="en"?"Contemplate":"Contemplare",img:"metodi/contemplare.webp",fx:"50%",n:null}]);
 const nRic=n=>n===null?(lang==="en"?"with coffee, a practice":"con il caffè, una pratica"):n+" "+(lang==="en"?(n===1?"recipe":"recipes"):(n===1?"ricetta":"ricette"));
 const rigaTx=c=>c.id==="afa"?(lang==="en"?AFA_RIGA[1]:AFA_RIGA[0]):c.n===null?(lang==="en"?"with coffee":"con il caffè"):"";
 const apriMetodo=(id,q)=>{LS.set("caf-aperto",1);if(id==="__assaggio"){setAsI(-1);setAsParola("");setView("assaggio");return;}
-const c=CAR.find(x=>x.id===id),t=q&&q.querySelector(".caf-tela");voloDa.current=c&&t?{img:c.img,fx:c.fx||"50%",ambra:id==="__riti",r:t.getBoundingClientRect()}:null;
+const c=CAR.find(x=>x.id===id),t=q&&q.querySelector(".caf-tela");voloDa.current=c&&t?{img:c.img,fx:c.fx||"50%",zoom:CAR_ZOOM[id]||1,ambra:id==="__riti",r:t.getBoundingClientRect()}:null;
 scrollMem.current["method|"+id]=0;setSelM(id);setView("method");};
 const tocca=(id,ev)=>{const q=ev.currentTarget;if(q.classList.contains("scelto"))return;q.classList.add("scelto");setTimeout(()=>{q.classList.remove("scelto");apriMetodo(id,q);},130);};
 
@@ -2309,10 +2311,10 @@ const tocca=(id,ev)=>{const q=ev.currentTarget;if(q.classList.contains("scelto")
 const portaSt={color:T.text,background:T.surface,border:"1px solid "+T.border,borderRadius:12,padding:"14px"};
 const porta=(t,sub,go,extra)=>e("button",{...extra,onClick:go,className:"caf-porta",style:portaSt},e("span",{style:{fontWeight:700,fontSize:19,lineHeight:1.2}},t),e("span",{style:{fontSize:16,lineHeight:1.3,color:T.textSec}},sub));
 const titolo=t=>e("h2",{style:{margin:"26px 20px 12px",fontSize:23,lineHeight:1.2,fontWeight:800,color:T.text}},t);
-const griglia=n=>({display:"grid",gridTemplateColumns:"repeat("+n+",minmax(0,1fr))",gap:"18px 10px",padding:"0 16px"});
+const griglia=n=>({display:"grid",gridTemplateColumns:"repeat("+n+",minmax(0,1fr))",gap:"18px 10px",padding:"0 16px",alignItems:"start"});
 // ogni dipinto con il suo nome sotto; l'AFA, che è di Lu Cafausu, sta da sola e intera
 const quadretto=(c,o={})=>{const fianco=o.largo&&gCol>2;const sotto=c.n===null?(lang==="en"?"one cup, fifteen minutes":"una tazza, quindici minuti"):rigaTx(c)||nRic(c.n);return e("button",{key:c.id,onClick:ev=>tocca(c.id,ev),className:"caf-quadro","aria-label":c.name+", "+sotto,"data-metodo":c.id,style:o.largo?{margin:"18px 16px 0",width:"calc(100% - 32px)",display:fianco?"grid":"block",gridTemplateColumns:"minmax(0,3fr) minmax(0,2fr)",columnGap:20,alignItems:"end"}:null},
-e("span",{className:"caf-tela",style:{aspectRatio:o.largo||o.tondo?"1 / 1":"4 / 5"}},e("img",{src:c.img,alt:"",decoding:"sync",draggable:false,style:{objectPosition:(c.fx||"50%")+" 50%"}}),e("span",{className:"caf-velina"+(c.id.slice(0,2)==="__"?" ambra":"")})),
+e("span",{className:"caf-tela",style:{aspectRatio:o.largo||o.tondo?"1 / 1":"4 / 5"}},e("img",{src:c.img,alt:"",decoding:"sync",draggable:false,style:{objectPosition:(c.fx||"50%")+" 50%",transformOrigin:(c.id==="ibrik"?"100%":"50%")+" 0",transform:CAR_ZOOM[c.id]?"scale("+CAR_ZOOM[c.id]+")":"none"}}),e("span",{className:"caf-velina"+(c.id.slice(0,2)==="__"?" ambra":"")})),
 e("span",{style:{display:"block",padding:"8px 2px 0"}},e("span",{style:{display:"block",fontSize:fianco?26:18,fontWeight:700,lineHeight:1.2}},c.name),e("span",{style:{display:"block",fontSize:16,lineHeight:1.35,color:T.textSec,marginTop:2}},sotto)));};
 if(view==="home")return e("div",{"data-home":"1",style:{...S.pgW,background:T.bg,color:T.text}},
 e("div",{style:{padding:"22px 20px 6px"}},
