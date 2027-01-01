@@ -2522,7 +2522,7 @@ altre.length>0&&!vediAltre&&e("button",{onClick:()=>setAltreAperte(true),"data-a
 vediAltre&&altre.length>0&&e("div",{style:{fontSize:16,color:T.textSec,fontWeight:700,margin:"14px 2px 10px"}},en?"Other recipes":"Altre ricette"),
 vediAltre&&altre.map(scheda));
 // il dipinto più grande possibile, come nella home di prima: a tutta larghezza in verticale, a tutta altezza di fianco alle ricette in orizzontale
-const fianco=wide&&wsz.w>wsz.h;const qAlt=fianco?Math.max(300,wsz.h-76-(intro?214:30)):(basso?wsz.h*.86:Math.min(pagW*1.25,wsz.h*(wide?.62:(wsz.h<760?.54:.66))));
+const fianco=wide&&wsz.w>wsz.h;const qAlt=fianco?Math.max(300,wsz.h-76-(intro?214:30)):(basso?wsz.h*.86:wide?Math.min(pagW,wsz.h*.76):Math.min(pagW*1.25,wsz.h*(wsz.h<760?.54:.66)));
 const quadro=e("div",{"data-quadro":"1",style:{position:"relative",overflow:"hidden",background:"#0B0B0B",width:basso?"min(100%,"+Math.round(qAlt)+"px)":"100%",height:Math.round(qAlt),margin:"0 auto"}},e("img",{src:"metodi/"+(isRiti?"rituali":selM)+".webp",alt:"","data-dipinto":"1",onError:ev=>{ev.target.parentNode.style.display="none";},style:{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:(CAR_FX[selM]||"50%")+" 50%"}}),isRiti&&e("span",{className:"caf-velina ambra"}));
 const testa=intro?e("div",{"data-intro":"1",style:{padding:fianco?"16px 2px 0":"18px 22px 2px"}},e("p",{style:{margin:0,fontFamily:"'Literata',Georgia,serif",fontSize:wide?23:21,lineHeight:1.42,color:T.text}},en?intro[2]:intro[0]),e("p",{style:{margin:"6px 0 0",fontFamily:"'Literata',Georgia,serif",fontStyle:"italic",fontSize:wide?21:19,lineHeight:1.42,color:T.textSec}},en?intro[3]:intro[1])):null;
 return e("div",{style:{...S.pgW,background:T.bg,color:T.text}},
