@@ -26,7 +26,7 @@ var QUI={
 // si aspetta, si prende un'onda, si aspetta
 gioca:function(t,o){var q=t%20,a=q<10,z=a?q:q-10;quadro(a?"attesa":"cavalca",z,lis(0,.6,z)*(1-lis(9.4,10,z)),o);bordi();},
 cavalca:function(t,o){quadro("cavalca",t,1,o);bordi();if(o.parole){var E=ESEMPI[o.en?1:0],q=t%4,n=floor(t/4)%6;if(o.fermo){q=2;n=0;}testo(E[floor(n/2)][n%2],W*.5,H*.085,W*.12,lis(.3,.9,q)*(1-lis(3.3,3.9,q)));}},
-battito:function(t,o){var E=ESEMPI[o.en?1:0],q=o.fermo?2:t%4,e=E[o.fermo?0:floor(t/4)%E.length];quadro("battito",t,1,o,.13);bordi();testo(e[0],W*.25,H*.07,W*.1,lis(0,.4,q)*(1-.62*lis(1.1,1.3,q))*(1-lis(3.5,3.95,q)));testo(e[1],W*.71,H*.085,W*.115,lis(1.12,1.3,q)*(1-lis(3.5,3.95,q)));},
+battito:function(t,o){var E=ESEMPI[o.en?1:0],q=o.fermo?2:t%4,e=E[o.fermo?0:floor(t/4)%E.length];quadro("battito",t,1,o,.05);bordi();testo(e[0],W*.25,H*.07,W*.1,lis(0,.4,q)*(1-.62*lis(1.1,1.3,q))*(1-lis(3.5,3.95,q)));testo(e[1],W*.71,H*.085,W*.115,lis(1.12,1.3,q)*(1-lis(3.5,3.95,q)));},
 // la loro parola, sopra l'onda
 scritta:function(t,o){quadro("cavalca",t,1,o);bordi();if(o.p){var c=W*.17;g.font="italic "+c+"px Literata,Georgia,serif";c=min(c,c*W*.8/g.measureText(o.p).width);testo(o.p,W*.5,H*.085,c,1);}},
 logo:function(t,o){o.fermo=1;quadro("logo",0,1,o);}
