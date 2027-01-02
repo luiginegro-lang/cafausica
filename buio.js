@@ -14,7 +14,7 @@ var liscio=function(a,b,x){x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
 var NEONE="corridoio";
 var FANTASMI=["fumatore","telo"],ALTRI=["occhio","zampe"],ULTIMI=["presenza"],FINE="stella";
 var CORNA="corna",TAZZA="corna1",PRIMA="peloso",VOLTO=NEONE;
-var APRE=64,SOLA=3.5,CRESCE=52,CHIUSA=45;                           // secondi della prima e dell'ultima; il resto del tempo si divide fra le altre
+var APRE=64,SOLA=.3,CRESCE=52,CHIUSA=45;                           // secondi della prima e dell'ultima; il resto del tempo si divide fra le altre
 // I fogli di pose: c colonne, r righe, n pose, f pose al secondo in un giro che si richiude. Con p(t,durata) la posa la dice la scena.
 var giro=function(n,f){return{c:n===20?5:n===48?8:6,r:n===48?6:4,n:n,f:f};};
 var FOGLI={presenza:giro(24,4.6),peloso:giro(24,5),zampe:giro(24,5),fumatore:giro(24,5),telo:giro(48,7),stella0:giro(24,4.6),stella1:giro(24,4.6),corridoio:{c:4,r:4,n:16,f:2.7},
@@ -81,7 +81,7 @@ c={k:k,q:c,m:punti(grigi(),VIVA.k===k||(k===TAZZA&&VIVA.k===CORNA)?VIVA.m:null)}
 var FERME=[];
 function ferma(k,netta){var i,o,b;for(i=0;i<FERME.length;i++)if(FERME[i].k===k)return FERME[i].v;o=carica(k);if(!o.ok)return null;nero();g.imageSmoothingEnabled=!netta;b=posto(k,o.im.naturalWidth,o.im.naturalHeight,1);g.drawImage(o.im,b.x,b.y,b.dw,b.dh);b={k:k,v:grigi()};FERME.push(b);return b.v;}
 function corna(c){var a=ferma("corna0"),b=ferma("corna1"),m=ferma("corna2",true),i,q,o,v,z;if(!a||!b||!m)return null;c=Math.round(c*500)/500;if(VIVA.k===CORNA&&VIVA.q===c)return VIVA.d;
-v=new Uint8Array(a.length);q=c*1.14;for(i=0;i<v.length;i++){z=a[i];if(z||b[i]){o=m[i]?(q-m[i]/255)*9:c;if(o>0)z+=(b[i]-z)*(o<1?o*o*(3-2*o):1);}v[i]=z;}
+v=new Uint8Array(a.length);q=c*1.14;for(i=0;i<v.length;i++){z=a[i];if(z||b[i]){o=m[i]?(q-(m[i]-37)/213)*9:c;if(o>0)z+=(b[i]-z)*(o<1?o*o*(3-2*o):1);}v[i]=z;}
 z=punti(v,VIVA.k===CORNA?VIVA.m:null);VIVA={k:CORNA,q:c,d:z.d,m:z};return z.d;}
 // quando un'immagine arriva o se ne va, i puntini si accendono e si spengono uno a uno
 var CASO=new Float32Array(65536);(function(){for(var i=0;i<65536;i++)CASO[i]=.002+.996*Math.random();})();
