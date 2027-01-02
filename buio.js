@@ -10,7 +10,7 @@ var max=Math.max,min=Math.min,floor=Math.floor,sin=Math.sin;
 var liscio=function(a,b,x){x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
 // La copertina è il caffè con le corna al completo. Nel buio la tazza torna liscia e le corna ricrescono; poi il chicco peloso e gli altri, ognuno una volta sola:
 // i due fantasmi stanno lontani fra loro, e così il chicco e la presenza dietro le tende;
-// verso la fine una stella piccola che si accende fino a cancellare la scena, un occhio che si guarda attorno, e per ultima una figura ferma fra le tende, sotto una luce che non tiene.
+// verso la fine una stella piccola che si accende fino a cancellare la scena, due occhi in una lampada, e per ultima una figura ferma fra le tende, sotto una luce che non tiene.
 var NEONE="corridoio";
 var FANTASMI=["fumatore","telo"],ALTRI=["occhio","zampe"],ULTIMI=["presenza"],FINE="stella";
 var CORNA="corna",TAZZA="corna1",PRIMA="peloso",VOLTO=NEONE;
@@ -23,12 +23,10 @@ gira:{c:6,r:4,n:24,p:function(t){return 23*(.5+.5*sin(t*1.05));}},              
 coperchio:{c:5,r:4,n:20,p:function(t){t%=8.4;return 19*(t<5?liscio(-.5,3.2,t):1-liscio(5,8.2,t));}}}; // scende, si posa, risale
 // i pezzi che si muovono dentro un'immagine per il resto ferma: x, y, w, h in frazioni dell'immagine; p dice la posa, -1 nessuna
 var occhio=function(s,x,y,w,h,da){return{s:s,x:x,y:y,w:w,h:h,c:21,r:1,n:21,p:function(t){t=t%9.6-da;return t<0||t>=2.1?-1:1+min(19,floor(t/2.1*20));}};};
-// lo sguardo: 35 pose, da 17 gradi a sinistra a 17 a destra; gira piano, si ferma, e prima di andarsene guarda chi guarda
-var sguardo=function(t,D){var u=t%15,a=u<2.5?0:u<5.5?-14*liscio(2.5,5.1,u):u<7.5?-14:u<11.5?-14+29*liscio(7.5,11.2,u):u<13?15:15-15*liscio(13,15,u);if(D)a*=1-liscio(D-6,D-3.4,t);return a+17;};
 var PEZZI={macina:[occhio("sguardo",.43833,.36533,.08333,.06933,0.0),
 occhio("sguardo2",0.31833,0.36400,0.08000,0.06533,2.4),
 occhio("sguardo3",0.56833,0.34800,0.08000,0.06533,4.8),
-occhio("sguardo4",0.36667,0.27467,0.08167,0.06533,7.2)],corna1:[{s:"onda",x:0.17167,y:0.54120,w:0.63667,h:0.12828,c:4,r:6,n:24,f:4.6}],occhio:[{s:"volta",x:0.13333,y:0.38649,w:0.75333,h:0.23640,c:7,r:5,n:35,p:sguardo}]};
+occhio("sguardo4",0.36667,0.27467,0.08167,0.06533,7.2)],corna1:[{s:"onda",x:0.17167,y:0.54120,w:0.63667,h:0.12828,c:4,r:6,n:24,f:4.6}]};
 var IMM={},TURNO=[];
 window.BUIO_FOTO=function(k,d){(IMM[k]||(IMM[k]={})).d=d;if(IMM[k].vuole)apri(k);};
 function prendi(k){var o=IMM[k];if(!o){o=IMM[k]={d:"",im:null,ok:false};var s=document.createElement("script");s.async=true;s.onload=function(){s.remove();};s.onerror=function(){s.remove();setTimeout(function(){IMM[k]=null;},4000);};s.src="buio/"+k+".js";document.head.appendChild(s);}return o;}
@@ -44,7 +42,7 @@ var TIENE=.2,POCO=.04;
 function punti(v,prima){var L=W+4,b=new Float32Array(L*(H+3)),d=new Uint8Array(W*H),P=prima&&prima.d,R=P?prima.r:v.slice(),C=P?prima.c:new Uint8Array(W*H),x,y,p,i,o,n,e,k;
 for(y=0,i=0;y<H;y++){p=y*L+1;for(x=0;x<W;x++,p++,i++){o=b[p]+v[i]/255;k=.5;if(P){e=v[i]-R[i];if(e>7||e<-7){R[i]=v[i];C[i]=8;}else if(C[i])C[i]--;k=C[i]?POCO:TIENE;k=P[i]?.5-k:.5+k;}n=o>k?1:0;e=(o-n)*.125;if(e){b[p+1]+=e;b[p+2]+=e;b[p+L-1]+=e;b[p+L]+=e;b[p+L+1]+=e;b[p+2*L]+=e;}d[i]=n;}b[y*L+L]=0;}return{d:d,r:R,c:C};}
 // il soggetto di ogni immagine, in frazioni: da x a x, da y a y. L'immagine riempie tutto lo schermo, ma il soggetto resta sempre dentro
-var SOGG={corna0:[.06,.94,.14,.90],corna1:[.06,.94,.14,.90],corna2:[.06,.94,.14,.90],peloso:[.12,.88,.24,.73],presenza:[.10,.97,.14,.74],zampe:[.17,.87,.27,.78],fumatore:[.24,.72,.22,.78],telo:[.16,.84,.17,.78],stella0:[.5,.5,.4,.5],stella1:[.5,.5,.4,.5],occhio:[.10,.95,.30,.72],
+var SOGG={corna0:[.06,.94,.14,.90],corna1:[.06,.94,.14,.90],corna2:[.06,.94,.14,.90],peloso:[.12,.88,.24,.73],presenza:[.10,.97,.14,.74],zampe:[.17,.87,.27,.78],fumatore:[.24,.72,.22,.78],telo:[.16,.84,.17,.78],stella0:[.5,.5,.4,.5],stella1:[.5,.5,.4,.5],
 macina:[.19,.86,.12,.89],acqua:[.16,.84,.24,.84],caffe:[.20,.82,.03,.90],coperchio:[.17,.81,.18,.88],fuoco:[.16,.79,.13,.91],gira:[.12,.88,.21,.77],carbone:[.07,.95,.19,.83],versa:[.09,.96,.12,.83],bevi:[.09,.88,.28,.79],tenda:[.05,.95,.10,.84],fondo:[.05,.95,.13,.90]};
 // z è quanto ci si è avvicinati: cresce l'immagine, mai il puntino
 function posto(k,iw,ih,z){var q=SOGG[k]||[0,1,0,1],s=min(max(W/iw,H/ih),W/iw/max(.01,q[1]-q[0]),H/ih/max(.01,q[3]-q[2])),c=(q[0]+q[1])/2,r=(q[2]+q[3])/2,w=iw*s,h=ih*s,f=function(S,l,m){return l>=S?min(0,max(S-l,S/2-m*l)):max(0,min(S-l,S/2-m*l));},x=f(W,w,c),y=f(H,h,r),v;
@@ -73,8 +71,18 @@ if(VIVA.k==="stella"&&VIVA.q===c)return VIVA.d;
 ritrai("stella0",t,D,fermo);a=grigi();b=ritrai.b;if(STE.w!==W||STE.h!==H){STE={w:W,h:H,G:new Float32Array(W*H)};for(y=0,i=0;y<H;y++)for(x=0;x<W;x++,i++){X=(x-b.x)/b.dw-.5;Y=(y-b.y-.4545*b.dh)/b.dw;r=Math.sqrt(X*X+Y*Y);h=Math.pow(Math.abs(Math.cos(4*Math.atan2(Y,X)+.55)),26);STE.G[i]=.0011/(r*r+.0011)+.9*h*.008/(r*r*1.6+.008)*Math.exp(-r*1.2);}}
 ritrai("stella1",t,D,fermo);b=grigi();I=(Math.exp(5.4*p)-1)/16;k=min(1,p*2.2);h=min(6,I*.62);v=new Uint8Array(W*H);for(i=0;i<v.length;i++){x=a[i]*(1-.55*k)+255*((b[i]/255*.9+.02)*h+STE.G[i]*I*1.9*(1+.05*sin(t*5))+max(0,p-.78)*6);v[i]=x>255?255:x;}
 a=punti(v,VIVA.k==="stella"?VIVA.m:null);VIVA={k:"stella",q:c,d:a.d,m:a};return a.d;}
+// Gli occhi: una fotografia, ferma com'è. A muoversi sono l'inquadratura e la luce: un occhio, buio, l'altro occhio, buio, tutti e due.
+// ogni ripresa: [x, y del centro nella foto, quanto è larga la foto rispetto allo schermo, in verticale e in orizzontale]
+var RIPRESE=[[.235,.43,3.05,1.9],[.795,.44,3.05,1.9],[.505,.42,1.16,1]];
+function occhi(t,D,fermo){var o=carica("occhio"),n,u,R,l,z,w,h,x,y,lx,ly,i,X,Y,r,v,c,f;if(!o.ok)return null;t=floor(t*6)/6;D=D||46;f=D/3;n=fermo?2:min(2,floor(t/f));u=t-n*f;R=RIPRESE[n];
+l=fermo?1:n&&u<1.6?(u<.9?0:u<1.15?.45:0):!n&&u<.5?.5:n<2&&u>f-.35?.35:1;c=fermo?"f":""+t;if(VIVA.k==="occhio"&&VIVA.q===c)return VIVA.d;
+z=1+(fermo?0:.05*u/f);w=(W<H?W*R[2]:max(W,H*o.im.naturalWidth/o.im.naturalHeight)*R[3])*z;if(n<2&&W<H)w=max(w,H*1.02*o.im.naturalWidth/o.im.naturalHeight);h=w*o.im.naturalHeight/o.im.naturalWidth;
+x=W/2-R[0]*w+(fermo?0:sin(t*.37)*.012*W);y=(W<H?.46:.5)*H-R[1]*h+(fermo?0:sin(t*.53+1)*.006*W);if(W>=H&&n===2)x=min(0,max(W-w,x));nero();if(l)g.drawImage(o.im,x,y,w,h);v=grigi();
+// una lampada tenuta in mano, che gira piano
+if(l&&!fermo){lx=W*(.5+.3*sin(t*.62+n*2));ly=H*(.45+.07*sin(t*.41));r=1/Math.pow(.62*max(W,min(H,h)),2);for(Y=0,i=0;Y<H;Y++)for(X=0;X<W;X++,i++)if(v[i]){z=((X-lx)*(X-lx)+(Y-ly)*(Y-ly))*r;v[i]=v[i]*l*(z<1?1-.72*z*(2-z):.28);}}
+z=punti(v,VIVA.k==="occhio"?VIVA.m:null);VIVA={k:"occhio",q:c,d:z.d,m:z};return z.d;}
 // i puntini della scena k al suo istante t
-function disegno(k,t,fermo,D,z){var c;if(k==="stella")return stella(t,D,fermo);c=ritrai(k,t,D,fermo,z);if(!c)return null;if(VIVA.k===k&&VIVA.q===c)return VIVA.d;
+function disegno(k,t,fermo,D,z){var c;if(k==="stella")return stella(t,D,fermo);if(k==="occhio")return occhi(t,D,fermo);c=ritrai(k,t,D,fermo,z);if(!c)return null;if(VIVA.k===k&&VIVA.q===c)return VIVA.d;
 c={k:k,q:c,m:punti(grigi(),VIVA.k===k||(k===TAZZA&&VIVA.k===CORNA)?VIVA.m:null)};c.d=c.m.d;VIVA=c;return c.d;}
 // Le corna crescono davvero: corna0 è la tazza sola, corna1 le corna intere, corna2 dice quando arriva ogni punto (0 = non è corno). c va da 0 a 1.
 // Si mescolano i grigi e solo dopo se ne fanno puntini: così la tazza resta nitida dal principio alla fine.
@@ -106,7 +114,7 @@ if(c.style.transform)c.style.transform="";return true;}
 // le altre scene sotto lo stesso neon, ognuna a un punto diverso del guasto
 var GUASTO={presenza:3.4,telo:12.6,zampe:8};
 // quanto ci si avvicina, da quando l'immagine appare a quando se ne va. Il chicco e la presenza vengono da lontano e continuano a crescere
-var DA={peloso:.62,presenza:1,corridoio:1},A={peloso:1.75,presenza:1.6,corridoio:1.08,occhio:1.1,telo:1.08};
+var DA={peloso:.62,presenza:1,corridoio:1},A={peloso:1.75,presenza:1.6,corridoio:1.08,telo:1.08};
 var VERSO={presenza:[.66,.34]};                             // dove si va avvicinandosi
 function vicino(k,p){var a=DA[k]||1;return a*Math.pow((A[k]||a)/a,min(1,max(0,p)));}
 // i file di una scena
