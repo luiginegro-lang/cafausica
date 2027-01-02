@@ -49,7 +49,9 @@ for(i=0;i<9;i++){g.strokeStyle=gr(.72-.05*i);g.lineWidth=a*.014;g.beginPath();g.
 for(i=0;i<46;i++){q=(caso(i)+t*.11*(.5+caso(i+9)))%1;X=x+a*(-.05+.54*caso(i+50))+a*.12*q;Y=y-h*(1.09-.52*Math.pow(caso(i+50),2.4))+b-a*.06*sin(q*P)+a*.1*q*q;g.globalAlpha=1-q*q;g.fillStyle=gr(1);ell(X,Y,a*(.012+.026*caso(i+77)),a*(.012+.026*caso(i+77)));g.fill();}g.globalAlpha=1;g.restore();
 if(k>.35)inpiedi(x+a*.2-a*.1*sin(t*.5),y-h*.2+b,a*.44*k,.3+.07*sin(t*1.3));}
 function testo(s,x,y,c,v,st){g.font=(st||"italic ")+c+"px Literata,Georgia,serif";g.textAlign="center";g.textBaseline="middle";g.fillStyle=gr(v);g.fillText(s,x,y);}
-// una parola che non si legge: la parola vera la inventa chi beve, l'app non ne suggerisce nessuna
+// solo esempi, e il testo accanto lo dice: la parola vera la inventa chi beve
+var ESEMPI=[[["sganga","schiobbo"],["frulmo","swappo"],["vurrio","bligo"]],[["thrumble","skwozz"],["flumber","snorvy"],["glimpo","brunkle"]]];
+// una parola che non si legge, per quando la loro deve ancora nascere
 function segno(n,x,y,c,v,q){var L=5+floor(caso(n)*4),K=L*14,w=L*c*.42,i,u,k,a,s;q=q===undefined?1:q;g.save();g.lineCap=g.lineJoin="round";g.strokeStyle=gr(v);g.lineWidth=c*.085;g.beginPath();
 for(i=0;i<=K*q;i++){u=i/14;k=floor(u);a=u*2*P;s=.5+.5*cos(P*min(1,Math.abs(u-k-.5)*2));var h=.2+.1*caso(n*9+k)+(caso(n*5+k)>.68?.42*s*(caso(n*3+k)>.5?1:-.8):0);g.lineTo(x-w/2+w*i/K+c*(.1+.1*caso(n*7+k))*sin(a),y-c*h*cos(a+.5)*(h<0?-1:1)-c*.03*sin(u));}g.stroke();g.restore();}
 var QUI={
@@ -70,7 +72,7 @@ if(z>.01){g.save();g.translate(X,Y-h);g.rotate(.2);q=g.createLinearGradient(-a*.
 onda:function(t,o){var x=W*.47,y=H*.6,a=W*.33,b=a*.4,p=o.fermo?1:lis(.4,3.4,t%11)*(1-lis(9,10.6,t%11));ombra(x,y+a*1.02,a*1.3,a*.22);corpo(x,y,a,b,a*.98);mare(x,y+b*.1,a*.92,b*.86,t,{onda:.5});if(p>.02)onda(x,y+b*.1,a,t,p);seduto(x+a*.66,y+b*.1+sin(t)*a*.014,a*.34,-1);},
 // due parole, una tazza
 battuta:function(t,o){var x=W*.47,y=H*.68,a=W*.25,b=a*.4,f=o.fermo?4:t%6,i,q=lis(2.55,2.75,f),j=f>2.7&&f<3.6?sin((f-2.7)*34)*Math.exp(-(f-2.7)*5)*a*.05:0;ombra(x,y+a*1.05,a*1.3,a*.24);corpo(x,y+j,a,b,a);mare(x,y+j+b*.1,a*.92,b*.86,t+(f>2.7?sin(f*9)*Math.exp(2.7-f)*.6:0),{onda:f>2.7?1:0});
-var N=o.fermo?0:floor(t/6)*2;segno(N+3,W*.34,H*.18,W*.13,(1-.72*q)*(1-lis(5.4,6,f)),lis(.2,1.3,f));if(f>2.7)segno(N+4,W*.6,H*.38,W*.15,1-lis(5.4,6,f),lis(2.7,3.5,f));},
+var E=ESEMPI[o.en?1:0],N=o.fermo?0:floor(t/6)%E.length;testo(E[N][0],W*.35,H*.2,W*.13,lis(.2,.9,f)*(1-.72*q)*(1-lis(5.4,6,f)));if(f>2.7)testo(E[N][1],W*.6,H*.37,W*.15*(1+.12*Math.exp((2.7-f)*5)),1-lis(5.4,6,f));},
 // le parole salgono dalla tazza come vapore
 parole:function(t){var x=W*.5,y=H*.8,a=W*.2,b=a*.4,i,n,q,k,X,Y;ombra(x,y+a*1.02,a*1.4,a*.24);corpo(x-a*.1,y,a,b,a*.95);mare(x-a*.1,y+b*.1,a*.92,b*.86,t,{onda:.3});
 for(i=0;i<4;i++){q=t/10+i/4;n=floor(q);q-=n;k=n*4+i+1;X=W*(.5+.2*(i%2?1:-1)*lis(.1,.6,q)+.03*sin(t*.7+i));Y=y-b*.6-(H*.7)*q;g.globalAlpha=1;segno(k,X,Y,W*(.05+.075*lis(0,.5,q)),.95*lis(.06,.3,q)*(1-lis(.72,1,q)));}},
